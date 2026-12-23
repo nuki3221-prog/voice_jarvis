@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use crate::config::structs::SpeechToTextEngine;
 use crate::config::structs::WakeWordEngine;
 use crate::config::structs::NoiseSuppressionBackend;
+use crate::models::vosk_models::model_language;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Settings {
@@ -94,8 +95,10 @@ impl Settings {
             "selected_gliner_model" => {
                 self.gliner_model = val.to_string();
             }
+            // language and speech model always match: the last choice wins
             "selected_vosk_model" => {
                 self.vosk_model = val.to_string();
+                self.follow_vosk_model();
             }
             "noise_suppression" => {
                 self.noise_suppression = match val.to_lowercase().as_str() {
@@ -113,6 +116,9 @@ impl Settings {
             }
             "language" => {
                 self.language = val.to_string();
+                if model_language(&self.vosk_model).is_some_and(|l| l != val) {
+                    self.vosk_model.clear(); // auto-detect
+                }
             }
             "api_key__picovoice" => {
                 self.api_keys.picovoice = val.to_string();
@@ -123,6 +129,13 @@ impl Settings {
             _ => return Err(format!("unknown setting: '{}'", key)),
         }
         Ok(())
+    }
+
+    /// switch to the language of the selected speech model
+    pub fn follow_vosk_model(&mut self) {
+        if let Some(lang) = model_language(&self.vosk_model) {
+            self.language = lang.to_string();
+        }
     }
 
     /// all valid setting keys (for enumeration, debugging, etc.)
@@ -181,4 +194,34 @@ impl Default for Settings {
 pub struct ApiKeys {
     pub picovoice: String,
     pub openai: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RU: &str = "vosk-model-small-ru-0.22";
+
+    #[test]
+    fn choosing_a_model_sets_its_language() {
+        let mut s = Settings { language: "en".into(), ..Default::default() };
+        s.set("selected_vosk_model", RU).unwrap();
+        assert_eq!(s.language, "ru");
+
+        s.set("selected_vosk_model", "vosk-model-en-us-0.22-lgraph").unwrap();
+        assert_eq!(s.language, "en");
+
+        s.set("selected_vosk_model", "").unwrap();
+        assert_eq!(s.language, "en");
+    }
+
+    #[test]
+    fn choosing_a_language_drops_a_foreign_model() {
+        let mut s = Settings { language: "ru".into(), vosk_model: RU.into(), ..Default::default() };
+        s.set("language", "ru").unwrap();
+        assert_eq!(s.vosk_model, RU);
+
+        s.set("language", "ua").unwrap();
+        assert_eq!((s.language.as_str(), s.vosk_model.as_str()), ("ua", ""));
+    }
 }

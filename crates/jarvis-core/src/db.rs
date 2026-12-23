@@ -29,8 +29,10 @@ pub fn init_settings() -> structs::Settings {
     if db_file_path.exists() {
         if let Ok(db_file) = File::open(&db_file_path) {
             let reader = BufReader::new(db_file);
-            if let Ok(settings) = serde_json::from_reader(reader) {
-                info!("Settings loaded.");
+            if let Ok(mut settings) = serde_json::from_reader::<_, structs::Settings>(reader) {
+                // files saved before the two were tied together
+                settings.follow_vosk_model();
+                info!("Settings loaded. Language: {}", settings.language);
                 return settings;
             }
         }

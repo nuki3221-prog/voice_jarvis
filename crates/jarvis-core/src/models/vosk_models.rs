@@ -102,6 +102,17 @@ fn parse_model_name(name: &str) -> (String, String) {
     (language, size)
 }
 
+// App language of a model, judging by its name:
+// "vosk-model-small-ru-0.22" -> "ru", "vosk-model-en-us-0.22-lgraph" -> "en"
+pub fn model_language(model_name: &str) -> Option<&'static str> {
+    model_name.split('-').find_map(|part| match part {
+        "ru" => Some("ru"),
+        "en" | "us" => Some("en"),
+        "uk" | "ua" => Some("ua"),
+        _ => None,
+    })
+}
+
 // Get model path by name
 pub fn get_model_path(model_name: &str) -> Option<PathBuf> {
     let path = APP_DIR.join(config::VOSK_MODELS_PATH).join(model_name);

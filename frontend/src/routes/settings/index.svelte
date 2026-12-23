@@ -5,7 +5,7 @@
     import { setTimeout } from "worker-timers"
 
     import { showInExplorer } from "@/functions"
-    import { appInfo, assistantVoice, restartJarvisApp, translations, translate } from "@/stores"
+    import { appInfo, assistantVoice, currentLanguage, loadTranslations, restartJarvisApp, translations, translate } from "@/stores"
 
     import HDivider from "@/components/elements/HDivider.svelte"
     import Footer from "@/components/Footer.svelte"
@@ -87,6 +87,12 @@
     let apiKeyPicovoice = ""
     let apiKeyOpenai = ""
 
+    // a new language may have dropped the selected speech model
+    async function reloadVoskModel(_lang: string) {
+        selectedVoskModel = await invoke<string>("db_read", { key: "selected_vosk_model" })
+    }
+    $: reloadVoskModel($currentLanguage)
+
     // subscribe to stores
     assistantVoice.subscribe(value => {
         voiceVal = value
@@ -132,6 +138,9 @@
             }, 5000)
 
             restartJarvisApp()
+
+            // a new speech model may have changed the language
+            await loadTranslations()
         } catch (err) {
             console.error("failed to save settings:", err)
         }

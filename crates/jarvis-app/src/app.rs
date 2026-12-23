@@ -143,6 +143,9 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
 }
 
 
+// unknown phrases in a row before the assistant goes back to sleep
+const MAX_MISSES: u32 = 2;
+
 // Voice recognition for command after wake word
 fn recognize_command(
     frame_buffer: &mut [i16],
@@ -160,6 +163,7 @@ fn recognize_command(
     let mut silence_frames: u32 = 0;
     let mut start = SystemTime::now();
     let mut first_recognition = prefed_audio;
+    let mut misses = 0;
     
     // longer silence threshold for commands (user might pause to think)
     // 5 seconds
@@ -207,50 +211,33 @@ fn recognize_command(
                     
                     // check if wake word repeated (reactivate)
                     let wake_phrases = config::get_wake_phrases(&i18n::get_language());
-                    let contains_wake = wake_phrases.iter().any(|wp| recognized_voice.contains(wp));
+                    let addressed = after_wake_word(&recognized_voice, wake_phrases);
 
-                    if contains_wake {
-                        // strip the wake word
-                        let mut remaining = recognized_voice.clone();
-                        for wp in wake_phrases {
-                            remaining = remaining.replace(wp, "");
-                        }
-                        let remaining = remaining.trim();
+                    // the first phrase is the call itself: it may hold words said before
+                    // the name, or the name misheard. Nothing useful in it = just a call
+                    let only_called = match addressed {
+                        Some(rest) => rest.is_empty(),
+                        None => first_recognition && !is_known_command(&recognized_voice, rt),
+                    };
+                    first_recognition = false;
 
-                        if remaining.is_empty() {
-                            if first_recognition {
-                                // leftover wake word from dual-feed, just discard it
-                                info!("Discarding initial wake word from prefed audio");
-                                first_recognition = false;
-                                stt::reset_speech_recognizer();
-                                voices::play_reply();
-                                vad_state = VadState::WaitingForVoice;
-                                silence_frames = 0;
-                                start = SystemTime::now();
-                                audio_buffer.clear();
-                                continue;
-                            }
+                    if only_called {
+                        info!("Called by name, waiting for a command");
+                        voices::play_reply();
+                        stt::reset_speech_recognizer();
+                        ipc::send(IpcEvent::Listening);
 
-                            // just wake word, no command - reactivate
-                            info!("Wake word repeated during chaining, reactivating...");
-                            voices::play_reply();
-                            stt::reset_speech_recognizer();
-                            ipc::send(IpcEvent::Listening);
-                            
-                            vad_state = VadState::WaitingForVoice;
-                            silence_frames = 0;
-                            start = SystemTime::now();
-                            audio_buffer.clear();
-                            continue;
-                        } else {
-                            // wake word + command in one phrase - execute the command part
-                            info!("Wake word + command during chaining: '{}'", remaining);
-                            recognized_voice = remaining.to_string();
-                            // fall through to command execution below
-                        }
+                        vad_state = VadState::WaitingForVoice;
+                        silence_frames = 0;
+                        start = SystemTime::now();
+                        audio_buffer.clear();
+                        continue;
                     }
 
-                    first_recognition = false;
+                    if let Some(rest) = addressed {
+                        info!("Wake word + command: '{}'", rest);
+                        recognized_voice = rest.to_string();
+                    }
                     
                     // filter activation phrases
                     // for tbr in config::ASSISTANT_PHRASES_TBR {
@@ -272,9 +259,16 @@ fn recognize_command(
                     }
                     
                     // execute command and check if we should chain
-                    let should_chain = execute_command(&recognized_voice, rt);
+                    let outcome = execute_command(&recognized_voice, rt);
+
+                    // misheard once: let the user repeat without calling again
+                    if outcome == Outcome::NotFound {
+                        misses += 1;
+                    }
+                    let keep_listening = outcome == Outcome::Chain
+                        || (outcome == Outcome::NotFound && misses < MAX_MISSES);
                     
-                    if should_chain {
+                    if keep_listening {
                         // chain: reset and continue listening
                         info!("Chaining enabled, continuing to listen...");
                         stt::reset_speech_recognizer();
@@ -356,14 +350,45 @@ pub fn find_command<'a>(
     }
 }
 
-// Execute command, returns true if chaining should continue
-fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> bool {
+#[derive(PartialEq, Debug)]
+enum Outcome {
+    Chain,      // done, keep listening for the next command
+    Done,       // done or failed, back to the wake word
+    NotFound,
+}
+
+fn is_known_command(text: &str, rt: &tokio::runtime::Runtime) -> bool {
+    COMMANDS_LIST.get().is_some_and(|list| find_command(text, list, rt.handle()).is_some())
+}
+
+// What was said after the name. None if the name was not said
+fn after_wake_word<'a>(text: &'a str, wake_phrases: &[&str]) -> Option<&'a str> {
+    let mut rest = None;
+    let mut pos = 0;
+
+    for word in text.split_whitespace() {
+        let end = pos + text[pos..].find(word)? + word.len();
+        pos = end;
+
+        let chars: Vec<char> = word.chars().collect();
+        let is_name = wake_phrases.iter().any(|phrase| {
+            seqdiff::ratio(&phrase.chars().collect::<Vec<_>>(), &chars) >= config::VOSK_MIN_RATIO
+        });
+        if is_name {
+            rest = Some(text[end..].trim());
+        }
+    }
+
+    rest
+}
+
+fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> Outcome {
     let commands_list = match COMMANDS_LIST.get() {
         Some(c) => c,
         None => {
             ipc::send(IpcEvent::Error { message: "Commands not loaded".to_string() });
             ipc::send(IpcEvent::Idle);
-            return false;
+            return Outcome::Done;
         }
     };
     
@@ -391,7 +416,7 @@ fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> bool {
                     success: true,
                 });
                 ipc::send(IpcEvent::Idle);
-                return chain; // return chain status from command
+                return if chain { Outcome::Chain } else { Outcome::Done };
             }
             Err(msg) => {
                 error!("Error executing command: {}", msg);
@@ -409,10 +434,12 @@ fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> bool {
         ipc::send(IpcEvent::Error { 
             message: format!("Command not found: {}", text) 
         });
+        ipc::send(IpcEvent::Idle);
+        return Outcome::NotFound;
     }
     
     ipc::send(IpcEvent::Idle);
-    false // no chain on error or not found
+    Outcome::Done
 }
 
 
@@ -421,4 +448,47 @@ pub fn close(code: i32) {
     voices::play_goodbye();
     ipc::send(IpcEvent::Stopping);
     std::process::exit(code);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn after(text: &str) -> Option<&str> {
+        after_wake_word(text, config::get_wake_phrases("ru"))
+    }
+
+    #[test]
+    fn words_before_the_name_are_not_a_command() {
+        assert_eq!(after("пытаетесь добиться с джарвис"), Some(""));
+        assert_eq!(after("любой попробуем и ардис"), Some(""));
+        assert_eq!(after("ну что джарвис открой браузер"), Some("открой браузер"));
+    }
+
+    #[test]
+    fn the_last_name_counts() {
+        assert_eq!(after("джарвис джарвис сверни все окна"), Some("сверни все окна"));
+        assert_eq!(after("джарвис"), Some(""));
+    }
+
+    #[test]
+    fn no_name_no_split() {
+        assert_eq!(after("доброе утро дорос"), None);
+        assert_eq!(after(""), None);
+    }
+
+    #[test]
+    fn command_words_do_not_look_like_the_name() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources/commands");
+        let mut checked = 0;
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let Ok(text) = std::fs::read_to_string(entry.path().join("command.toml")) else { continue };
+            for phrase in text.split('"').filter(|p| p.chars().any(|c| ('а'..='я').contains(&c))) {
+                if phrase.contains("джарвис") { continue }
+                assert_eq!(after(phrase), None, "{}", phrase);
+                checked += 1;
+            }
+        }
+        assert!(checked > 100);
+    }
 }
