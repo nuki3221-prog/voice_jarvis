@@ -48,7 +48,7 @@ pub struct JCommand {
     pub sandbox: String,
 
     // Script timeout in milliseconds (default 10000 = 10s)
-    #[serde(default)]
+    #[serde(default = "default_timeout")]
     pub timeout: u64,
 
     // Multi-language sounds
@@ -69,6 +69,10 @@ pub struct JCommand {
     
     #[serde(skip, default)]
     phrases_cache: RwLock<HashMap<String, Arc<Vec<String>>>>,
+}
+
+fn default_timeout() -> u64 {
+    crate::config::DEFAULT_LUA_TIMEOUT
 }
 
 // custom Clone 

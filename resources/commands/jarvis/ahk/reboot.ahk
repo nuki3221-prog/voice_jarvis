@@ -1,7 +1,7 @@
-WinKill, AHK_exe jarvis-app.exe
+; Restart Jarvis: close the running copy and start it again from the app folder
+; (this script lives in <app>\resources\commands\jarvis\ahk)
+AppDir := A_ScriptDir . "\..\..\..\.."
+
 Process, Close, jarvis-app.exe
-sleep 3000
-Run shell:AppsFolder\com.priler.jarvis
-sleep 2000
-WinMinimize jarvis-app
-WinMinimize Jarvis Voice Assistant
+Process, WaitClose, jarvis-app.exe, 5
+Run, "%AppDir%\jarvis-app.exe", %AppDir%

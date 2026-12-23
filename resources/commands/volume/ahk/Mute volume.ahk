@@ -3,4 +3,4 @@
 SendMode Input  ; Recommended for new scripts due to its superior speed and reliability.
 SetWorkingDir %A_ScriptDir%  ; Ensures a consistent starting directory.
 
-Send {Volume_Mute}  ; Mute/unmute the master volume.
+SoundSet, 1, , Mute  ; Mute the master volume.

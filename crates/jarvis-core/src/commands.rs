@@ -6,7 +6,10 @@ use std::process::{Child, Command};
 
 use seqdiff::ratio;
 
+mod ahk;
 mod structs;
+#[cfg(test)]
+mod tests;
 pub use structs::*;
 
 use crate::{config, i18n, APP_DIR};
@@ -206,20 +209,9 @@ pub fn execute_command(cmd_path: &PathBuf, cmd_config: &JCommand, phrase: Option
         }
 
         // AutoHotkey command
-        // @TODO: Consider adding ahk source files execution?
+        // (compiled .exe or .ahk source, see ahk.rs)
         "ahk" => {
-            let exe_path_absolute = Path::new(&cmd_config.exe_path);
-            let exe_path_local = cmd_path.join(&cmd_config.exe_path);
-
-            let exe_path = if exe_path_absolute.exists() {
-                exe_path_absolute
-            } else {
-                exe_path_local.as_path()
-            };
-
-            execute_exe(exe_path.to_str().unwrap(), &cmd_config.exe_args)
-                .map(|_| true)
-                .map_err(|e| format!("AHK process spawn error: {}", e))
+            ahk::execute(cmd_path, &cmd_config.exe_path, &cmd_config.exe_args).map(|_| true)
         }
         
         // CLI command type

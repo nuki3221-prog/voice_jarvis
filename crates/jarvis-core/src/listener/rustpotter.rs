@@ -29,7 +29,8 @@ pub fn init() -> Result<(), ()> {
             // load wake word files
             for rpw in rustpotter_wake_word_files {
                 // @TODO: Change wakeword key to something else?
-                if let Err(e) = rinstance.add_wakeword_from_file(rpw, rpw) {
+                let rpw_path = crate::APP_DIR.join(rpw);
+                if let Err(e) = rinstance.add_wakeword_from_file(rpw, &rpw_path.to_string_lossy()) {
                     error!("Failed to load wakeword file '{}': {}", rpw, e);
                 }
             }
