@@ -45,6 +45,9 @@ pub enum IpcAction {
     // Reload commands from disk
     ReloadCommands,
     
+    // Start again with the settings saved on disk
+    Restart,
+
     // Ping to check connection
     Ping,
     

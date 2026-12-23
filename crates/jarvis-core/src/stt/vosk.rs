@@ -104,28 +104,34 @@ pub fn reset_wake_recognizer() {
 }
 
 fn get_configured_model_path() -> Result<std::path::PathBuf, String> {
-    // try to get from settings
-    if let Some(db) = DB.get() {
-        let settings = db.read();
-        if !settings.vosk_model.is_empty() {
-            if let Some(path) = vosk_models::get_model_path(&settings.vosk_model) {
-                return Ok(path);
-            }
-            warn!("Configured Vosk model '{}' not found, falling back to auto-detect", settings.vosk_model);
-        }
-    }
-    
-    // auto-detect: prefer model matching current language
-    let available = vosk_models::scan_vosk_models();
     let language = i18n::get_language();
-
     let lang_code = match language.as_str() {
         "ru" => "ru",
         "en" => "us",
         "ua" => "uk",
         other => other,
     };
+    let available = vosk_models::scan_vosk_models();
 
+    // try to get from settings
+    if let Some(db) = DB.get() {
+        let settings = db.read();
+        if !settings.vosk_model.is_empty() {
+            // a model of another language would turn every phrase into gibberish
+            let other_language = available.iter().any(|m| m.name == settings.vosk_model && m.language != lang_code)
+                && available.iter().any(|m| m.language == lang_code);
+
+            if other_language {
+                warn!("Vosk model '{}' is not for '{}', falling back to auto-detect", settings.vosk_model, language);
+            } else if let Some(path) = vosk_models::get_model_path(&settings.vosk_model) {
+                return Ok(path);
+            } else {
+                warn!("Configured Vosk model '{}' not found, falling back to auto-detect", settings.vosk_model);
+            }
+        }
+    }
+    
+    // auto-detect: prefer model matching current language
     if let Some(matched) = available.iter().find(|m| m.language == lang_code) {
         info!("Auto-detected Vosk model for '{}': {}", language, matched.name);
         return Ok(matched.path.clone());

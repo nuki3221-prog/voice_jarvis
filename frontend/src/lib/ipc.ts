@@ -24,6 +24,7 @@ let enabled = false  // only connect when enabled
 
 export function enableIpc() {
     enabled = true
+    manualDisconnect = false
     connectIpc()
 }
 
@@ -35,7 +36,8 @@ export function disableIpc() {
 export function connectIpc(port: number = 9712) {
     if (ws?.readyState === WebSocket.OPEN) return
 
-    ws = new WebSocket(`ws://127.0.0.1:${port}`)
+    const socket = new WebSocket(`ws://127.0.0.1:${port}`)
+    ws = socket
 
     ws.onopen = () => {
         ipcConnected.set(true)
@@ -44,8 +46,11 @@ export function connectIpc(port: number = 9712) {
     }
 
     ws.onclose = () => {
+        if (ws !== socket) return  // an old connection, a newer one is in use
         ipcConnected.set(false)
+        jarvisState.set("disconnected")
         console.log("[IPC] disconnected")
+        scheduleReconnect()
     }
 
     ws.onerror = (err) => {
@@ -149,6 +154,19 @@ export function sendAction(action: string, payload: Record<string, any> = {}) {
 
 export function stopJarvisApp() {
     return sendAction("stop")
+}
+
+// the assistant reads its settings only at startup.
+// the main connection is closed on the settings page, so open a short one there
+export function restartJarvisApp() {
+    if (sendAction("restart")) return
+
+    const socket = new WebSocket(IPC_URL)
+    socket.onopen = () => {
+        socket.send(JSON.stringify({ action: "restart" }))
+        socket.close()
+    }
+    socket.onerror = () => {}  // not running, nothing to restart
 }
 
 export function reloadCommands() {

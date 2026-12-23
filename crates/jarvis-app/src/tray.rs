@@ -101,9 +101,8 @@ fn handle_menu_event(event: &MenuEvent, settings: &SettingsManager, tray_state: 
 
                     // apply side effects
                     match key {
-                        "language" => {
-                            i18n::set_language(value);
-                        }
+                        // speech model and phrases are loaded at startup
+                        "language" => restart_app(),
                         "assistant_voice" => {
                             voices::set_current_voice(value);
                         }
@@ -164,7 +163,7 @@ fn load_icon_from_bytes(bytes: &[u8]) -> tray_icon::Icon {
     tray_icon::Icon::from_rgba(rgba, width, height).expect("Failed to create icon")
 }
 
-fn restart_app() {
+pub fn restart_app() {
     let exe_path = match std::env::current_exe() {
         Ok(path) => path,
         Err(e) => {

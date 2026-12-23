@@ -5,7 +5,7 @@
     import { setTimeout } from "worker-timers"
 
     import { showInExplorer } from "@/functions"
-    import { appInfo, assistantVoice, translations, translate } from "@/stores"
+    import { appInfo, assistantVoice, restartJarvisApp, translations, translate } from "@/stores"
 
     import HDivider from "@/components/elements/HDivider.svelte"
     import Footer from "@/components/Footer.svelte"
@@ -131,8 +131,7 @@
                 settingsSaved = false
             }, 5000)
 
-            // restart listening with new settings
-            // stopListening(() => startListening())
+            restartJarvisApp()
         } catch (err) {
             console.error("failed to save settings:", err)
         }

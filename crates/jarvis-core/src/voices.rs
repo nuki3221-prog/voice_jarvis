@@ -10,6 +10,8 @@ use crate::{DB, SOUND_DIR, audio, config, time};
 mod structs;
 pub use structs::*;
 
+const FALLBACK_LANGUAGE: &str = "ru";
+
 static VOICES: OnceCell<Vec<structs::VoiceConfig>> = OnceCell::new();
 static CURRENT_VOICE_ID: OnceCell<RwLock<String>> = OnceCell::new();
 
@@ -150,21 +152,37 @@ fn find_sound_file(voice_path: &Path, lang: &str, sound_name: &str) -> Option<Pa
     None
 }
 
-fn play_random_from_list(voice_path: &Path, lang: &str, sounds: &[String]) {
-    if sounds.is_empty() {
-        return;
+// only the sounds that really exist, so a gap in a voice never means silence
+fn existing_sounds(voice_path: &Path, lang: &str, sounds: &[String]) -> Vec<PathBuf> {
+    sounds.iter()
+        .filter_map(|name| find_sound_file(voice_path, lang, name))
+        .collect()
+}
+
+// sounds of the active language, or the Russian ones if it has no files for them.
+// an empty list in voice.toml means "stay silent" and is respected
+fn reaction_sounds(
+    voice: &structs::VoiceConfig,
+    lang: &str,
+    pick: impl Fn(&structs::VoiceReactions) -> &Vec<String>,
+) -> Vec<PathBuf> {
+    if let Some(reactions) = voice.reactions.get(lang) {
+        let names = pick(reactions);
+        let found = existing_sounds(&voice.path, lang, names);
+        if names.is_empty() || !found.is_empty() {
+            return found;
+        }
     }
-    
-    let sound_name = sounds.choose(&mut rand::thread_rng()).unwrap();
-    
-    match find_sound_file(voice_path, lang, sound_name) {
-        Some(path) => {
-            debug!("Playing: {:?}", path);
-            audio::play_sound(&path);
-        }
-        None => {
-            warn!("Sound not found: {} (lang: {})", sound_name, lang);
-        }
+
+    voice.reactions.get(FALLBACK_LANGUAGE)
+        .map(|r| existing_sounds(&voice.path, FALLBACK_LANGUAGE, pick(r)))
+        .unwrap_or_default()
+}
+
+fn play_random_path(sounds: &[PathBuf]) {
+    if let Some(path) = sounds.choose(&mut rand::thread_rng()) {
+        debug!("Playing: {:?}", path);
+        audio::play_sound(path);
     }
 }
 
@@ -179,15 +197,7 @@ pub fn play(reaction: structs::Reaction) {
     
     let lang = get_current_language();
     
-    let reactions = match voice.reactions.get(&lang) {
-        Some(r) => r,
-        None => {
-            warn!("No reactions for language: {}", lang);
-            return;
-        }
-    };
-
-    let sounds = match reaction {
+    let sounds = reaction_sounds(voice, &lang, |reactions| match reaction {
         structs::Reaction::Greet => {
             // try time-specific first
             let time_specific = match time::TimeOfDay::now() {
@@ -209,9 +219,12 @@ pub fn play(reaction: structs::Reaction) {
         structs::Reaction::Thanks => &reactions.thanks,
         structs::Reaction::Error => &reactions.error,
         structs::Reaction::Goodbye => &reactions.goodbye,
-    };
-    
-    play_random_from_list(&voice.path, &lang, sounds);
+    });
+
+    if sounds.is_empty() {
+        debug!("Voice '{}' has no sound for {:?} (lang: {})", voice.voice.id, reaction, lang);
+    }
+    play_random_path(&sounds);
 }
 
 pub fn play_random_from(sounds: &[String]) {
@@ -223,7 +236,15 @@ pub fn play_random_from(sounds: &[String]) {
         }
     };
     
-    play_random_from_list(&voice.path, &get_current_language(), sounds);
+    let lang = get_current_language();
+    let mut found = existing_sounds(&voice.path, &lang, sounds);
+    if found.is_empty() {
+        found = existing_sounds(&voice.path, FALLBACK_LANGUAGE, sounds);
+    }
+    if found.is_empty() && !sounds.is_empty() {
+        warn!("Sounds not found: {:?} (lang: {})", sounds, lang);
+    }
+    play_random_path(&found);
 }
 
 // Play a preview sound for a specific voice
@@ -274,3 +295,34 @@ pub fn play_not_found() { play(structs::Reaction::NotFound); }
 pub fn play_thanks() { play(structs::Reaction::Thanks); }
 pub fn play_error() { play(structs::Reaction::Error); }
 pub fn play_goodbye() { play(structs::Reaction::Goodbye); }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn shipped_voices() -> Vec<structs::VoiceConfig> {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../resources/sound/voices");
+        fs::read_dir(dir).unwrap().flatten()
+            .filter(|e| e.path().join("voice.toml").exists())
+            .map(|e| load_voice_config(&e.path().join("voice.toml"), &e.path()).unwrap())
+            .collect()
+    }
+
+    #[test]
+    fn every_voice_answers_in_every_language() {
+        let voices = shipped_voices();
+        assert!(!voices.is_empty());
+        for voice in &voices {
+            for lang in crate::i18n::SUPPORTED_LANGUAGES {
+                assert!(!reaction_sounds(voice, lang, |r| &r.reply).is_empty(), "{} {}: reply", voice.voice.id, lang);
+                assert!(!reaction_sounds(voice, lang, |r| &r.ok).is_empty(), "{} {}: ok", voice.voice.id, lang);
+            }
+        }
+    }
+
+    #[test]
+    fn empty_list_stays_silent() {
+        let voice = shipped_voices().into_iter().find(|v| v.voice.id == "jarvis-remaster").unwrap();
+        assert!(reaction_sounds(&voice, "en", |r| &r.greet).is_empty());
+    }
+}

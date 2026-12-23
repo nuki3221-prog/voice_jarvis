@@ -1,5 +1,6 @@
 import { writable, derived } from "svelte/store"
 import { invoke } from "@tauri-apps/api/core"
+import { restartJarvisApp } from "./ipc"
 
 // stores
 export const translations = writable<Record<string, string>>({})
@@ -30,6 +31,7 @@ export async function setLanguage(lang: string) {
         const newTranslations = await invoke<Record<string, string>>("set_language", { lang })
         translations.set(newTranslations)
         currentLanguage.set(lang)
+        restartJarvisApp()
     } catch (err) {
         console.error("Failed to set language:", err)
     }

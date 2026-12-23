@@ -16,6 +16,7 @@ export {
     sendIpcMessage,
     sendTextCommand,
     stopJarvisApp,
+    restartJarvisApp,
     reloadCommands
 } from "./lib/ipc"
 

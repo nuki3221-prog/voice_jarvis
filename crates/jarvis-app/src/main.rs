@@ -147,6 +147,11 @@ fn main() -> Result<(), String> {
                     error!("Failed to send text command to app: {}", e);
                 }
             }
+            IpcAction::Restart => {
+                info!("Received restart request");
+                #[cfg(not(target_os = "macos"))]
+                tray::restart_app();
+            }
             IpcAction::Ping => {
                 // handled internally by server
             }
