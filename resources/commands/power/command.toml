@@ -1,5 +1,10 @@
+icon = "⏻"
+title.ru = "Питание"
+title.en = "Power"
+
 [[commands]]
 id = "pc_shutdown"
+exact = true
 type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["shutdown"]
@@ -9,11 +14,16 @@ sounds.ru = ["ok1", "ok2", "ok3"]
 phrases.ru = [
     "выключи компьютер",
     "выключи комп",
+    "заверши работу",
+    "выруби комп",
+    "выруби компьютер",
+    "выключить компьютер",
+    "завершение работы",
 ]
-
 
 [[commands]]
 id = "pc_restart"
+exact = true
 type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["restart"]
@@ -23,8 +33,12 @@ sounds.ru = ["ok1", "ok2", "ok3"]
 phrases.ru = [
     "перезапуск компьютера",
     "выполни перезагрузку компьютера",
+    "перезагрузи компьютер",
+    "перезагрузи комп",
+    "перезагрузить компьютер",
+    "перезагрузка компьютера",
+    "перезапусти компьютер",
 ]
-
 
 [[commands]]
 id = "pc_shutdown_cancel"
@@ -38,4 +52,64 @@ phrases.ru = [
     "отмени выключение",
     "отмени перезагрузку",
     "не выключай компьютер",
+    "отмена выключения",
+    "отмени завершение работы",
+    "отмени выключение компьютера",
+    "не выключайся",
+]
+
+[[commands]]
+id = "pc_shutdown_minutes"
+type = "ahk"
+exe_path = "ahk/Power.ahk"
+exe_args = ["shutdown", "{number}", "60"]
+exact = true
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "выключи компьютер через {number} минут",
+    "выключи комп через {number} минут",
+    "выключи компьютер через {number} минуты",
+    "выключи комп через {number} минуты",
+    "выключи компьютер через {number} минуту",
+    "выключи комп через {number} минуту",
+]
+
+[[commands]]
+id = "pc_shutdown_hours"
+type = "ahk"
+exe_path = "ahk/Power.ahk"
+exe_args = ["shutdown", "{number}", "3600"]
+exact = true
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "выключи компьютер через {number} часов",
+    "выключи комп через {number} часов",
+    "выключи компьютер через {number} часа",
+    "выключи комп через {number} часа",
+    "выключи компьютер через {number} час",
+    "выключи комп через {number} час",
+]
+
+[[commands]]
+id = "pc_shutdown_half_hour"
+type = "ahk"
+exe_path = "ahk/Power.ahk"
+exe_args = ["shutdown", "30", "60"]
+exact = true
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "выключи компьютер через полчаса",
+    "выключи комп через полчаса",
+]
+
+[[commands]]
+id = "pc_shutdown_one_hour"
+type = "ahk"
+exe_path = "ahk/Power.ahk"
+exe_args = ["shutdown", "1", "3600"]
+exact = true
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "выключи компьютер через час",
+    "выключи комп через час",
 ]

@@ -240,6 +240,19 @@ pub fn get_phrases_to_remove(lang: &str) -> &'static [&'static str] {
     }
 }
 
+// words that do not change the meaning of a command
+pub fn get_filler_words(lang: &str) -> &'static [&'static str] {
+    match lang {
+        "ru" => &[
+            "джарвис", "сэр", "пожалуйста", "будь", "добр", "добра", "давай", "ну", "а", "уже", "ка",
+            "мне", "быстро", "быстренько", "так", "слушай", "короче", "там", "можешь",
+        ],
+        "ua" => &["джарвіс", "сер", "будь", "ласка", "давай", "ну", "а", "вже", "мені", "швидко"],
+        "en" => &["jarvis", "sir", "please", "hey", "the", "a", "me", "now"],
+        _ => &["jarvis"],
+    }
+}
+
 pub fn get_wake_grammar(lang: &str) -> &'static [&'static str] {
     match lang {
         "ru" => &[

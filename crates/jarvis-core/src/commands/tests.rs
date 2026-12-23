@@ -56,7 +56,7 @@ fn phrases_are_unique() {
 
     for pack in load_packs() {
         for cmd in &pack.commands {
-            for (lang, phrases) in &cmd.phrases {
+            for (lang, phrases) in cmd.phrases.iter().chain(&cmd.heard) {
                 for phrase in phrases {
                     let key = (lang.clone(), phrase.to_lowercase());
                     if let Some(other) = seen.insert(key, cmd.id.clone()) {
@@ -72,8 +72,66 @@ fn phrases_are_unique() {
 fn opposite_action_never_matches() {
     let _ = crate::i18n::init("ru");
     let packs = load_packs();
-    let matched = |text| super::fetch_command(text, &packs).map(|(_, cmd)| cmd.id.clone());
+    let matched = |text| super::matcher::find(text, &packs).map(|found| found.cmd.id.clone());
 
     assert_eq!(matched("выключи компьютер").as_deref(), Some("pc_shutdown"));
     assert_ne!(matched("включи компьютер").as_deref(), Some("pc_shutdown"));
+}
+
+#[test]
+fn natural_phrases() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    let matched = |text| super::matcher::find(text, &packs)
+        .map(|f| (f.cmd.id.clone(), super::fill_args(&f.cmd.exe_args, Some(&f.slots)).unwrap()));
+    let id = |text| matched(text).map(|(id, _)| id).unwrap_or_default();
+    let args = |text| matched(text).map(|(_, args)| args).unwrap_or_default();
+
+    assert_eq!(id("ну открой пожалуйста браузер"), "browser_open");
+    assert_eq!(id("ой забыл открой браузер"), "browser_open");
+    // how the small model hears "discord"
+    assert_eq!(id("открой дискомфорт"), "discord_open");
+    assert_eq!(id("закрой дискомфорт"), "discord_close");
+
+    assert_eq!(args("громкость тридцать пять"), ["35"]);
+    assert_eq!(args("открой третью вкладку"), ["^3"]);
+    assert_eq!(args("напомни через пять минут выключить чайник"), ["5", "min", "выключить чайник"]);
+    assert_eq!(args("выключи компьютер через два часа"), ["shutdown", "2", "3600"]);
+    assert_eq!(args("найди в гугле рецепт борща и щей")[1], "рецепт борща и щей");
+
+    // nothing of this is a command
+    for text in [
+        "открой", "выключи", "выключи чайник", "закрой окно на кухне", "не открывай браузер",
+        "перезагрузи роутер", "чего вы пытаетесь добиться сэр", "сегодня хорошая погода и я пойду гулять",
+        "громкость много",
+    ] {
+        assert_eq!(id(text), "", "{}", text);
+    }
+}
+
+#[test]
+fn several_commands_in_one_phrase() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    let ids = |text| super::matcher::split(text, &packs).unwrap_or_default().into_iter()
+        .map(|(_, f)| f.cmd.id.clone()).collect::<Vec<_>>();
+
+    assert_eq!(ids("сверни все окна и сделай тише"), ["windows_minimize_all", "volume_down"]);
+    assert!(ids("сверни все окна и свари кофе").is_empty());
+    assert!(ids("открой браузер").is_empty());
+}
+
+// prints the command for every line of the file: MATCH_FILE=... cargo test -- --ignored match_file
+#[test]
+#[ignore]
+fn match_file() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    for line in fs::read_to_string(std::env::var("MATCH_FILE").unwrap()).unwrap().lines() {
+        let found = super::matcher::split(line, &packs)
+            .or_else(|| super::matcher::find(line, &packs).map(|f| vec![(line.to_string(), f)]))
+            .unwrap_or_default();
+        let ids: Vec<String> = found.iter().map(|(_, f)| format!("{} {:?}", f.cmd.id, f.slots.values().collect::<Vec<_>>())).collect();
+        println!("@{}\t{}", line, ids.join(" + "));
+    }
 }

@@ -1,0 +1,321 @@
+icon = "⚙️"
+title.ru = "Настройки и система"
+title.en = "Settings and system"
+
+[[commands]]
+id = "wifi_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:network-wifi"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой вай фай",
+    "запусти вай фай",
+    "покажи вай фай",
+    "открой настройки вай фай",
+    "запусти настройки вай фай",
+    "покажи настройки вай фай",
+]
+
+[[commands]]
+id = "network_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:network"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой настройки сети",
+    "запусти настройки сети",
+    "покажи настройки сети",
+    "открой настройки интернета",
+    "запусти настройки интернета",
+    "покажи настройки интернета",
+]
+
+[[commands]]
+id = "bluetooth_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:bluetooth"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой блютус",
+    "запусти блютус",
+    "покажи блютус",
+    "открой блютуз",
+    "запусти блютуз",
+    "покажи блютуз",
+    "открой настройки блютус",
+    "запусти настройки блютус",
+    "покажи настройки блютус",
+    "открой настройки блютуз",
+    "запусти настройки блютуз",
+    "покажи настройки блютуз",
+]
+
+[[commands]]
+id = "display_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:display"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой настройки экрана",
+    "запусти настройки экрана",
+    "покажи настройки экрана",
+    "открой настройки монитора",
+    "запусти настройки монитора",
+    "покажи настройки монитора",
+]
+
+[[commands]]
+id = "sound_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:sound"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой настройки звука",
+    "запусти настройки звука",
+    "покажи настройки звука",
+]
+
+[[commands]]
+id = "update_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:windowsupdate"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой обновления",
+    "запусти обновления",
+    "покажи обновления",
+    "открой обновления виндовс",
+    "запусти обновления виндовс",
+    "покажи обновления виндовс",
+]
+
+[[commands]]
+id = "apps_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:appsfeatures"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой установленные программы",
+    "запусти установленные программы",
+    "покажи установленные программы",
+    "открой удаление программ",
+    "запусти удаление программ",
+    "покажи удаление программ",
+]
+
+[[commands]]
+id = "theme_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:personalization"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой персонализацию",
+    "запусти персонализацию",
+    "покажи персонализацию",
+    "открой настройки оформления",
+    "запусти настройки оформления",
+    "покажи настройки оформления",
+]
+
+[[commands]]
+id = "mouse_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:mousetouchpad"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой параметры мыши",
+    "запусти параметры мыши",
+    "покажи параметры мыши",
+]
+
+[[commands]]
+id = "storage_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:storagesense"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой память компьютера",
+    "запусти память компьютера",
+    "покажи память компьютера",
+    "открой место на диске",
+    "запусти место на диске",
+    "покажи место на диске",
+]
+
+[[commands]]
+id = "about_pc"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:about"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой сведения о компьютере",
+    "запусти сведения о компьютере",
+    "покажи сведения о компьютере",
+    "открой характеристики компьютера",
+    "запусти характеристики компьютера",
+    "покажи характеристики компьютера",
+]
+
+[[commands]]
+id = "microphone_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:privacy-microphone"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой настройки микрофона",
+    "запусти настройки микрофона",
+    "покажи настройки микрофона",
+]
+
+[[commands]]
+id = "control_panel"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["control.exe"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой панель управления",
+    "запусти панель управления",
+    "покажи панель управления",
+]
+
+[[commands]]
+id = "terminal_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["wt.exe"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой терминал",
+    "запусти терминал",
+    "покажи терминал",
+]
+
+[[commands]]
+id = "cmd_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["cmd.exe"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой командную строку",
+    "запусти командную строку",
+    "покажи командную строку",
+    "открой консоль",
+    "запусти консоль",
+    "покажи консоль",
+]
+
+[[commands]]
+id = "powershell_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["powershell.exe"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой пауэр шелл",
+    "запусти пауэр шелл",
+    "покажи пауэр шелл",
+]
+
+[[commands]]
+id = "device_manager"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["devmgmt.msc"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой диспетчер устройств",
+    "запусти диспетчер устройств",
+    "покажи диспетчер устройств",
+]
+
+[[commands]]
+id = "disk_manager"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["diskmgmt.msc"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой управление дисками",
+    "запусти управление дисками",
+    "покажи управление дисками",
+]
+
+[[commands]]
+id = "services_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["services.msc"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой службы",
+    "запусти службы",
+    "покажи службы",
+]
+
+[[commands]]
+id = "task_scheduler"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["taskschd.msc"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой планировщик заданий",
+    "запусти планировщик заданий",
+    "покажи планировщик заданий",
+    "открой планировщик",
+    "запусти планировщик",
+    "покажи планировщик",
+]
+
+[[commands]]
+id = "registry_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["regedit.exe"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой реестр",
+    "запусти реестр",
+    "покажи реестр",
+    "открой редактор реестра",
+    "запусти редактор реестра",
+    "покажи редактор реестра",
+]
+
+[[commands]]
+id = "resource_monitor"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["resmon.exe"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой монитор ресурсов",
+    "запусти монитор ресурсов",
+    "покажи монитор ресурсов",
+]
+
+[[commands]]
+id = "onscreen_keyboard"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["osk.exe"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой экранную клавиатуру",
+    "запусти экранную клавиатуру",
+    "покажи экранную клавиатуру",
+]

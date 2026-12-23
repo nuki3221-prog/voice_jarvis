@@ -74,6 +74,14 @@ pub fn play_sound(filename: &PathBuf) {
     }
 }
 
+// how long the assistant will still be talking
+pub fn remaining() -> std::time::Duration {
+    match AUDIO_TYPE.get() {
+        Some(AudioType::Kira) => kira::remaining(),
+        _ => std::time::Duration::ZERO, // rodio waits for the end itself
+    }
+}
+
 pub fn get_sound_directory() -> Option<PathBuf> {
     let db = DB.get()?;
 

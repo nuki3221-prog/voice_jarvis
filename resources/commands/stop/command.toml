@@ -1,3 +1,7 @@
+icon = "🤐"
+title.ru = "Перестать слушать"
+title.en = "Stop listening"
+
 [[commands]]
 id = "stop_listening"
 type = "stop_chaining"
@@ -7,6 +11,9 @@ phrases.ru = [
     "всё",
     "хватит",
     "отмена",
+    "стоп",
+    "ничего",
+    "замолчи",
     "не слушай",
     "перестань слушать",
     "отдыхай",

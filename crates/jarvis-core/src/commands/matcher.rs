@@ -1,0 +1,309 @@
+// Which command was asked for. From the surest way to the least sure one:
+// the phrase itself, a phrase with a gap ("громкость {number}"), a phrase inside
+// a longer sentence, and only then a similar phrase
+
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+use seqdiff::ratio;
+
+use super::{numbers, JCommand, JCommandsList, SlotValue};
+use crate::{config, i18n};
+
+pub type Slots = HashMap<String, SlotValue>;
+
+pub struct Found<'a> {
+    pub path: &'a PathBuf,
+    pub cmd: &'a JCommand,
+    pub slots: Slots,
+}
+
+// commands marked "exact" (shutdown and the like) need a nearly perfect match
+const EXACT_THRESHOLD: f64 = 90.0;
+const MAX_WORDS_BEFORE: usize = 4;
+
+pub fn normalize(text: &str) -> String {
+    let clean: String = text.to_lowercase().chars()
+        .map(|c| match c {
+            'ё' => 'е',
+            c if c.is_alphanumeric() || matches!(c, '{' | '}' | '_' | '\'') => c,
+            _ => ' ',
+        })
+        .collect();
+    clean.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+// words that change nothing: "открой пожалуйста браузер"
+fn strip_fillers(text: &str, lang: &str) -> String {
+    let fillers = config::get_filler_words(lang);
+    let mut words: Vec<&str> = text.split(' ').filter(|w| !fillers.contains(w)).collect();
+
+    // the recognizer turns a breath or a click into a tiny word at the edges
+    const NOISE: &[&str] = &["в", "и", "с", "к"];
+    if words.len() > 1 && NOISE.contains(&words[0]) {
+        words.remove(0);
+    }
+    if words.len() > 1 && NOISE.contains(&words[words.len() - 1]) {
+        words.pop();
+    }
+    words.join(" ")
+}
+
+fn compact(text: &str) -> String {
+    text.replace(' ', "")
+}
+
+pub fn find<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<'a>> {
+    let lang = i18n::get_language();
+    let full = normalize(text);
+    if full.is_empty() {
+        return None;
+    }
+    let short = strip_fillers(&full, &lang);
+
+    let all = || commands.iter().flat_map(|pack| pack.commands.iter().map(move |cmd| (&pack.path, cmd)));
+    let plain = |(path, cmd)| Found { path, cmd, slots: Slots::new() };
+
+    for text in [&full, &short] {
+        if text.is_empty() {
+            return None;
+        }
+        // the recognizer splits unknown words: "вай фай", "с тим"
+        let joined = compact(text);
+        let same = |phrase: &String| {
+            let phrase = normalize(phrase);
+            phrase == **text || compact(&phrase) == joined
+        };
+        if let Some(found) = all().find(|(_, c)| c.get_phrases(&lang).iter().any(same)) {
+            return Some(plain(found));
+        }
+        if let Some(found) = all().find(|(_, c)| c.get_heard(&lang).iter().any(same)) {
+            return Some(plain(found));
+        }
+
+        let best = all()
+            .filter_map(|(path, cmd)| fill(text, cmd, &lang).map(|(score, slots)| (score, Found { path, cmd, slots })))
+            .max_by_key(|(score, _)| *score);
+        if let Some((_, found)) = best {
+            return Some(found);
+        }
+    }
+
+    contained(&short, &lang, all()).map(plain)
+        .or_else(|| similar(&short, &lang, all()).map(plain))
+}
+
+// slots of a known command
+pub fn slots(text: &str, cmd: &JCommand) -> Slots {
+    let lang = i18n::get_language();
+    let full = normalize(text);
+    fill(&full, cmd, &lang)
+        .or_else(|| fill(&strip_fillers(&full, &lang), cmd, &lang))
+        .map(|(_, slots)| slots)
+        .unwrap_or_default()
+}
+
+// "громкость {number}" + "громкость тридцать" -> number = 30.
+// the score is the number of matched words
+fn fill(text: &str, cmd: &JCommand, lang: &str) -> Option<(usize, Slots)> {
+    cmd.get_phrases(lang).iter().chain(cmd.get_heard(lang))
+        .filter(|p| p.contains('{'))
+        .filter_map(|p| fill_phrase(text, &normalize(p)))
+        .max_by_key(|(score, _)| *score)
+}
+
+fn fill_phrase(text: &str, phrase: &str) -> Option<(usize, Slots)> {
+    let words: Vec<&str> = text.split(' ').collect();
+    let pattern: Vec<&str> = phrase.split(' ').collect();
+    let mut slots = Slots::new();
+    let score = fill_from(&words, &pattern, &mut slots)?;
+    Some((score, slots))
+}
+
+fn fill_from(words: &[&str], pattern: &[&str], slots: &mut Slots) -> Option<usize> {
+    let Some((first, rest)) = pattern.split_first() else {
+        return words.is_empty().then_some(0);
+    };
+
+    let Some(name) = first.strip_prefix('{').and_then(|s| s.strip_suffix('}')) else {
+        let (word, others) = words.split_first()?;
+        return same_word(word, first).then(|| fill_from(others, rest, slots)).flatten().map(|s| s + 1);
+    };
+
+    // the shortest value that lets the rest match
+    for len in 1..=words.len() {
+        let value = words[..len].join(" ");
+        let value = if name == "number" {
+            match numbers::parse(&value) {
+                Some(n) => SlotValue::Number(n as f64),
+                None => continue,
+            }
+        } else {
+            SlotValue::Text(value)
+        };
+        if let Some(score) = fill_from(&words[len..], rest, slots) {
+            slots.insert(name.to_string(), value);
+            return Some(score);
+        }
+    }
+    None
+}
+
+fn chars(text: &str) -> Vec<char> {
+    text.chars().collect()
+}
+
+// the same word in another form: "минуту" and "минут"
+fn same_word(a: &str, b: &str) -> bool {
+    if a == b {
+        return true;
+    }
+    let (a, b) = (chars(a), chars(b));
+    a.len() > 3 && b.len() > 3 && a[..3] == b[..3] && ratio(&a, &b) >= 80.0
+}
+
+// a few words before the command: "ой забыл открой браузер". Words after it change
+// the meaning: "открой настройки" and "открой настройки звука".
+// one word is too little: "пауза" may be a part of any talk
+fn contained<'a>(
+    text: &str,
+    lang: &str,
+    all: impl Iterator<Item = (&'a PathBuf, &'a JCommand)>,
+) -> Option<(&'a PathBuf, &'a JCommand)> {
+    let padded = format!(" {} ", text);
+    let mut best = None;
+    let mut best_len = 0;
+
+    for (path, cmd) in all.filter(|(_, c)| !c.exact) {
+        for phrase in cmd.get_phrases(lang).iter().filter(|p| !p.contains('{')) {
+            let phrase = normalize(phrase);
+            if phrase.split(' ').count() < 2 || phrase.len() <= best_len {
+                continue;
+            }
+            let Some(before) = padded.strip_suffix(&format!(" {} ", phrase)) else { continue };
+            if before.ends_with(" не") || before.split_whitespace().count() > MAX_WORDS_BEFORE {
+                continue;
+            }
+            best = Some((path, cmd));
+            best_len = phrase.len();
+        }
+    }
+    best
+}
+
+fn similar<'a>(
+    text: &str,
+    lang: &str,
+    all: impl Iterator<Item = (&'a PathBuf, &'a JCommand)>,
+) -> Option<(&'a PathBuf, &'a JCommand)> {
+    let mut best = None;
+    let mut best_score = 0.0;
+
+    for (path, cmd) in all {
+        let limit = if cmd.exact { EXACT_THRESHOLD } else { config::CMD_RATIO_THRESHOLD };
+        for phrase in cmd.get_phrases(lang).iter().filter(|p| !p.contains('{')) {
+            let score = similarity(text, &normalize(phrase));
+            if score >= limit && score > best_score {
+                best = Some((path, cmd));
+                best_score = score;
+            }
+        }
+    }
+
+    match best {
+        Some((_, cmd)) => info!("Similar: '{}' -> '{}' ({:.0}%)", text, cmd.id, best_score),
+        None => debug!("Nothing similar to '{}'", text),
+    }
+    best
+}
+
+// 0 when the phrases are about different things, however alike the letters are
+fn similarity(text: &str, phrase: &str) -> f64 {
+    let words: Vec<&str> = text.split(' ').collect();
+    let phrase_words: Vec<&str> = phrase.split(' ').collect();
+    if contradict(&words, &phrase_words) {
+        return 0.0;
+    }
+    // just "открой": there is nothing to choose by
+    if words.iter().all(|w| is_verb(w)) && !phrase_words.iter().all(|w| is_verb(w)) {
+        return 0.0;
+    }
+
+    // "открой" fits everything, what matters is what to open
+    let joined = ratio(&chars(&compact(text)), &chars(&compact(phrase)));
+    const LINKS: &[&str] = &["в", "на", "и", "с", "по", "из", "от", "до", "о", "к"];
+    let same_thing = phrase_words.iter()
+        .filter(|w| !is_verb(w) && !LINKS.contains(w))
+        .all(|w| words.iter().any(|t| ratio(&chars(t), &chars(w)) >= 70.0));
+    if !same_thing && joined < 88.0 {
+        return 0.0;
+    }
+
+    // extra words make the match weaker
+    let extra = words.len().abs_diff(phrase_words.len()).saturating_sub(1) as f64;
+    joined - extra * 5.0
+}
+
+const TURN_ON: &[&str] = &["включ", "запус", "откро", "сверн", "покаж", "увімк", "відкр", "open", "launch", "start"];
+const TURN_OFF: &[&str] = &["выключ", "отключ", "закро", "развер", "выруб", "убер", "вимкн", "закри", "close", "exit", "stop"];
+
+fn is_verb(word: &str) -> bool {
+    let starts = |list: &[&str]| list.iter().any(|v| word.starts_with(v));
+    starts(TURN_ON) || starts(TURN_OFF) || starts(&["сдела", "постав", "перекл", "зайди", "найди", "установ"])
+}
+
+// words of one line exclude each other: "включи компьютер" must not shut the PC down
+const OPPOSITES: &[&[&[&str]]] = &[
+    &[TURN_ON, TURN_OFF],
+    &[&["громч", "погромч", "приба", "увелич", "больш"], &["тише", "потиш", "убав", "уменьш", "меньш"]],
+    &[&["следующ"], &["предыдущ", "прошл"]],
+    &[&["вперед"], &["назад"]],
+    &[&["вверх", "верх"], &["вниз", "низ"]],
+    &[&["вправо", "право", "прав"], &["влево", "лево", "лев"]],
+    &[&["темн"], &["светл"]],
+    &[&["русск"], &["английск"]],
+    &[&["минимум", "минимал"], &["максимум", "максимал", "полн"]],
+    &[&["скопир"], &["встав"], &["вырез"]],
+    &[&["перв"], &["втор"], &["трет"], &["четверт"], &["пят"], &["шест"], &["седьм"], &["восьм"], &["послед"]],
+    &[&["наушник"], &["колонк", "динамик"]],
+    &[&["отмен"], &["верни", "повтор"]],
+];
+
+fn contradict(text: &[&str], phrase: &[&str]) -> bool {
+    let side = |words: &[&str], group: &[&[&str]]| {
+        group.iter().position(|stems| words.iter().any(|w| stems.iter().any(|s| w.starts_with(s))))
+    };
+    let negated = |words: &[&str]| words.contains(&"не");
+
+    negated(text) != negated(phrase)
+        || OPPOSITES.iter().any(|group| {
+            matches!((side(text, group), side(phrase, group)), (Some(a), Some(b)) if a != b)
+        })
+}
+
+// is this command a reasonable answer to the phrase? checks the guess of the classifier
+pub fn plausible(text: &str, cmd: &JCommand) -> bool {
+    let lang = i18n::get_language();
+    let text = strip_fillers(&normalize(text), &lang);
+    !cmd.exact && cmd.get_phrases(&lang).iter()
+        .filter(|p| !p.contains('{'))
+        .any(|p| similarity(&text, &normalize(p)) >= 60.0)
+}
+
+// "сверни окна и сделай тише" -> two commands. None if any part is not a command
+pub fn split<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Vec<(String, Found<'a>)>> {
+    let text = normalize(text);
+    let mut parts = vec![Vec::new()];
+    for word in text.split(' ') {
+        if matches!(word, "и" | "потом" | "затем" | "and" | "then" | "та") {
+            parts.push(Vec::new());
+        } else {
+            parts.last_mut().unwrap().push(word);
+        }
+    }
+    let parts: Vec<String> = parts.into_iter().filter(|p| !p.is_empty()).map(|p| p.join(" ")).collect();
+    if parts.len() < 2 {
+        return None;
+    }
+    parts.into_iter().map(|part| find(&part, commands).map(|f| (part, f))).collect()
+}

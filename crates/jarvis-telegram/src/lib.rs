@@ -25,6 +25,7 @@ pub struct CommandInfo {
     pub title: String,
     // command pack (folder name)
     pub group: String,
+    pub group_title: String,
 }
 
 // what the bot needs from the assistant. Methods may block
@@ -52,21 +53,6 @@ fn listed_commands(host: &dyn Host) -> Vec<CommandInfo> {
     host.commands().into_iter()
         .filter(|c| ![CMD_SLEEP, CMD_SHUTDOWN, CMD_CANCEL].contains(&c.id.as_str()))
         .collect()
-}
-
-fn group_title(group: &str, russian: bool) -> String {
-    let (en, ru) = match group {
-        "browser" => ("🌐 Browser", "🌐 Браузер"),
-        "calculator" => ("🧮 Calculator", "🧮 Калькулятор"),
-        "jarvis" => ("🤖 Jarvis", "🤖 Джарвис"),
-        "media" => ("🎵 Media", "🎵 Музыка"),
-        "power" => ("⏻ Power", "⏻ Питание"),
-        "steam" => ("🎮 Steam", "🎮 Steam"),
-        "volume" => ("🔊 Volume", "🔊 Звук"),
-        "windows" => ("🖥 Windows", "🖥 Windows"),
-        other => return other.to_string(),
-    };
-    if russian { ru } else { en }.to_string()
 }
 
 fn escape(text: &str) -> String {

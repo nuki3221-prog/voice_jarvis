@@ -1,0 +1,53 @@
+﻿
+; Programs are looked up in the Start menu, so there are no paths of this or that PC here
+
+; path for Run, empty if there is no such program.
+; names: possible names separated by |, the first one found wins
+FindApp(names) {
+    apps := ComObjCreate("Shell.Application").NameSpace("shell:AppsFolder").Items
+    Loop, Parse, names, |
+    {
+        wanted := A_LoopField
+        best := ""
+        for item in apps
+        {
+            name := item.Name
+            ; whole words: Paint is not Substance Painter
+            if (!RegExMatch(name, "i)(^|\W)\Q" wanted "\E(\W|$)") || RegExMatch(name, "i)uninstall|удал|деинстал|readme|help|website"))
+                continue
+            ; the shortest name is the program itself, not "Program - safe mode"
+            if (best = "" || StrLen(name) < StrLen(best))
+            {
+                best := name
+                path := item.Path
+            }
+        }
+        ; games are links like steam://rungameid/945360
+        if (best != "")
+            return InStr(path, "://") ? path : "shell:AppsFolder\" path
+    }
+    return ""
+}
+
+IsRunning(exe) {
+    Process, Exist, %exe%
+    return ErrorLevel
+}
+
+; a short message in the corner of the screen
+Notify(text) {
+    Gui, Notify:New, +AlwaysOnTop -Caption +ToolWindow +E0x08000000 +E0x20
+    Gui, Notify:Color, 101820
+    Gui, Notify:Font, s18 cFFFFFF, Segoe UI
+    Gui, Notify:Margin, 28, 18
+    Gui, Notify:Add, Text, Center, %text%
+    Gui, Notify:Show, NoActivate Hide
+    Gui, Notify:+LastFound
+    WinGetPos,,, width, height
+    SysGet, area, MonitorWorkArea
+    x := areaRight - width - 24
+    y := areaBottom - height - 24
+    Gui, Notify:Show, NoActivate x%x% y%y%
+    Sleep, 4500
+    Gui, Notify:Destroy
+}

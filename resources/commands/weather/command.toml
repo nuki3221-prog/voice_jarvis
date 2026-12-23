@@ -1,3 +1,7 @@
+icon = "⛅"
+title.ru = "Погода"
+title.en = "Weather"
+
 [[commands]]
 id = "weather"
 type = "lua"
@@ -6,17 +10,8 @@ timeout = 5000
 sandbox = "standard"
 
 [commands.phrases]
-ru = ["какая погода в {city}", "погода {city}"]
-en = ["what's the weather in {city}", "weather in {city}"]
-
-[commands.sounds]
-ru = ["weather_ru_1", "weather_ru_2"]
-en = ["weather_en_1", "weather_en_2"]
-
-[commands.slots.city]
-entity = "city name"
-context = ["in", "for", "at", "в", "для"]
-
+ru = ["какая погода", "погода", "какая сегодня погода", "что с погодой"]
+en = ["what's the weather", "weather"]
 
 [[commands]]
 id = "set_city"
@@ -25,9 +20,22 @@ script = "set_city.lua"
 sandbox = "standard"
 timeout = 5000
 phrases.ru = [
-    "установи город",
+    "установи город {text}",
+    "мой город {text}",
 ]
 phrases.en = [
     "set city",
     "change city",
+]
+
+[[commands]]
+id = "weather_city"
+type = "ahk"
+exe_path = "../browser/ahk/Search.ahk"
+exe_args = ["https://www.google.com/search?q=погода+", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "погода в {text}",
+    "какая погода в {text}",
+    "погода на {text}",
 ]

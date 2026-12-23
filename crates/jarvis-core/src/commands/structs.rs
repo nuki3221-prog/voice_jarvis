@@ -7,6 +7,12 @@ pub struct JCommandsList {
     #[serde(skip)]
     pub path: PathBuf,
 
+    // how the pack is called in the lists of commands
+    #[serde(default)]
+    pub title: HashMap<String, String>,
+    #[serde(default)]
+    pub icon: String,
+
     pub commands: Vec<JCommand>,
 }
 
@@ -59,6 +65,15 @@ pub struct JCommand {
     #[serde(default)]
     pub phrases: HashMap<String, Vec<String>>,
 
+    // How the recognizer writes the phrases with the words it does not know:
+    // "discord" is heard as "discomfort". Matched like phrases, never shown
+    #[serde(default)]
+    pub heard: HashMap<String, Vec<String>>,
+
+    // Dangerous command: only its own phrases run it, not the similar ones
+    #[serde(default)]
+    pub exact: bool,
+
     // Slot definitions: slot_name -> how to extract it
     #[serde(default)]
     pub slots: HashMap<String, SlotDefinition>,
@@ -96,6 +111,8 @@ impl Clone for JCommand {
 
             sounds: self.sounds.clone(),
             phrases: self.phrases.clone(),
+            heard: self.heard.clone(),
+            exact: self.exact,
 
             slots: self.slots.clone(),
 
@@ -106,7 +123,34 @@ impl Clone for JCommand {
     }
 }
 
+impl JCommandsList {
+    // "🌐 Браузер", or the folder name if the pack has no title
+    pub fn display_title(&self, lang: &str) -> String {
+        let title = self.title.get(lang).or_else(|| self.title.get("en")).cloned()
+            .or_else(|| self.path.file_name().map(|n| n.to_string_lossy().to_string()))
+            .unwrap_or_default();
+        format!("{} {}", self.icon, title).trim().to_string()
+    }
+}
+
 impl JCommand {
+    // name of the first {slot} in the text. "{Tab}" is a key, slots are in lower case
+    pub(super) fn placeholder(text: &str) -> Option<&str> {
+        text.split('{').skip(1)
+            .filter_map(|part| part.split_once('}').map(|(name, _)| name))
+            .find(|name| ["number", "text"].contains(name))
+    }
+
+    // cannot be run by a button: something has to be said, like the volume level
+    pub fn needs_words(&self) -> bool {
+        self.exe_args.iter().any(|arg| Self::placeholder(arg).is_some())
+    }
+
+    // misheard variants exist only for the language they were made for
+    pub fn get_heard(&self, lang: &str) -> &[String] {
+        self.heard.get(lang).map(|h| h.as_slice()).unwrap_or(&[])
+    }
+
     // get phrases for current language
     pub fn get_phrases(&self, lang: &str) -> Arc<Vec<String>> {
         if let Some(cached) = self.phrases_cache.read().get(lang) {

@@ -1,3 +1,7 @@
+icon = "🎵"
+title.ru = "Музыка и видео"
+title.en = "Music and video"
+
 [[commands]]
 id = "media_play_pause"
 type = "ahk"
@@ -11,9 +15,10 @@ phrases.ru = [
     "поставь на паузу",
     "сними с паузы",
     "продолжи воспроизведение",
-    "включи музыку",
+    "продолжи музыку",
+    "поставь музыку на паузу",
+    "убери паузу",
 ]
-
 
 [[commands]]
 id = "media_next"
@@ -28,8 +33,13 @@ phrases.ru = [
     "следующая песня",
     "включи следующую песню",
     "переключи песню",
+    "следующая музыка",
+    "следующий",
+    "переключи трек",
+    "включи следующий трек",
+    "переключи на следующий трек",
+    "переключи на следующую песню",
 ]
-
 
 [[commands]]
 id = "media_prev"
@@ -43,8 +53,11 @@ phrases.ru = [
     "предыдущий трек",
     "предыдущая песня",
     "включи предыдущую песню",
+    "верни прошлый трек",
+    "включи предыдущий трек",
+    "переключи на предыдущий трек",
+    "переключи на предыдущую песню",
 ]
-
 
 [[commands]]
 id = "media_stop"
@@ -56,5 +69,165 @@ sounds.ru = ["ok1", "ok2", "ok3"]
 
 phrases.ru = [
     "останови музыку",
+    "останови воспроизведение",
+]
+
+[[commands]]
+id = "music_open"
+type = "ahk"
+exe_path = "ahk/Music.ahk"
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "включи музыку",
+    "запусти музыку",
+    "открой музыку",
+    "хочу послушать музыку",
+    "врубай музыку",
+    "вруби музыку",
+]
+
+[[commands]]
+id = "music_close"
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["quit", "Spotify.exe"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "закрой музыку",
     "выключи музыку",
+    "отключи музыку",
+    "выруби музыку",
+]
+
+[[commands]]
+id = "video_fullscreen"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["f"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "во весь экран",
+    "видео на весь экран",
+    "полноэкранный режим",
+    "открой во весь экран",
+    "выйди из полноэкранного режима",
+]
+
+[[commands]]
+id = "video_next"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["+n"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "следующее видео",
+    "включи следующее видео",
+    "переключи на следующее видео",
+]
+
+[[commands]]
+id = "video_forward"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Right 2}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "перемотай вперед",
+    "перемотка вперед",
+    "перемотай вправо",
+    "вперед",
+]
+
+[[commands]]
+id = "video_back"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Left 2}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "перемотай назад",
+    "перемотка назад",
+    "перемотай влево",
+    "назад",
+]
+
+[[commands]]
+id = "video_forward_far"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Right 12}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "перемотай сильно вперед",
+    "перемотай вперед на минуту",
+]
+
+[[commands]]
+id = "video_back_far"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Left 12}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "перемотай сильно назад",
+    "перемотай назад на минуту",
+]
+
+[[commands]]
+id = "video_pause"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Space}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "останови видео",
+    "видео на паузу",
+    "продолжи видео",
+    "поставь видео на паузу",
+]
+
+[[commands]]
+id = "video_restart"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["0"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "видео сначала",
+    "включи видео сначала",
+    "начни видео сначала",
+]
+
+[[commands]]
+id = "video_faster"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["+."]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "ускорь видео",
+    "видео быстрее",
+]
+
+[[commands]]
+id = "video_slower"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["+,"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "замедли видео",
+    "видео медленнее",
+]
+
+[[commands]]
+id = "video_subtitles"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["c"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "включи субтитры",
+    "выключи субтитры",
+    "субтитры",
 ]

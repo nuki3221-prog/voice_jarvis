@@ -93,7 +93,7 @@ fn main() {
 
             // commands
             tauri_commands::get_commands_count,
-            tauri_commands::get_commands_list,
+            tauri_commands::get_command_groups,
 
             // voices
             tauri_commands::list_voices,

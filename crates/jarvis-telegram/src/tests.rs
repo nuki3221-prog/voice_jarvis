@@ -36,7 +36,7 @@ impl FakeHost {
 }
 
 fn info(id: &str, title: &str, group: &str) -> CommandInfo {
-    CommandInfo { id: id.into(), title: title.into(), group: group.into() }
+    CommandInfo { id: id.into(), title: title.into(), group: group.into(), group_title: group.into() }
 }
 
 impl Host for FakeHost {

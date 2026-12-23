@@ -1,0 +1,85 @@
+icon = "🎬"
+title.ru = "Фильмы"
+title.en = "Films"
+
+# The commands with "Film keys" need the browser scripts from
+# https://github.com/Vasasago/commands-for-jarvis (voice_film_searcher)
+
+[[commands]]
+id = "lordfilm_open"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://hd.ixfilm.org"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой лордфильм",
+    "запусти лордфильм",
+    "открой лорд фильм",
+    "запусти лорд фильм",
+]
+
+[[commands]]
+id = "ivi_open"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.ivi.ru"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой иви",
+    "запусти иви",
+    "открой и ви",
+    "запусти и ви",
+]
+
+[[commands]]
+id = "hdrezka_open"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.rezka.ag"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой резку",
+    "запусти резку",
+    "открой эйч ди резка",
+    "запусти эйч ди резка",
+]
+
+[[commands]]
+id = "film_play"
+type = "ahk"
+description = "Нужны скрипты voice_film_searcher в браузере"
+exe_path = "ahk/Film keys.ahk"
+exe_args = ["play"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "включи фильм",
+    "смотреть фильм",
+    "запусти фильм",
+    "смотреть",
+]
+
+[[commands]]
+id = "film_search"
+type = "ahk"
+description = "Нужны скрипты voice_film_searcher в браузере"
+exe_path = "ahk/Film keys.ahk"
+exe_args = ["search"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "новый запрос",
+    "найди другой фильм",
+    "поиск фильма",
+]
+
+[[commands]]
+id = "film_number"
+type = "ahk"
+description = "Нужны скрипты voice_film_searcher в браузере"
+exe_path = "ahk/Film keys.ahk"
+exe_args = ["{number}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "номер {number}",
+    "фильм номер {number}",
+    "открой фильм номер {number}",
+]

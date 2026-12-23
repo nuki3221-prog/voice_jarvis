@@ -32,7 +32,7 @@ impl Host for FakeHost {
     fn is_russian(&self) -> bool { true }
     fn commands(&self) -> Vec<CommandInfo> {
         [("browser_open", "browser"), ("pc_sleep", "windows"), ("pc_shutdown", "power")].into_iter()
-            .map(|(id, group)| CommandInfo { id: id.into(), title: id.into(), group: group.into() })
+            .map(|(id, group)| CommandInfo { id: id.into(), title: id.into(), group: group.into(), group_title: group.into() })
             .collect()
     }
     fn find(&self, _: &str) -> Option<CommandInfo> { None }

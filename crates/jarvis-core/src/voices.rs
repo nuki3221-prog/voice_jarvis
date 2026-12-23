@@ -241,6 +241,13 @@ pub fn play_random_from(sounds: &[String]) {
     if found.is_empty() {
         found = existing_sounds(&voice.path, FALLBACK_LANGUAGE, sounds);
     }
+    // not every voice has jokes: better another voice than silence
+    if found.is_empty() {
+        found = list_voices().iter()
+            .map(|v| existing_sounds(&v.path, FALLBACK_LANGUAGE, sounds))
+            .find(|f| !f.is_empty())
+            .unwrap_or_default();
+    }
     if found.is_empty() && !sounds.is_empty() {
         warn!("Sounds not found: {:?} (lang: {})", sounds, lang);
     }

@@ -78,12 +78,13 @@ async fn execute_text(commands: &[JCommandsList], text: &str) {
     
     // fallback to levenshtein
     println!("  Intent not matched, trying levenshtein fallback...");
-    if let Some((cmd_path, cmd)) = commands::fetch_command(text, commands) {
+    if let Some(found) = commands::matcher::find(text, commands) {
+        let (cmd_path, cmd) = (found.path, found.cmd);
         println!("  Command: {:?}", cmd_path);
         println!("  Type: {}", cmd.cmd_type);
         println!("  Executing...");
         
-        match commands::execute_command(cmd_path, cmd, Some(text), None) {
+        match commands::execute_command(cmd_path, cmd, Some(text), Some(&found.slots)) {
             Ok(chain) => println!("  ✓ Success (chain: {})", chain),
             Err(e) => println!("  ✗ Error: {}", e),
         }

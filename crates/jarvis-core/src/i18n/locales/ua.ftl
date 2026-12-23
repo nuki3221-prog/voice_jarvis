@@ -112,10 +112,13 @@ settings-openai-not-supported = Наразі ChatGPT не підтримуєть
 commands-title = Команди
 commands-search = Пошук команд...
 commands-count = { $count } команд
-commands-wip-title = [404] Цей розділ ще в розробці!
-commands-wip-desc = Тут буде список команд + повноцінний редактор команд.
-commands-wip-follow = Слідкуйте за оновленнями в
-commands-wip-channel = нашому телеграм каналі
+commands-confirm = Точно?
+commands-hint = Натисніть ▶, щоб виконати команду, або скажіть «Джарвіс» і будь-яку з фраз.
+commands-offline = Джарвіс вимкнений: запустіть його, щоб виконувати команди кнопкою.
+commands-empty = Нічого не знайдено
+commands-number = число
+commands-text = текст
+commands-more = ще фрази
 
 # ### ERRORS
 error-generic = Сталася помилка

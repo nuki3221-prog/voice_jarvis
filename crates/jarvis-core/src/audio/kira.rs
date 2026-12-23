@@ -1,6 +1,7 @@
 use once_cell::sync::OnceCell;
 use std::path::PathBuf;
 use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 // use kira::{
 //     manager::{backend::DefaultBackend, AudioManager, AudioManagerSettings},
@@ -8,11 +9,19 @@ use std::sync::Mutex;
 // };
 
 use kira::{
-    AudioManager, AudioManagerSettings, DefaultBackend,
-    sound::static_sound::StaticSoundData,
+    AudioManager, AudioManagerSettings, DefaultBackend, Tween,
+    sound::static_sound::{StaticSoundData, StaticSoundHandle},
 };
 
 static MANAGER: OnceCell<Mutex<AudioManager>> = OnceCell::new();
+// the sound being played and when it ends
+static CURRENT: Mutex<Option<(StaticSoundHandle, Instant)>> = Mutex::new(None);
+
+pub fn remaining() -> Duration {
+    CURRENT.lock().ok()
+        .and_then(|current| current.as_ref().map(|(_, end)| end.saturating_duration_since(Instant::now())))
+        .unwrap_or_default()
+}
 
 pub fn init() -> Result<(), ()> {
     if MANAGER.get().is_some() {
@@ -42,13 +51,20 @@ pub fn play_sound(filename: &PathBuf) {
     // load the file
     match StaticSoundData::from_file(filename) {
         Ok(sound_data) => {
-            // sound_data.duration() can be used in order to sleep, if (for some reason) blocking behaviour is required
+            let end = Instant::now() + sound_data.duration();
 
             // play it (non-blocking)
             if let Some(manager) = MANAGER.get() {
                 if let Ok(mut audio_manager) = manager.lock() {
-                    if let Err(e) = audio_manager.play(sound_data) {
-                        warn!("Failed to play sound: {}", e);
+                    match audio_manager.play(sound_data) {
+                        Ok(handle) => {
+                            // a new line interrupts the old one, two voices at once are a mess
+                            let old = CURRENT.lock().ok().and_then(|mut c| c.replace((handle, end)));
+                            if let Some((mut old, _)) = old {
+                                old.stop(Tween::default());
+                            }
+                        }
+                        Err(e) => warn!("Failed to play sound: {}", e),
                     }
                 }
             } else {

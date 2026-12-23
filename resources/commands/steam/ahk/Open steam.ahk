@@ -3,8 +3,8 @@
 #SingleInstance Force
 SetWorkingDir %A_ScriptDir%
 
-; argument: main or bigpicture
+; argument: the rest of the steam:// address
 view = %1%
 if (view = "")
-    view := "main"
-Run, steam://open/%view%
+    view := "open/main"
+Run, steam://%view%

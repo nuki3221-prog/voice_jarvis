@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use super::server::Panel;
 use crate::config::Config;
 use crate::pc::{apps, files, search, system, win};
-use crate::{escape, group_title, listed_commands, Host, CMD_SLEEP};
+use crate::{escape, listed_commands, Host, CMD_SLEEP};
 
 const MAX_ITEMS: usize = 3000;
 
@@ -250,7 +250,7 @@ pub async fn call(panel: &Panel, config: Config, method: &str, args: Args, russi
         "apps.launch" => done(move || win::open(&args.str("path"))).await,
 
         // the same commands as by voice
-        "cmds.list" => value(move || command_groups(host.as_ref(), russian)).await,
+        "cmds.list" => value(move || command_groups(host.as_ref())).await,
         "cmds.run" => {
             let id = args.str("path");
             info!("Panel: command {}", id);
@@ -512,17 +512,17 @@ fn film(query: &str, russian: bool) -> Value {
     })
 }
 
-fn command_groups(host: &dyn Host, russian: bool) -> Value {
-    let mut groups: Vec<(String, Vec<Value>)> = Vec::new();
+fn command_groups(host: &dyn Host) -> Value {
+    let mut groups: Vec<(String, String, Vec<Value>)> = Vec::new();
     for command in listed_commands(host) {
         let item = json!({"label": command.title, "path": command.id});
-        match groups.iter_mut().find(|(group, _)| *group == command.group) {
-            Some((_, items)) => items.push(item),
-            None => groups.push((command.group, vec![item])),
+        match groups.iter_mut().find(|(group, _, _)| *group == command.group) {
+            Some((_, _, items)) => items.push(item),
+            None => groups.push((command.group, command.group_title, vec![item])),
         }
     }
     groups.sort_by(|a, b| a.0.cmp(&b.0));
     json!({"groups": groups.iter()
-        .map(|(group, items)| json!({"name": group_title(group, russian), "items": items}))
+        .map(|(_, title, items)| json!({"name": title, "items": items}))
         .collect::<Vec<_>>()})
 }

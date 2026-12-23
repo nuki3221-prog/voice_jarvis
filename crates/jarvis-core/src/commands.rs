@@ -4,9 +4,9 @@ use std::fs;
 use std::time::Duration;
 use std::process::{Child, Command};
 
-use seqdiff::ratio;
-
 mod ahk;
+pub mod matcher;
+mod numbers;
 mod structs;
 #[cfg(test)]
 mod tests;
@@ -50,6 +50,8 @@ pub fn parse_commands() -> Result<Vec<JCommandsList>, String> {
 
         commands.push(JCommandsList {
             path: cmd_path,
+            title: file.title,
+            icon: file.icon,
             commands: file.commands,
         });
     }
@@ -89,113 +91,6 @@ pub fn commands_hash(commands: &[JCommandsList]) -> String {
 }
 
 
-pub fn fetch_command<'a>(
-    phrase: &str,
-    commands: &'a [JCommandsList],
-) -> Option<(&'a PathBuf, &'a JCommand)> {
-    let lang = i18n::get_language();
-
-    let phrase = phrase.trim().to_lowercase();
-    if phrase.is_empty() {
-        return None;
-    }
-
-    let phrase_chars: Vec<char> = phrase.chars().collect();
-    let phrase_words: Vec<&str> = phrase.split_whitespace().collect();
-
-    let mut result: Option<(&PathBuf, &JCommand)> = None;
-    let mut best_score = config::CMD_RATIO_THRESHOLD;
-
-    for cmd_list in commands {
-        for cmd in &cmd_list.commands {
-            let cmd_phrases = cmd.get_phrases(&lang);
-            
-            for cmd_phrase in cmd_phrases.iter() {
-                let cmd_phrase_lower = cmd_phrase.trim().to_lowercase();
-                let cmd_phrase_chars: Vec<char> = cmd_phrase_lower.chars().collect();
-                
-                // character-level similarity
-                let char_ratio = ratio(&phrase_chars, &cmd_phrase_chars);
-                
-                // word-level similarity
-                let cmd_words: Vec<&str> = cmd_phrase_lower.split_whitespace().collect();
-                if is_opposite(&phrase_words, &cmd_words) {
-                    continue;
-                }
-                let word_score = word_overlap_score(&phrase_words, &cmd_words);
-                
-                // combined score
-                let score = (char_ratio * 0.6) + (word_score * 0.4);
-                
-                // early exit on perfect match
-                if score >= 99.0 {
-                    debug!("Perfect match: '{}' -> '{}'", phrase, cmd_phrase_lower);
-                    return Some((&cmd_list.path, cmd));
-                }
-                
-                if score > best_score {
-                    best_score = score;
-                    result = Some((&cmd_list.path, cmd));
-                }
-            }
-        }
-    }
-
-    if let Some((_, cmd)) = result {
-        info!("Fuzzy match: '{}' -> cmd '{}' (score: {:.1}%)", phrase, cmd.id, best_score);
-    } else {
-        debug!("No match for '{}' (best: {:.1}%)", phrase, best_score);
-    }
-    
-    result
-}
-
-
-// "включи" and "выключи" differ by two letters, so by similarity alone
-// "включи компьютер" would shut the PC down
-const TURN_ON: &[&str] = &["включи", "запусти", "открой", "сверни", "увімкни", "відкрий", "open", "launch", "start"];
-const TURN_OFF: &[&str] = &["выключи", "отключи", "закрой", "разверни", "вимкни", "закрий", "close", "exit", "stop"];
-
-fn is_opposite(input_words: &[&str], cmd_words: &[&str]) -> bool {
-    let has = |words: &[&str], list: &[&str]| words.iter().any(|w| list.contains(w));
-
-    (has(input_words, TURN_ON) && has(cmd_words, TURN_OFF))
-        || (has(input_words, TURN_OFF) && has(cmd_words, TURN_ON))
-}
-
-fn word_overlap_score(input_words: &[&str], cmd_words: &[&str]) -> f64 {
-    if input_words.is_empty() || cmd_words.is_empty() {
-        return 0.0;
-    }
-
-    let mut matched = 0.0;
-    
-    // pre-compute cmd word chars to avoid repeated allocations
-    let cmd_word_chars: Vec<Vec<char>> = cmd_words
-        .iter()
-        .map(|w| w.chars().collect())
-        .collect();
-    
-    for input_word in input_words {
-        let input_chars: Vec<char> = input_word.chars().collect();
-        
-        let best_word_match = cmd_word_chars
-            .iter()
-            .map(|cw| ratio(&input_chars, cw))
-            .fold(0.0_f64, f64::max);
-        
-        if best_word_match > 70.0 {
-            matched += best_word_match / 100.0;
-        }
-    }
-
-    let max_words = input_words.len().max(cmd_words.len()) as f64;
-    (matched / max_words) * 100.0
-}
-
-
-
-
 pub fn execute_exe(exe: &str, args: &[String]) -> std::io::Result<Child> {
     Command::new(exe).args(args).spawn()
 }
@@ -226,7 +121,8 @@ pub fn execute_command(cmd_path: &PathBuf, cmd_config: &JCommand, phrase: Option
         // AutoHotkey command
         // (compiled .exe or .ahk source, see ahk.rs)
         "ahk" => {
-            ahk::execute(cmd_path, &cmd_config.exe_path, &cmd_config.exe_args).map(|_| true)
+            let args = fill_args(&cmd_config.exe_args, slots)?;
+            ahk::execute(cmd_path, &cmd_config.exe_path, &args).map(|_| true)
         }
         
         // CLI command type
@@ -239,6 +135,7 @@ pub fn execute_command(cmd_path: &PathBuf, cmd_config: &JCommand, phrase: Option
         
         // TERMINATOR command (T1000)
         "terminate" => {
+            crate::voices::play_goodbye();
             std::thread::sleep(Duration::from_secs(2));
             std::process::exit(0);
         }
@@ -252,6 +149,24 @@ pub fn execute_command(cmd_path: &PathBuf, cmd_config: &JCommand, phrase: Option
             Err(format!("Command type unknown: {}", cmd_config.cmd_type).into())
         }
     }
+}
+
+// "{number}" in the arguments is what was said in place of {number} in the phrase
+fn fill_args(args: &[String], slots: Option<&HashMap<String, SlotValue>>) -> Result<Vec<String>, String> {
+    args.iter().map(|arg| {
+        let mut arg = arg.clone();
+        for (name, value) in slots.into_iter().flatten() {
+            let value = match value {
+                SlotValue::Text(text) => text.clone(),
+                SlotValue::Number(number) => number.to_string(),
+            };
+            arg = arg.replace(&format!("{{{}}}", name), &value);
+        }
+        match JCommand::placeholder(&arg) {
+            Some(name) => Err(format!("Not said: {}", name)),
+            None => Ok(arg),
+        }
+    }).collect()
 }
 
 // look up a command by its ID

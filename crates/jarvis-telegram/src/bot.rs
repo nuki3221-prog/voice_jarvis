@@ -6,7 +6,7 @@ use tokio::sync::watch;
 
 use crate::api::{Api, CallbackQuery, Error, Message, Update, POLL_SECONDS};
 use crate::config::{new_pairing_code, State, Store};
-use crate::{escape, group_title, listed_commands, panel, CommandInfo, Host, CMD_CANCEL, CMD_SHUTDOWN, CMD_SLEEP};
+use crate::{escape, listed_commands, panel, CommandInfo, Host, CMD_CANCEL, CMD_SHUTDOWN, CMD_SLEEP};
 
 // Telegram keeps messages while the PC sleeps or is off and delivers them later.
 // Anything older than this is not executed
@@ -359,7 +359,9 @@ impl Bot {
             "menu" => self.edit(chat, message, self.menu_text(), self.menu_keyboard()).await,
             "groups" => self.edit(chat, message, self.groups_text(), self.groups_keyboard()).await,
             "group" => {
-                let title = format!("<b>{}</b>", escape(&group_title(arg, self.host.is_russian())));
+                let title = listed_commands(self.host.as_ref()).into_iter()
+                    .find(|c| c.group == arg).map(|c| c.group_title).unwrap_or_default();
+                let title = format!("<b>{}</b>", escape(&title));
                 self.edit(chat, message, &title, self.group_keyboard(arg)).await
             }
             "run" if fresh => {
@@ -572,12 +574,13 @@ impl Bot {
     }
 
     fn groups_keyboard(&self) -> Value {
-        let mut groups: Vec<String> = listed_commands(self.host.as_ref()).into_iter().map(|c| c.group).collect();
+        let mut groups: Vec<(String, String)> = listed_commands(self.host.as_ref()).into_iter()
+            .map(|c| (c.group, c.group_title)).collect();
         groups.sort();
         groups.dedup();
 
         let buttons: Vec<Value> = groups.iter()
-            .map(|g| button(&group_title(g, self.host.is_russian()), &format!("group:{}", g)))
+            .map(|(group, title)| button(title, &format!("group:{}", group)))
             .collect();
         let mut rows: Vec<Vec<Value>> = buttons.chunks(2).map(|row| row.to_vec()).collect();
         rows.push(vec![button(self.l("← Menu", "← Меню"), "menu")]);
@@ -585,10 +588,12 @@ impl Bot {
     }
 
     fn group_keyboard(&self, group: &str) -> Value {
-        let mut rows: Vec<Vec<Value>> = listed_commands(self.host.as_ref()).iter()
+        let buttons: Vec<Value> = listed_commands(self.host.as_ref()).iter()
             .filter(|c| c.group == group)
-            .map(|c| vec![button(&c.title, &format!("run:{}", c.id))])
+            .map(|c| button(&c.title, &format!("run:{}", c.id)))
             .collect();
+        // Telegram shows at most 100 buttons
+        let mut rows: Vec<Vec<Value>> = buttons.chunks(2).take(49).map(|row| row.to_vec()).collect();
         rows.push(vec![button(self.l("← Back", "← Назад"), "groups")]);
         keyboard(rows)
     }

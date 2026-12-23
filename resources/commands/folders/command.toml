@@ -1,0 +1,120 @@
+icon = "📁"
+title.ru = "Папки"
+title.en = "Folders"
+
+[[commands]]
+id = "documents_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:Personal"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой документы",
+    "покажи документы",
+    "открой мои документы",
+    "покажи мои документы",
+]
+
+[[commands]]
+id = "pictures_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:My Pictures"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой картинки",
+    "покажи картинки",
+    "открой изображения",
+    "покажи изображения",
+    "открой фотографии",
+    "покажи фотографии",
+]
+
+[[commands]]
+id = "videos_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:My Video"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой папку видео",
+    "покажи папку видео",
+    "открой мои видео",
+    "покажи мои видео",
+]
+
+[[commands]]
+id = "music_folder_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:My Music"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой папку музыка",
+    "покажи папку музыка",
+    "открой папку с музыкой",
+    "покажи папку с музыкой",
+]
+
+[[commands]]
+id = "desktop_folder_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:Desktop"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой папку рабочий стол",
+    "покажи папку рабочий стол",
+    "открой файлы рабочего стола",
+    "покажи файлы рабочего стола",
+]
+
+[[commands]]
+id = "trash_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:RecycleBinFolder"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой корзину",
+    "покажи корзину",
+]
+
+[[commands]]
+id = "screenshots_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:Screenshots"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой скриншоты",
+    "покажи скриншоты",
+    "открой папку со скриншотами",
+    "покажи папку со скриншотами",
+]
+
+[[commands]]
+id = "startup_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:Startup"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой автозагрузку",
+    "покажи автозагрузку",
+    "открой папку автозагрузки",
+    "покажи папку автозагрузки",
+]
+
+[[commands]]
+id = "programs_folder_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:AppsFolder"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой все программы",
+    "покажи все программы",
+    "открой список программ",
+    "покажи список программ",
+]

@@ -1,8 +1,7 @@
-use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
-use jarvis_core::{audio_buffer::AudioRingBuffer, audio_processing, commands::{self, JCommand, JCommandsList}, config, listener, recorder, stt, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
+use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, commands::{self, matcher::{self, Found}, JCommandsList}, config, listener, recorder, stt, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
 use rand::seq::SliceRandom;
 
 use crate::should_stop;
@@ -143,6 +142,18 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
 }
 
 
+// the sound leaves the speakers a bit later than it is played
+const ECHO_FRAMES: u32 = 5;
+
+fn skip_own_voice(frame_buffer: &mut [i16]) {
+    while !audio::remaining().is_zero() && !should_stop() {
+        recorder::read_microphone(frame_buffer);
+    }
+    for _ in 0..ECHO_FRAMES {
+        recorder::read_microphone(frame_buffer);
+    }
+}
+
 // unknown phrases in a row before the assistant goes back to sleep
 const MAX_MISSES: u32 = 2;
 
@@ -174,6 +185,18 @@ fn recognize_command(
             return;
         }
         
+        // he hears himself through the microphone and takes his own words for a command
+        if !audio::remaining().is_zero() {
+            skip_own_voice(frame_buffer);
+            stt::reset_speech_recognizer();
+            audio_processing::reset();
+            audio_buffer.clear();
+            vad_state = VadState::WaitingForVoice;
+            silence_frames = 0;
+            start = SystemTime::now();
+            continue;
+        }
+
         recorder::read_microphone(frame_buffer);
         let processed = audio_processing::process(frame_buffer);
         
@@ -239,14 +262,6 @@ fn recognize_command(
                         recognized_voice = rest.to_string();
                     }
                     
-                    // filter activation phrases
-                    // for tbr in config::ASSISTANT_PHRASES_TBR {
-                    //     recognized_voice = recognized_voice.replace(tbr, "");
-                    // }
-                    for tbr in config::get_phrases_to_remove(&i18n::get_language()) {
-                        recognized_voice = recognized_voice.replace(tbr, "");
-                    }
-
                     recognized_voice = recognized_voice.trim().to_string();
                     
                     if recognized_voice.len() < 5 {
@@ -315,15 +330,7 @@ fn process_text_command(text: &str, rt: &tokio::runtime::Runtime) {
     
     ipc::send(IpcEvent::SpeechRecognized { text: text.to_string() });
     
-    let mut filtered = text.to_lowercase();
-    // for tbr in config::ASSISTANT_PHRASES_TBR {
-    //     filtered = filtered.replace(tbr, "");
-    // }
-    for tbr in config::get_phrases_to_remove(&i18n::get_language()) {
-        filtered = filtered.replace(tbr, "");
-    }
-
-    let filtered = filtered.trim();
+    let filtered = text.trim();
     
     if filtered.is_empty() {
         ipc::send(IpcEvent::Idle);
@@ -340,14 +347,18 @@ pub fn find_command<'a>(
     text: &str,
     commands_list: &'a [JCommandsList],
     rt: &tokio::runtime::Handle,
-) -> Option<(&'a PathBuf, &'a JCommand)> {
-    if let Some((intent_id, confidence)) = rt.block_on(intent::classify(text)) {
-        info!("Intent recognized: {} (confidence: {:.2})", intent_id, confidence);
-        intent::get_command_by_intent(commands_list, &intent_id)
-    } else {
-        info!("Intent not recognized, trying levenshtein fallback...");
-        commands::fetch_command(text, commands_list)
+) -> Option<Found<'a>> {
+    if let Some(found) = matcher::find(text, commands_list) {
+        return Some(found);
     }
+
+    // the classifier always has some answer, so it is only a hint
+    let (intent_id, confidence) = rt.block_on(intent::classify(text))?;
+    let (path, cmd) = intent::get_command_by_intent(commands_list, &intent_id)?;
+    let trusted = matcher::plausible(text, cmd) && !cmd.needs_words();
+    info!("Intent: {} (confidence: {:.2}, accepted: {})", intent_id, confidence, trusted);
+
+    trusted.then(|| Found { path, cmd, slots: matcher::slots(text, cmd) })
 }
 
 #[derive(PartialEq, Debug)]
@@ -382,64 +393,76 @@ fn after_wake_word<'a>(text: &'a str, wake_phrases: &[&str]) -> Option<&'a str> 
     rest
 }
 
-fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> Outcome {
-    let commands_list = match COMMANDS_LIST.get() {
-        Some(c) => c,
-        None => {
-            ipc::send(IpcEvent::Error { message: "Commands not loaded".to_string() });
-            ipc::send(IpcEvent::Idle);
-            return Outcome::Done;
-        }
-    };
-    
-    if let Some((cmd_path, cmd_config)) = find_command(text, commands_list, rt.handle()) {
-        info!("Command found: {:?}", cmd_path);
-        
-        // extract slots if needed
-        let extracted_slots = if !cmd_config.slots.is_empty() {
-            let s = slots::extract(text, &cmd_config.slots);
-            if !s.is_empty() {
-                info!("Extracted slots: {:?}", s);
-            }
-            Some(s)
-        } else {
-            None
-        };
+// after a long line (a joke) the assistant waits for the name again
+const LONG_SOUND: Duration = Duration::from_secs(3);
 
-        match commands::execute_command(&cmd_path, &cmd_config, Some(&text), extracted_slots.as_ref()) {
-            Ok(chain) => {
-                info!("Command executed successfully");
-                // voices::play_ok();
-                voices::play_random_from(cmd_config.get_sounds(&i18n::get_language()).as_slice());
-                ipc::send(IpcEvent::CommandExecuted {
-                    id: cmd_config.id.clone(),
-                    success: true,
-                });
-                ipc::send(IpcEvent::Idle);
-                return if chain { Outcome::Chain } else { Outcome::Done };
-            }
-            Err(msg) => {
-                error!("Error executing command: {}", msg);
-                voices::play_error();
-                ipc::send(IpcEvent::CommandExecuted {
-                    id: cmd_config.id.clone(),
-                    success: false,
-                });
-                ipc::send(IpcEvent::Error { message: msg.to_string() });
-            }
-        }
-    } else {
+fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> Outcome {
+    let Some(commands_list) = COMMANDS_LIST.get() else {
+        ipc::send(IpcEvent::Error { message: "Commands not loaded".to_string() });
+        ipc::send(IpcEvent::Idle);
+        return Outcome::Done;
+    };
+
+    // several commands in one phrase: "сверни окна и сделай тише"
+    let found = matcher::split(text, commands_list)
+        .or_else(|| find_command(text, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]));
+
+    let Some(found) = found else {
         info!("No command found for: {}", text);
         voices::play_not_found();
-        ipc::send(IpcEvent::Error { 
-            message: format!("Command not found: {}", text) 
-        });
+        ipc::send(IpcEvent::Error { message: format!("Command not found: {}", text) });
         ipc::send(IpcEvent::Idle);
         return Outcome::NotFound;
+    };
+
+    let mut outcome = Outcome::Done;
+    let count = found.len();
+    for (index, (part, found)) in found.into_iter().enumerate() {
+        // let the previous one finish: the scripts work with the active window
+        if index > 0 {
+            std::thread::sleep(Duration::from_millis(700));
+        }
+        outcome = run_found(&part, found, index + 1 == count);
+        if outcome == Outcome::Done {
+            break;
+        }
     }
-    
+
     ipc::send(IpcEvent::Idle);
-    Outcome::Done
+    if outcome == Outcome::Chain && audio::remaining() > LONG_SOUND {
+        return Outcome::Done;
+    }
+    outcome
+}
+
+fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
+    let Found { path, cmd, mut slots } = found;
+    info!("Command found: {} ({:?})", cmd.id, path);
+
+    if slots.is_empty() && !cmd.slots.is_empty() {
+        slots = slots::extract(text, &cmd.slots);
+    }
+    if !slots.is_empty() {
+        info!("Slots: {:?}", slots);
+    }
+
+    match commands::execute_command(path, cmd, Some(text), Some(&slots)) {
+        Ok(chain) => {
+            info!("Command executed successfully");
+            if with_sound {
+                voices::play_random_from(cmd.get_sounds(&i18n::get_language()).as_slice());
+            }
+            ipc::send(IpcEvent::CommandExecuted { id: cmd.id.clone(), success: true });
+            if chain { Outcome::Chain } else { Outcome::Done }
+        }
+        Err(msg) => {
+            error!("Error executing command: {}", msg);
+            voices::play_error();
+            ipc::send(IpcEvent::CommandExecuted { id: cmd.id.clone(), success: false });
+            ipc::send(IpcEvent::Error { message: msg });
+            Outcome::Done
+        }
+    }
 }
 
 
@@ -484,7 +507,7 @@ mod tests {
         for entry in std::fs::read_dir(dir).unwrap().flatten() {
             let Ok(text) = std::fs::read_to_string(entry.path().join("command.toml")) else { continue };
             for phrase in text.split('"').filter(|p| p.chars().any(|c| ('а'..='я').contains(&c))) {
-                if phrase.contains("джарвис") { continue }
+                if phrase.to_lowercase().contains("джарвис") { continue }
                 assert_eq!(after(phrase), None, "{}", phrase);
                 checked += 1;
             }

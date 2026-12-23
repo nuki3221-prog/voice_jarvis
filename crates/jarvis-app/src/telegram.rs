@@ -3,7 +3,7 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use jarvis_core::{commands::{self, JCommand}, i18n, slots, APP_CONFIG_DIR, COMMANDS_LIST};
+use jarvis_core::{commands::{self, matcher, JCommand, JCommandsList}, i18n, APP_CONFIG_DIR, COMMANDS_LIST};
 use jarvis_telegram::{CommandInfo, Host, Store};
 
 pub fn start(rt: &tokio::runtime::Runtime) {
@@ -21,12 +21,13 @@ fn runs_remotely(cmd: &JCommand) -> bool {
     matches!(cmd.cmd_type.as_str(), "ahk" | "cli" | "lua")
 }
 
-fn describe(path: &std::path::Path, cmd: &JCommand) -> CommandInfo {
+fn describe(pack: &JCommandsList, cmd: &JCommand) -> CommandInfo {
     let phrases = cmd.get_phrases(&i18n::get_language());
     let title = phrases.first().map(|p| capitalize(p)).unwrap_or_else(|| cmd.id.clone());
-    let group = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let group = pack.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let group_title = pack.display_title(&i18n::get_language());
 
-    CommandInfo { id: cmd.id.clone(), title, group }
+    CommandInfo { id: cmd.id.clone(), title, group, group_title }
 }
 
 fn capitalize(text: &str) -> String {
@@ -42,18 +43,21 @@ impl Host for Assistant {
         i18n::get_language() != "en"
     }
 
-    // Lua commands answer on the PC screen, so they have no buttons and run by words only
+    // Lua commands answer on the PC screen and some commands need a number or a text,
+    // so these have no buttons and run by words only
     fn commands(&self) -> Vec<CommandInfo> {
         COMMANDS_LIST.get().into_iter().flatten()
             .flat_map(|pack| pack.commands.iter().map(move |cmd| (pack, cmd)))
-            .filter(|(_, cmd)| runs_remotely(cmd) && cmd.cmd_type != "lua")
-            .map(|(pack, cmd)| describe(&pack.path, cmd))
+            .filter(|(_, cmd)| runs_remotely(cmd) && cmd.cmd_type != "lua" && !cmd.needs_words())
+            .map(|(pack, cmd)| describe(pack, cmd))
             .collect()
     }
 
     fn find(&self, text: &str) -> Option<CommandInfo> {
-        let (path, cmd) = crate::app::find_command(text, COMMANDS_LIST.get()?, &self.rt)?;
-        runs_remotely(cmd).then(|| describe(path, cmd))
+        let list = COMMANDS_LIST.get()?;
+        let found = crate::app::find_command(text, list, &self.rt)?;
+        let pack = list.iter().find(|pack| pack.path == *found.path)?;
+        runs_remotely(found.cmd).then(|| describe(pack, found.cmd))
     }
 
     fn run(&self, id: &str, text: Option<&str>) -> Result<(), String> {
@@ -62,9 +66,7 @@ impl Host for Assistant {
             .filter(|(_, cmd)| runs_remotely(cmd))
             .ok_or_else(|| format!("Command not found: {}", id))?;
 
-        let slots = text
-            .filter(|_| !cmd.slots.is_empty())
-            .map(|text| slots::extract(text, &cmd.slots));
+        let slots = text.map(|text| matcher::slots(text, cmd));
 
         commands::execute_command(path, cmd, text, slots.as_ref()).map(|_| ())
     }

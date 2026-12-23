@@ -1,3 +1,7 @@
+icon = "🔢"
+title.ru = "Счётчик"
+title.en = "Counter"
+
 [[commands]]
 id = "counter"
 type = "lua"

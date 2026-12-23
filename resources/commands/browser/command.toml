@@ -1,3 +1,7 @@
+icon = "🌐"
+title.ru = "Браузер"
+title.en = "Browser"
+
 [[commands]]
 id = "browser_open"
 type = "ahk"
@@ -32,8 +36,6 @@ phrases.ua = [
     "потрібен браузер",
 ]
 
-
-
 [[commands]]
 id = "browser_close"
 type = "ahk"
@@ -59,8 +61,6 @@ phrases.ua = [
     "закрий всі браузери",
     "вимкни браузер",
 ]
-
-
 
 [[commands]]
 id = "open_google"
@@ -89,6 +89,10 @@ phrases.ua = [
     "запусти гугл",
     "зайди в гугл",
 ]
+heard.ru = [
+    "открой губы",
+    "зайди в губы",
+]
 
 [[commands]]
 id = "youtube_open"
@@ -103,18 +107,556 @@ phrases.ru = [
     "запусти ютуб",
     "включи ютуб",
     "зайди на ютуб",
+    "ютуб",
+]
+heard.ru = [
+    "открой ютьюб",
+    "запусти ютьюб",
+    "включи ютьюб",
+    "зайди в ютьюб",
+    "открой ютюб",
+    "запусти ютюб",
+    "включи ютюб",
+    "зайди в ютюб",
+    "открой ю туб",
+    "запусти ю туб",
+    "включи ю туб",
+    "зайди в ю туб",
 ]
 
-
 [[commands]]
-id = "yandex_open"
+id = "mail_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
-exe_args = ["https://ya.ru"]
-
+exe_args = ["https://mail.google.com"]
 sounds.ru = ["ok1", "ok2", "ok3"]
-
 phrases.ru = [
-    "открой яндекс",
-    "зайди в яндекс",
+    "открой почту",
+    "запусти почту",
+    "включи почту",
+    "зайди в почту",
+    "почта",
+    "проверь почту",
+    "открой гмейл",
+]
+heard.ru = [
+    "открой г мил",
+]
+
+[[commands]]
+id = "translator_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://translate.google.com"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой переводчик",
+    "запусти переводчик",
+    "включи переводчик",
+    "зайди в переводчик",
+    "переводчик",
+]
+
+[[commands]]
+id = "vk_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://vk.com"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой вконтакте",
+    "запусти вконтакте",
+    "включи вконтакте",
+    "зайди в вконтакте",
+    "открой контакт",
+    "запусти контакт",
+    "включи контакт",
+    "зайди в контакт",
+    "вконтакте",
+]
+
+[[commands]]
+id = "twitch_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.twitch.tv"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой твич",
+    "запусти твич",
+    "включи твич",
+    "зайди в твич",
+]
+heard.ru = [
+    "открой вич",
+    "запусти вич",
+    "включи вич",
+    "зайди в вич",
+    "открой тысяч",
+    "запусти тысяч",
+    "включи тысяч",
+    "зайди в тысяч",
+]
+
+[[commands]]
+id = "instagram_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.instagram.com"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой инстаграм",
+    "запусти инстаграм",
+    "включи инстаграм",
+    "зайди в инстаграм",
+]
+
+[[commands]]
+id = "tiktok_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.tiktok.com"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой тикток",
+    "запусти тикток",
+    "включи тикток",
+    "зайди в тикток",
+    "открой тик ток",
+    "запусти тик ток",
+    "включи тик ток",
+    "зайди в тик ток",
+]
+heard.ru = [
+    "открой тик-так",
+    "запусти тик-так",
+    "включи тик-так",
+    "зайди в тик-так",
+]
+
+[[commands]]
+id = "github_site_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://github.com"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой сайт гитхаб",
+    "запусти сайт гитхаб",
+    "включи сайт гитхаб",
+    "зайди в сайт гитхаб",
+]
+
+[[commands]]
+id = "maps_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.google.com/maps"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой карты",
+    "запусти карты",
+    "включи карты",
+    "зайди в карты",
+    "открой карту",
+    "запусти карту",
+    "включи карту",
+    "зайди в карту",
+]
+
+[[commands]]
+id = "wikipedia_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://ru.wikipedia.org"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой википедию",
+    "запусти википедию",
+    "включи википедию",
+    "зайди в википедию",
+]
+
+[[commands]]
+id = "avito_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.avito.ru"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой авито",
+    "запусти авито",
+    "включи авито",
+    "зайди в авито",
+]
+heard.ru = [
+    "открой авета",
+    "запусти авета",
+    "включи авета",
+    "зайди в авета",
+]
+
+[[commands]]
+id = "ozon_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.ozon.ru"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой озон",
+    "запусти озон",
+    "включи озон",
+    "зайди в озон",
+]
+
+[[commands]]
+id = "wildberries_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.wildberries.ru"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой вайлдберриз",
+    "запусти вайлдберриз",
+    "включи вайлдберриз",
+    "зайди в вайлдберриз",
+    "открой вайлд бериз",
+    "запусти вайлд бериз",
+    "включи вайлд бериз",
+    "зайди в вайлд бериз",
+]
+heard.ru = [
+    "открой вайнберга рис",
+    "запусти вайнберга рис",
+    "включи вайнберга рис",
+    "зайди в вайнберга рис",
+    "открой вайлд бернис",
+    "запусти вайлд бернис",
+    "включи вайлд бернис",
+    "зайди в вайлд бернис",
+    "открой вайлд бизнес",
+    "запусти вайлд бизнес",
+    "включи вайлд бизнес",
+    "зайди в вайлд бизнес",
+    "открой вайлд берис",
+    "запусти вайлд берис",
+    "включи вайлд берис",
+    "зайди в вайлд берис",
+]
+
+[[commands]]
+id = "pinterest_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.pinterest.com"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой пинтерест",
+    "запусти пинтерест",
+    "включи пинтерест",
+    "зайди в пинтерест",
+]
+heard.ru = [
+    "открой пинки рест",
+    "запусти пинки рест",
+    "включи пинки рест",
+    "зайди в пинки рест",
+]
+
+[[commands]]
+id = "news_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://news.google.com"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой новости",
+    "запусти новости",
+    "включи новости",
+    "зайди в новости",
+    "новости",
+    "покажи новости",
+    "что нового в мире",
+]
+
+[[commands]]
+id = "google_calendar_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://calendar.google.com"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой календарь",
+    "запусти календарь",
+    "включи календарь",
+    "зайди в календарь",
+    "календарь",
+]
+
+[[commands]]
+id = "search_google"
+type = "ahk"
+exe_path = "ahk/Search.ahk"
+exe_args = ["https://www.google.com/search?q=", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "найди {text}",
+    "найди в гугле {text}",
+    "найди в интернете {text}",
+    "загугли {text}",
+    "поищи {text}",
+    "поищи в гугле {text}",
+    "поищи в интернете {text}",
+    "что такое {text}",
+    "кто такой {text}",
+    "кто такая {text}",
+]
+heard.ru = [
+    "за гугле {text}",
+    "за гугли {text}",
+]
+
+[[commands]]
+id = "search_youtube"
+type = "ahk"
+exe_path = "ahk/Search.ahk"
+exe_args = ["https://www.youtube.com/results?search_query=", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "найди на ютубе {text}",
+    "найди в ютубе {text}",
+    "найди в ютюбе {text}",
+    "поищи на ютубе {text}",
+    "включи на ютубе {text}",
+    "открой на ютубе {text}",
+    "найди видео {text}",
+]
+heard.ru = [
+    "найди в ютьюбе {text}",
+]
+
+[[commands]]
+id = "search_maps"
+type = "ahk"
+exe_path = "ahk/Search.ahk"
+exe_args = ["https://www.google.com/maps/search/", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "найди на карте {text}",
+    "покажи на карте {text}",
+    "где находится {text}",
+]
+
+[[commands]]
+id = "search_wikipedia"
+type = "ahk"
+exe_path = "ahk/Search.ahk"
+exe_args = ["https://ru.wikipedia.org/w/index.php?search=", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "найди в википедии {text}",
+    "поищи в википедии {text}",
+]
+
+[[commands]]
+id = "translate_text"
+type = "ahk"
+exe_path = "ahk/Search.ahk"
+exe_args = ["https://translate.google.com/?sl=auto&tl=en&op=translate&text=", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "переведи {text}",
+    "переведи на английский {text}",
+    "как по английски {text}",
+    "как будет по английски {text}",
+]
+
+[[commands]]
+id = "browser_back"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["!{Left}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "вернись назад",
+    "страница назад",
+    "предыдущая страница",
+]
+
+[[commands]]
+id = "browser_forward"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["!{Right}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "вернись вперед",
+    "страница вперед",
+    "следующая страница",
+]
+
+[[commands]]
+id = "tab_refresh"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["{F5}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "обнови вкладку",
+    "обнови страницу",
+    "перезагрузи страницу",
+    "перезагрузи вкладку",
+]
+
+[[commands]]
+id = "tab_close"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^w"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "закрой вкладку",
+    "закрой текущую вкладку",
+    "закрой эту вкладку",
+]
+
+[[commands]]
+id = "tab_new"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^t"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "новая вкладка",
+    "открой новую вкладку",
+    "создай вкладку",
+]
+heard.ru = [
+    "новые вкладка",
+]
+
+[[commands]]
+id = "tab_reopen"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^+t"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "верни вкладку",
+    "открой закрытую вкладку",
+    "восстанови вкладку",
+]
+
+[[commands]]
+id = "tab_right"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^{Tab}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "вкладку вправо",
+    "переключи вправо",
+    "вправо",
+    "следующая вкладка",
+    "вкладка вправо",
+]
+
+[[commands]]
+id = "tab_left"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^+{Tab}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "вкладку влево",
+    "переключи влево",
+    "влево",
+    "предыдущая вкладка",
+    "вкладка влево",
+]
+
+[[commands]]
+id = "tab_last"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^9"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "последняя вкладка",
+    "открой последнюю вкладку",
+    "включи последнюю вкладку",
+    "переключи на последнюю вкладку",
+]
+
+[[commands]]
+id = "browser_incognito"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^+n"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "режим инкогнито",
+    "открой инкогнито",
+    "приватное окно",
+]
+
+[[commands]]
+id = "browser_history"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^h"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой историю",
+    "история браузера",
+    "покажи историю",
+]
+
+[[commands]]
+id = "browser_downloads"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^j"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "загрузки браузера",
+    "открой загрузки браузера",
+]
+
+[[commands]]
+id = "browser_bookmark"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^d"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "добавь в закладки",
+    "сохрани в закладки",
+]
+
+[[commands]]
+id = "browser_address"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^l"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "адресная строка",
+    "перейди в адресную строку",
+]
+
+[[commands]]
+id = "tab_number"
+type = "ahk"
+exe_path = "ahk/Browser keys.ahk"
+exe_args = ["^{number}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "вкладка {number}",
+    "{number} вкладка",
+    "открой {number} вкладку",
+    "включи {number} вкладку",
+    "переключи на {number} вкладку",
+    "открой вкладку {number}",
+    "вкладка номер {number}",
 ]

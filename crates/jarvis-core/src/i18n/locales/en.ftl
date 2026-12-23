@@ -112,10 +112,13 @@ settings-openai-not-supported = ChatGPT is not currently supported. It will be a
 commands-title = Commands
 commands-search = Search commands...
 commands-count = { $count } commands
-commands-wip-title = [404] This section is under development!
-commands-wip-desc = Here will be a list of commands + full-featured command editor.
-commands-wip-follow = Follow updates in
-commands-wip-channel = our Telegram channel
+commands-confirm = Sure?
+commands-hint = Press ▶ to run a command, or say "Jarvis" and any of its phrases.
+commands-offline = Jarvis is off: start it to run commands with the button.
+commands-empty = Nothing found
+commands-number = number
+commands-text = text
+commands-more = more phrases
 
 # ### ERRORS
 error-generic = An error occurred

@@ -1,8 +1,12 @@
+icon = "🎮"
+title.ru = "Игры и Steam"
+title.en = "Games and Steam"
+
 [[commands]]
 id = "steam_game_mode"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
-exe_args = ["bigpicture"]
+exe_args = ["open/bigpicture"]
 sounds.ru = ["game_mode"]
 
 phrases.ru = [
@@ -10,7 +14,6 @@ phrases.ru = [
     "перейди в игровой режим",
     "я хочу поиграть",
 ]
-
 
 [[commands]]
 id = "steam_close"
@@ -32,12 +35,17 @@ phrases.ru = [
     "выйди из стим",
     "закрой стим",
 ]
+heard.ru = [
+    "закрой с тим",
+    "выключи с тим",
+    "отключи с тим",
+]
 
 [[commands]]
 id = "steam_open"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
-exe_args = ["main"]
+exe_args = ["open/main"]
 
 sounds.ru = ["ok1", "ok2", "ok3"]
 
@@ -45,4 +53,58 @@ phrases.ru = [
     "включи стим",
     "запусти стим",
     "открой стим",
+]
+heard.ru = [
+    "открой с тим",
+    "запусти с тим",
+    "включи с тим",
+]
+
+[[commands]]
+id = "dota_open"
+type = "ahk"
+exe_path = "ahk/Open steam.ahk"
+exe_args = ["rungameid/570"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "запусти доту",
+    "открой доту",
+    "включи доту",
+    "хочу в доту",
+]
+
+[[commands]]
+id = "steam_library"
+type = "ahk"
+exe_path = "ahk/Open steam.ahk"
+exe_args = ["open/games"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой библиотеку",
+    "открой библиотеку стим",
+    "покажи мои игры",
+]
+
+[[commands]]
+id = "steam_store"
+type = "ahk"
+exe_path = "ahk/Open steam.ahk"
+exe_args = ["open/store"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой магазин стим",
+]
+heard.ru = [
+    "открой магазин с тим",
+]
+
+[[commands]]
+id = "steam_friends"
+type = "ahk"
+exe_path = "ahk/Open steam.ahk"
+exe_args = ["open/friends"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой друзей в стиме",
+    "покажи друзей",
 ]

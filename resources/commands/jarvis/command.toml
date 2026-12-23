@@ -1,5 +1,10 @@
+icon = "🤖"
+title.ru = "Джарвис"
+title.en = "Jarvis"
+
 [[commands]]
 id = "jarvis_restart"
+exact = true
 type = "ahk"
 exe_path = "ahk/reboot.ahk"
 sounds.ru = ["ok1", "ok2", "ok3"]
@@ -11,8 +16,15 @@ phrases.ru = [
     "рестарт",
     "перезапуск",
     "выполни перезапуск",
+    "перезапустись",
+    "перезапусти себя",
 ]
-
+heard.ru = [
+    "перезагрузить",
+    "перезапустить",
+    "перезагрузить себя",
+    "перезапустить себя",
+]
 
 [[commands]]
 id = "jarvis_insult"
@@ -25,7 +37,6 @@ phrases.ru = [
     "ты глупый",
     "ты тупой",
 ]
-
 
 [[commands]]
 id = "jarvis_joke"
@@ -47,8 +58,10 @@ phrases.ru = [
     "расскажи что нибудь смешное",
     "расскажи смешное что нибудь",
     "хочу посмеяться",
+    "анекдот",
+    "еще анекдот",
+    "еще шутку",
 ]
-
 
 [[commands]]
 id = "jarvis_thanks"
@@ -72,4 +85,48 @@ phrases.ru = [
     "смешной анекдот",
     "это было весело",
     "интересная шутка",
+    "благодарю",
+    "хорошая работа",
+    "красавчик",
+    "ты афигенный",
+]
+
+[[commands]]
+id = "jarvis_hello"
+type = "voice"
+sounds.ru = ["reply1", "reply2", "reply3"]
+phrases.ru = [
+    "привет",
+    "здравствуй",
+    "ты тут",
+    "ты здесь",
+    "ты меня слышишь",
+    "проверка связи",
+]
+
+[[commands]]
+id = "jarvis_folder"
+type = "ahk"
+exe_path = "ahk/Open folder.ahk"
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "твоя папка",
+    "открой свою папку",
+    "твоё расположение",
+    "надо поработать над тобой",
+    "твоя разработка",
+]
+
+[[commands]]
+id = "jarvis_commands"
+type = "ahk"
+exe_path = "ahk/Open folder.ahk"
+exe_args = ["resources\\commands"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "твои команды",
+    "папка с командами",
+    "что ты умеешь",
+    "какие у тебя команды",
+    "открой папку с командами",
 ]

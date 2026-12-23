@@ -1,7 +1,11 @@
+icon = "👋"
+title.ru = "Выключить Джарвиса"
+title.en = "Close Jarvis"
+
 [[commands]]
 id = "jarvis_terminate"
 type = "terminate"
-sounds.ru = ["False"]
+exact = true
 
 phrases.ru = [
     "выключись",

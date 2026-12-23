@@ -1,0 +1,200 @@
+icon = "⏰"
+title.ru = "Таймер и время"
+title.en = "Timer and time"
+
+[[commands]]
+id = "timer_minutes"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["{number}", "min"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "поставь таймер на {number} минут",
+    "таймер на {number} минут",
+    "таймер на {number} минуты",
+    "таймер на {number} минуту",
+    "поставь таймер на {number} минуты",
+    "поставь таймер на {number} минуту",
+    "включи таймер на {number} минут",
+    "включи таймер на {number} минуты",
+    "включи таймер на {number} минуту",
+    "засеки {number} минут",
+    "засеки {number} минуты",
+    "засеки {number} минуту",
+]
+
+[[commands]]
+id = "remind_minutes"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["{number}", "min", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "напомни через {number} минут {text}",
+    "напомни через {number} минуты {text}",
+    "напомни через {number} минуту {text}",
+]
+
+[[commands]]
+id = "timer_hours"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["{number}", "hour"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "поставь таймер на {number} часов",
+    "таймер на {number} часов",
+    "таймер на {number} часа",
+    "таймер на {number} час",
+    "поставь таймер на {number} часа",
+    "поставь таймер на {number} час",
+    "включи таймер на {number} часов",
+    "включи таймер на {number} часа",
+    "включи таймер на {number} час",
+    "засеки {number} часов",
+    "засеки {number} часа",
+    "засеки {number} час",
+]
+
+[[commands]]
+id = "remind_hours"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["{number}", "hour", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "напомни через {number} часов {text}",
+    "напомни через {number} часа {text}",
+    "напомни через {number} час {text}",
+]
+
+[[commands]]
+id = "timer_seconds"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["{number}", "sec"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "поставь таймер на {number} секунд",
+    "таймер на {number} секунд",
+    "таймер на {number} секунды",
+    "таймер на {number} секунду",
+    "поставь таймер на {number} секунды",
+    "поставь таймер на {number} секунду",
+    "включи таймер на {number} секунд",
+    "включи таймер на {number} секунды",
+    "включи таймер на {number} секунду",
+    "засеки {number} секунд",
+    "засеки {number} секунды",
+    "засеки {number} секунду",
+]
+
+[[commands]]
+id = "timer_one_minute"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["1", "min"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "поставь таймер на минуту",
+    "таймер на минуту",
+    "засеки минуту",
+]
+
+[[commands]]
+id = "timer_half_hour"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["30", "min"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "поставь таймер на полчаса",
+    "таймер на полчаса",
+    "засеки полчаса",
+]
+
+[[commands]]
+id = "timer_one_hour"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["1", "hour"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "поставь таймер на час",
+    "таймер на час",
+    "засеки час",
+]
+
+[[commands]]
+id = "timer_cancel"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["cancel"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "отмени таймер",
+    "выключи таймер",
+    "останови таймер",
+    "убери таймер",
+    "отмени напоминание",
+]
+
+[[commands]]
+id = "show_time"
+type = "ahk"
+exe_path = "../windows/ahk/Info.ahk"
+exe_args = ["time"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "который час",
+    "сколько времени",
+    "покажи время",
+]
+
+[[commands]]
+id = "show_date"
+type = "ahk"
+exe_path = "../windows/ahk/Info.ahk"
+exe_args = ["date"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "какое сегодня число",
+    "какой сегодня день",
+    "покажи дату",
+]
+
+[[commands]]
+id = "show_battery"
+type = "ahk"
+exe_path = "../windows/ahk/Info.ahk"
+exe_args = ["battery"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "сколько заряда",
+    "заряд батареи",
+    "уровень заряда",
+]
+
+[[commands]]
+id = "flip_coin"
+type = "ahk"
+exe_path = "../windows/ahk/Info.ahk"
+exe_args = ["coin"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "подбрось монетку",
+    "брось монетку",
+    "орел или решка",
+]
+
+[[commands]]
+id = "roll_dice"
+type = "ahk"
+exe_path = "../windows/ahk/Info.ahk"
+exe_args = ["dice"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "брось кубик",
+    "кинь кубик",
+    "подбрось кубик",
+]

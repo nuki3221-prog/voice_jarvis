@@ -1,0 +1,323 @@
+icon = "⌨️"
+title.ru = "Клавиши и текст"
+title.en = "Keys and text"
+
+[[commands]]
+id = "type_text"
+type = "ahk"
+exe_path = "../windows/ahk/Type.ahk"
+exe_args = ["{text}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "напечатай {text}",
+    "набери {text}",
+    "введи текст {text}",
+    "напиши {text}",
+]
+heard.ru = [
+    "напечатаю {text}",
+    "напечатает {text}",
+]
+
+[[commands]]
+id = "edit_copy"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^c"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "скопируй",
+    "копировать",
+    "скопируй это",
+    "скопируй текст",
+]
+heard.ru = [
+    "копирует",
+    "скопирую",
+]
+
+[[commands]]
+id = "edit_paste"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^v"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "вставь",
+    "вставить",
+    "вставь текст",
+    "вставь это",
+]
+heard.ru = [
+    "вставит",
+    "вставить это",
+]
+
+[[commands]]
+id = "edit_cut"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^x"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "вырежи",
+    "вырезать",
+    "вырежи текст",
+]
+heard.ru = [
+    "выйдешь",
+]
+
+[[commands]]
+id = "edit_undo"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^z"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "отмени действие",
+    "отмени последнее действие",
+    "шаг назад",
+]
+
+[[commands]]
+id = "edit_redo"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^y"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "верни действие",
+    "повтори действие",
+    "шаг вперед",
+]
+
+[[commands]]
+id = "edit_select_all"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^a"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "выдели все",
+    "выдели весь текст",
+]
+
+[[commands]]
+id = "edit_save"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^s"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "сохрани",
+    "сохрани проект",
+    "сохрани файл",
+    "сохрани документ",
+]
+
+[[commands]]
+id = "edit_save_as"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^+s"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "сохрани как",
+]
+
+[[commands]]
+id = "edit_find"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^f"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "поиск по странице",
+    "найти на странице",
+    "открой поиск по странице",
+]
+
+[[commands]]
+id = "edit_print"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^p"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "распечатай",
+    "отправь на печать",
+    "распечатай документ",
+]
+
+[[commands]]
+id = "edit_new"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^n"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "новый документ",
+    "новый файл",
+    "создай документ",
+]
+
+[[commands]]
+id = "key_enter"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Enter}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "нажми энтер",
+    "энтер",
+    "подтверди",
+    "новая строка",
+]
+heard.ru = [
+    "новые строка",
+]
+
+[[commands]]
+id = "key_escape"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Esc}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "нажми эскейп",
+    "эскейп",
+]
+heard.ru = [
+    "скип",
+    "нажми скип",
+]
+
+[[commands]]
+id = "key_space"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Space}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "нажми пробел",
+    "пробел",
+]
+
+[[commands]]
+id = "key_tab"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Tab}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "нажми таб",
+]
+heard.ru = [
+    "нажми этап",
+]
+
+[[commands]]
+id = "key_backspace"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^{Backspace}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "сотри слово",
+    "удали слово",
+]
+
+[[commands]]
+id = "scroll_down"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{PgDn}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "ниже",
+    "листай вниз",
+    "прокрути вниз",
+    "страница вниз",
+    "вниз",
+]
+heard.ru = [
+    "про листа и вниз",
+]
+
+[[commands]]
+id = "scroll_up"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{PgUp}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "выше",
+    "листай вверх",
+    "прокрути вверх",
+    "страница вверх",
+    "вверх",
+]
+heard.ru = [
+    "про листа и вверх",
+]
+
+[[commands]]
+id = "scroll_end"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^{End}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "в самый низ",
+    "в конец страницы",
+    "прокрути до конца",
+]
+
+[[commands]]
+id = "scroll_home"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^{Home}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "в самый верх",
+    "в начало страницы",
+    "прокрути в начало",
+]
+
+[[commands]]
+id = "zoom_in"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^{=}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "увеличь масштаб",
+    "увеличь страницу",
+    "масштаб больше",
+]
+
+[[commands]]
+id = "zoom_out"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^{-}"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "уменьши масштаб",
+    "уменьши страницу",
+    "масштаб меньше",
+]
+
+[[commands]]
+id = "zoom_reset"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^0"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "обычный масштаб",
+    "верни масштаб",
+    "сбрось масштаб",
+]
