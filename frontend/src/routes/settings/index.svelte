@@ -9,6 +9,7 @@
 
     import HDivider from "@/components/elements/HDivider.svelte"
     import Footer from "@/components/Footer.svelte"
+    import TelegramSettings from "@/components/TelegramSettings.svelte"
 
     import {
         Notification,
@@ -30,7 +31,8 @@
         Code,
         Gear,
         QuestionMarkCircled,
-        CrossCircled
+        CrossCircled,
+        PaperPlane
     } from "radix-icons-svelte"
 
     $: t = (key: string) => translate($translations, key)
@@ -475,6 +477,11 @@
                 disabled
             />
         </InputWrapper>
+    </Tabs.Tab>
+
+    <Tabs.Tab label={t('telegram-tab')} icon={PaperPlane}>
+        <Space h="sm" />
+        <TelegramSettings />
     </Tabs.Tab>
 </Tabs>
 

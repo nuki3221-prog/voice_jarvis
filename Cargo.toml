@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/jarvis-core",
+    "crates/jarvis-telegram",
     "crates/jarvis-app", 
     "crates/jarvis-gui",
     "crates/jarvis-cli"

@@ -3268,6 +3268,7 @@ dependencies = [
  "gtk",
  "image",
  "jarvis-core",
+ "jarvis-telegram",
  "log",
  "once_cell",
  "parking_lot",
@@ -3338,6 +3339,7 @@ name = "jarvis-gui"
 version = "0.1.0"
 dependencies = [
  "jarvis-core",
+ "jarvis-telegram",
  "lazy_static",
  "log",
  "once_cell",
@@ -3354,6 +3356,20 @@ dependencies = [
  "tauri-plugin-dialog",
  "tauri-plugin-fs",
  "tauri-plugin-shell",
+]
+
+[[package]]
+name = "jarvis-telegram"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "log",
+ "rand 0.8.5",
+ "reqwest 0.13.1",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

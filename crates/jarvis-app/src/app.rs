@@ -1,7 +1,8 @@
+use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
 use std::time::SystemTime;
 
-use jarvis_core::{audio_buffer::AudioRingBuffer, audio_processing, commands, config, listener, recorder, stt, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
+use jarvis_core::{audio_buffer::AudioRingBuffer, audio_processing, commands::{self, JCommand, JCommandsList}, config, listener, recorder, stt, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
 use rand::seq::SliceRandom;
 
 use crate::should_stop;
@@ -340,6 +341,21 @@ fn process_text_command(text: &str, rt: &tokio::runtime::Runtime) {
 }
 
 
+// Find a command by what was said (or written from the phone)
+pub fn find_command<'a>(
+    text: &str,
+    commands_list: &'a [JCommandsList],
+    rt: &tokio::runtime::Handle,
+) -> Option<(&'a PathBuf, &'a JCommand)> {
+    if let Some((intent_id, confidence)) = rt.block_on(intent::classify(text)) {
+        info!("Intent recognized: {} (confidence: {:.2})", intent_id, confidence);
+        intent::get_command_by_intent(commands_list, &intent_id)
+    } else {
+        info!("Intent not recognized, trying levenshtein fallback...");
+        commands::fetch_command(text, commands_list)
+    }
+}
+
 // Execute command, returns true if chaining should continue
 fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> bool {
     let commands_list = match COMMANDS_LIST.get() {
@@ -351,17 +367,7 @@ fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> bool {
         }
     };
     
-    let cmd_result = if let Some((intent_id, confidence)) = 
-        rt.block_on(intent::classify(text)) 
-    {
-        info!("Intent recognized: {} (confidence: {:.2})", intent_id, confidence);
-        intent::get_command_by_intent(commands_list, &intent_id)
-    } else {
-        info!("Intent not recognized, trying levenshtein fallback...");
-        commands::fetch_command(text, commands_list)
-    };
-    
-    if let Some((cmd_path, cmd_config)) = cmd_result {
+    if let Some((cmd_path, cmd_config)) = find_command(text, commands_list, rt.handle()) {
         info!("Command found: {:?}", cmd_path);
         
         // extract slots if needed

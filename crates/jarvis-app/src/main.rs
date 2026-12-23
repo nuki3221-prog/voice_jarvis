@@ -19,6 +19,9 @@ mod log;
 // include app
 mod app;
 
+// Telegram remote control
+mod telegram;
+
 // include tray
 // @TODO. macOS currently not supported for tray functionality.
 #[cfg(not(target_os = "macos"))]
@@ -157,6 +160,9 @@ fn main() -> Result<(), String> {
         ipc_rt.block_on(ipc::start_server());
     });
     
+    // Telegram bot (does nothing until it is enabled in the settings)
+    telegram::start(&rt);
+
     // start the app (in the background thread)
     let app_rt = Arc::clone(&rt);
     std::thread::spawn(move || {

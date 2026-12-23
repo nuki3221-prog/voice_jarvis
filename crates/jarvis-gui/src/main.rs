@@ -99,6 +99,13 @@ fn main() {
             tauri_commands::list_voices,
             tauri_commands::get_voice,
             tauri_commands::preview_voice,
+
+            // telegram
+            tauri_commands::telegram_info,
+            tauri_commands::telegram_set_enabled,
+            tauri_commands::telegram_set_token,
+            tauri_commands::telegram_import,
+            tauri_commands::telegram_unlink,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

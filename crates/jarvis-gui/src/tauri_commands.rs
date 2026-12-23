@@ -38,3 +38,7 @@ pub use commands::*;
 // import voices commands
 mod voices;
 pub use voices::*;
+
+// import telegram commands
+mod telegram;
+pub use telegram::*;

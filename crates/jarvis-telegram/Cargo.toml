@@ -1,0 +1,20 @@
+[package]
+name = "jarvis-telegram"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+rand.workspace = true
+chrono.workspace = true
+reqwest.workspace = true
+tokio = { version = "1", features = ["rt", "time", "macros"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "macros"] }

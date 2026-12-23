@@ -8,6 +8,7 @@ edition.workspace = true
 
 [dependencies]
 jarvis-core = { path = "../jarvis-core", default-features = false }
+jarvis-telegram = { path = "../jarvis-telegram" }
 tauri = { version = "2", features = [] } # v1: "shell-open", "dialog-message", "path-all"
 tauri-plugin-shell = "2"
 tauri-plugin-dialog = "2"
