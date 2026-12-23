@@ -99,14 +99,157 @@ phrases.ru = [
     "поменяй раскладку",
     "смени язык",
     "поменяй язык",
+]
+
+[[commands]]
+id = "keyboard_layout_ru"
+type = "ahk"
+exe_path = "ahk/Set language.ahk"
+exe_args = ["ru"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
     "переключи на русский",
-    "переключи на английский",
     "смени раскладку на русскую",
     "поменяй раскладку на русскую",
-    "поменяй раскладку на английскую",
-    "смени раскладку на английскую",
     "смени язык на русский",
     "поменяй язык на русский",
+]
+
+
+[[commands]]
+id = "keyboard_layout_en"
+type = "ahk"
+exe_path = "ahk/Set language.ahk"
+exe_args = ["en"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "переключи на английский",
+    "поменяй раскладку на английскую",
+    "смени раскладку на английскую",
     "смени язык на английский",
     "поменяй язык на английский",
+]
+
+
+[[commands]]
+id = "window_close"
+type = "ahk"
+exe_path = "ahk/Window.ahk"
+exe_args = ["close"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "закрой окно",
+    "закрой это окно",
+    "закрой программу",
+    "закрой текущее окно",
+]
+
+
+[[commands]]
+id = "window_minimize"
+type = "ahk"
+exe_path = "ahk/Window.ahk"
+exe_args = ["minimize"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "сверни окно",
+    "сверни это окно",
+    "сверни программу",
+]
+
+
+[[commands]]
+id = "window_maximize"
+type = "ahk"
+exe_path = "ahk/Window.ahk"
+exe_args = ["maximize"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "разверни окно",
+    "разверни на весь экран",
+    "окно на весь экран",
+]
+
+
+[[commands]]
+id = "window_next"
+type = "ahk"
+exe_path = "ahk/Window.ahk"
+exe_args = ["next"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "следующее окно",
+    "переключи окно",
+    "другое окно",
+]
+
+
+[[commands]]
+id = "explorer_open"
+type = "ahk"
+exe_path = "ahk/Open.ahk"
+exe_args = ["explorer.exe"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "открой проводник",
+    "запусти проводник",
+    "открой мой компьютер",
+]
+
+
+[[commands]]
+id = "downloads_open"
+type = "ahk"
+exe_path = "ahk/Open.ahk"
+exe_args = ["shell:Downloads"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "открой загрузки",
+    "открой папку загрузки",
+    "покажи загрузки",
+]
+
+
+[[commands]]
+id = "settings_open"
+type = "ahk"
+exe_path = "ahk/Open.ahk"
+exe_args = ["ms-settings:"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "открой настройки",
+    "открой параметры",
+    "настройки компьютера",
+]
+
+
+[[commands]]
+id = "notepad_open"
+type = "ahk"
+exe_path = "ahk/Open.ahk"
+exe_args = ["notepad.exe"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "открой блокнот",
+    "запусти блокнот",
 ]

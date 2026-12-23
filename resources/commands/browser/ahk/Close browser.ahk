@@ -1,19 +1,9 @@
-; Rerun as admin, if required
-If Not A_IsAdmin
-{
-    Run *RunAs "%A_ScriptFullPath%"
-    ExitApp
-}
+﻿#NoEnv
+#NoTrayIcon
+#SingleInstance Force
+SetWorkingDir %A_ScriptDir%
 
-; set partial title matching mode
-SetTitleMatchMode, 2
+for i, exe in ["chrome.exe", "msedge.exe", "firefox.exe", "browser.exe", "opera.exe", "brave.exe", "vivaldi.exe"]
+    GroupAdd, browsers, ahk_exe %exe%
 
-; list of all browsers to close
-GroupAdd, browsers, ahk_class MozillaWindowClass
-GroupAdd, browsers, ahk_class IEFrame
-GroupAdd, browsers, ahk_exe msedge.exe
-GroupAdd, browsers, ahk_exe chrome.exe
-GroupAdd, browsers, ahk_exe firefox.exe
-
-; kill them all
-Winclose, ahk_group browsers
+WinClose, ahk_group browsers

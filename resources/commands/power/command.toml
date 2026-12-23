@@ -1,0 +1,41 @@
+[[commands]]
+id = "pc_shutdown"
+type = "ahk"
+exe_path = "ahk/Power.ahk"
+exe_args = ["shutdown"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "выключи компьютер",
+    "выключи комп",
+]
+
+
+[[commands]]
+id = "pc_restart"
+type = "ahk"
+exe_path = "ahk/Power.ahk"
+exe_args = ["restart"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "перезапуск компьютера",
+    "выполни перезагрузку компьютера",
+]
+
+
+[[commands]]
+id = "pc_shutdown_cancel"
+type = "ahk"
+exe_path = "ahk/Power.ahk"
+exe_args = ["cancel"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "отмени выключение",
+    "отмени перезагрузку",
+    "не выключай компьютер",
+]

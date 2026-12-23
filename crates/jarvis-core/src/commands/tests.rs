@@ -67,3 +67,13 @@ fn phrases_are_unique() {
         }
     }
 }
+
+#[test]
+fn opposite_action_never_matches() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    let matched = |text| super::fetch_command(text, &packs).map(|(_, cmd)| cmd.id.clone());
+
+    assert_eq!(matched("выключи компьютер").as_deref(), Some("pc_shutdown"));
+    assert_ne!(matched("включи компьютер").as_deref(), Some("pc_shutdown"));
+}

@@ -1,11 +1,8 @@
-﻿#NoEnv  ; Recommended for performance and compatibility with future AutoHotkey releases.
-; #Warn  ; Enable warnings to assist with detecting common errors.
-SendMode Input  ; Recommended for new scripts due to its superior speed and reliability.
-SetWorkingDir %A_ScriptDir%  ; Ensures a consistent starting directory.
+﻿#NoEnv
+#NoTrayIcon
+#SingleInstance Force
+SetWorkingDir %A_ScriptDir%
 
-#Include _include.ahk
-
-args = %1%
-path := DefaultBrowser()
-
-Run, %path% %args%
+; the default browser opens the address
+url = %1%
+Run, %url%

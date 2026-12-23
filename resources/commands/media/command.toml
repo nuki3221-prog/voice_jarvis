@@ -1,0 +1,60 @@
+[[commands]]
+id = "media_play_pause"
+type = "ahk"
+exe_path = "ahk/Media.ahk"
+exe_args = ["play"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "пауза",
+    "поставь на паузу",
+    "сними с паузы",
+    "продолжи воспроизведение",
+    "включи музыку",
+]
+
+
+[[commands]]
+id = "media_next"
+type = "ahk"
+exe_path = "ahk/Media.ahk"
+exe_args = ["next"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "следующий трек",
+    "следующая песня",
+    "включи следующую песню",
+    "переключи песню",
+]
+
+
+[[commands]]
+id = "media_prev"
+type = "ahk"
+exe_path = "ahk/Media.ahk"
+exe_args = ["prev"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "предыдущий трек",
+    "предыдущая песня",
+    "включи предыдущую песню",
+]
+
+
+[[commands]]
+id = "media_stop"
+type = "ahk"
+exe_path = "ahk/Media.ahk"
+exe_args = ["stop"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "останови музыку",
+    "выключи музыку",
+]

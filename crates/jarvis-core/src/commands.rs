@@ -119,6 +119,9 @@ pub fn fetch_command<'a>(
                 
                 // word-level similarity
                 let cmd_words: Vec<&str> = cmd_phrase_lower.split_whitespace().collect();
+                if is_opposite(&phrase_words, &cmd_words) {
+                    continue;
+                }
                 let word_score = word_overlap_score(&phrase_words, &cmd_words);
                 
                 // combined score
@@ -147,6 +150,18 @@ pub fn fetch_command<'a>(
     result
 }
 
+
+// "включи" and "выключи" differ by two letters, so by similarity alone
+// "включи компьютер" would shut the PC down
+const TURN_ON: &[&str] = &["включи", "запусти", "открой", "сверни", "увімкни", "відкрий", "open", "launch", "start"];
+const TURN_OFF: &[&str] = &["выключи", "отключи", "закрой", "разверни", "вимкни", "закрий", "close", "exit", "stop"];
+
+fn is_opposite(input_words: &[&str], cmd_words: &[&str]) -> bool {
+    let has = |words: &[&str], list: &[&str]| words.iter().any(|w| list.contains(w));
+
+    (has(input_words, TURN_ON) && has(cmd_words, TURN_OFF))
+        || (has(input_words, TURN_OFF) && has(cmd_words, TURN_ON))
+}
 
 fn word_overlap_score(input_words: &[&str], cmd_words: &[&str]) -> f64 {
     if input_words.is_empty() || cmd_words.is_empty() {

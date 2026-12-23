@@ -1,7 +1,7 @@
 [[commands]]
 id = "calculator_open"
-type = "cli"
-cli_cmd = "calc"
+type = "ahk"
+exe_path = "ahk/Open calculator.ahk"
 sounds.ru = ["ok1", "ok2", "ok3"]
 
 phrases.ru = [
@@ -15,9 +15,8 @@ phrases.ru = [
 
 [[commands]]
 id = "calculator_close"
-type = "cli"
-cli_cmd = "taskkill"
-cli_args = ["/f", "/im", "CalculatorApp.exe"]
+type = "ahk"
+exe_path = "ahk/Close calculator.ahk"
 sounds.ru = ["ok1", "ok2", "ok3"]
 
 phrases.ru = [

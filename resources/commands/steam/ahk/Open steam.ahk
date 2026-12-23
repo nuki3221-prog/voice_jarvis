@@ -1,4 +1,10 @@
-WinKill, AHK_exe Steam.exe
-Process, Close, Steam.exe
+﻿#NoEnv
+#NoTrayIcon
+#SingleInstance Force
+SetWorkingDir %A_ScriptDir%
 
-Run, steam://open/bigpicture
+; argument: main or bigpicture
+view = %1%
+if (view = "")
+    view := "main"
+Run, steam://open/%view%

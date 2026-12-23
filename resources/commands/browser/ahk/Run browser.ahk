@@ -1,11 +1,13 @@
-﻿#NoEnv  ; Recommended for performance and compatibility with future AutoHotkey releases.
-; #Warn  ; Enable warnings to assist with detecting common errors.
-SendMode Input  ; Recommended for new scripts due to its superior speed and reliability.
-SetWorkingDir %A_ScriptDir%  ; Ensures a consistent starting directory.
+﻿#NoEnv
+#NoTrayIcon
+#SingleInstance Force
+SetWorkingDir %A_ScriptDir%
 
-RegRead, BrowserKeyName, HKEY_CURRENT_USER, Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.html\UserChoice, Progid
-RegRead, BrowserFullCommand, HKEY_CLASSES_ROOT, %BrowserKeyName%\shell\open\command
-StringGetPos, pos, BrowserFullCommand, ",,1
-pos := --pos
-StringMid, BrowserPathandEXE, BrowserFullCommand, 2, %pos%
-Run, % BrowserPathandEXE
+; path of the default browser: from its open command take the .exe
+RegRead, progId, HKEY_CURRENT_USER, Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice, ProgId
+RegRead, openCommand, HKEY_CLASSES_ROOT, %progId%\shell\open\command
+
+if RegExMatch(openCommand, "Oi)^""?(.+?\.exe)", found)
+    Run, % """" found.Value(1) """"
+else
+    Run, http://google.com

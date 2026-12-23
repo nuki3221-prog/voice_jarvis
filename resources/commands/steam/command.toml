@@ -1,16 +1,14 @@
 [[commands]]
-id = "steam_open"
+id = "steam_game_mode"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
+exe_args = ["bigpicture"]
 sounds.ru = ["game_mode"]
 
 phrases.ru = [
     "включи игровой режим",
     "перейди в игровой режим",
     "я хочу поиграть",
-    "включи стим",
-    "запусти стим",
-    "открой стим",
 ]
 
 
@@ -33,4 +31,18 @@ phrases.ru = [
     "выйди из стима",
     "выйди из стим",
     "закрой стим",
+]
+
+[[commands]]
+id = "steam_open"
+type = "ahk"
+exe_path = "ahk/Open steam.ahk"
+exe_args = ["main"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "включи стим",
+    "запусти стим",
+    "открой стим",
 ]

@@ -1,3 +1,7 @@
-Send {PrintScreen down}  ; Press down the PrintScreen key.
-Sleep 500  ; Keep it down
-Send {Up PrintScreen}  ; Release the PrintScreen key.
+﻿#NoEnv
+#NoTrayIcon
+#SingleInstance Force
+SetWorkingDir %A_ScriptDir%
+
+; Win+PrintScreen saves the picture to Pictures\Screenshots
+Send, #{PrintScreen}

@@ -89,3 +89,32 @@ phrases.ua = [
     "запусти гугл",
     "зайди в гугл",
 ]
+
+[[commands]]
+id = "youtube_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://www.youtube.com"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "открой ютуб",
+    "запусти ютуб",
+    "включи ютуб",
+    "зайди на ютуб",
+]
+
+
+[[commands]]
+id = "yandex_open"
+type = "ahk"
+exe_path = "ahk/Run website.ahk"
+exe_args = ["https://ya.ru"]
+
+sounds.ru = ["ok1", "ok2", "ok3"]
+
+phrases.ru = [
+    "открой яндекс",
+    "зайди в яндекс",
+]
