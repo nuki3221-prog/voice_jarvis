@@ -1109,30 +1109,6 @@ phrases.ru = [
 ]
 
 [[commands]]
-id = "clock_open"
-type = "ahk"
-exe_path = "ahk/App.ahk"
-exe_args = ["open", "Clock|Часы"]
-sounds.ru = ["ok1", "ok2", "ok3"]
-phrases.ru = [
-    "открой часы",
-    "запусти часы",
-    "включи часы",
-]
-
-[[commands]]
-id = "clock_close"
-type = "ahk"
-exe_path = "ahk/App.ahk"
-exe_args = ["close", "Time.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
-phrases.ru = [
-    "закрой часы",
-    "выключи часы",
-    "отключи часы",
-]
-
-[[commands]]
 id = "sharex_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
