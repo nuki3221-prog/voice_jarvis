@@ -114,12 +114,20 @@ fn handle_action(action: IpcAction) {
     }
 }
 
+// On Windows a tokio socket is inherited by every started program, so the port stays
+// busy after a restart. The one from std is not inherited
+fn bind(addr: SocketAddr) -> std::io::Result<TcpListener> {
+    let listener = std::net::TcpListener::bind(addr)?;
+    listener.set_nonblocking(true)?;
+    TcpListener::from_std(listener)
+}
+
 // Start the WebSocket server (blocking)
 pub async fn start_server() {
     let addr = format!("{}:{}", IPC_ADDR, IPC_PORT);
     let socket_addr: SocketAddr = addr.parse().expect("Invalid IPC address");
 
-    let listener = match TcpListener::bind(&socket_addr).await {
+    let listener = match bind(socket_addr) {
         Ok(l) => {
             info!("IPC: WebSocket server listening on ws://{}", addr);
             l
