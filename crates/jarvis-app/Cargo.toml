@@ -9,6 +9,7 @@ edition.workspace = true
 [dependencies]
 jarvis-core = { path = "../jarvis-core", features = ["intent"] }
 jarvis-telegram = { path = "../jarvis-telegram" }
+serde_json.workspace = true
 once_cell.workspace = true
 log.workspace = true
 simple-log = "2.4"

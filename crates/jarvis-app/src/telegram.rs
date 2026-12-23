@@ -17,17 +17,21 @@ struct Assistant {
 }
 
 // voice replies are useless on the phone, and after "terminate" there is no way back
-fn runs_remotely(cmd: &JCommand) -> bool {
+pub fn runs_remotely(cmd: &JCommand) -> bool {
     matches!(cmd.cmd_type.as_str(), "ahk" | "cli" | "lua")
 }
 
-fn describe(pack: &JCommandsList, cmd: &JCommand) -> CommandInfo {
+// the name of a command for a person
+pub fn describe(cmd: &JCommand) -> String {
     let phrases = cmd.get_phrases(&i18n::get_language());
-    let title = phrases.first().map(|p| capitalize(p)).unwrap_or_else(|| cmd.id.clone());
+    phrases.first().map(|p| capitalize(p)).unwrap_or_else(|| cmd.id.clone())
+}
+
+fn command_info(pack: &JCommandsList, cmd: &JCommand) -> CommandInfo {
     let group = pack.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let group_title = pack.display_title(&i18n::get_language());
 
-    CommandInfo { id: cmd.id.clone(), title, group, group_title }
+    CommandInfo { id: cmd.id.clone(), title: describe(cmd), group, group_title }
 }
 
 fn capitalize(text: &str) -> String {
@@ -49,7 +53,7 @@ impl Host for Assistant {
         COMMANDS_LIST.get().into_iter().flatten()
             .flat_map(|pack| pack.commands.iter().map(move |cmd| (pack, cmd)))
             .filter(|(_, cmd)| runs_remotely(cmd) && cmd.cmd_type != "lua" && !cmd.needs_words())
-            .map(|(pack, cmd)| describe(pack, cmd))
+            .map(|(pack, cmd)| command_info(pack, cmd))
             .collect()
     }
 
@@ -57,7 +61,7 @@ impl Host for Assistant {
         let list = COMMANDS_LIST.get()?;
         let found = crate::app::find_command(text, list, &self.rt)?;
         let pack = list.iter().find(|pack| pack.path == *found.path)?;
-        runs_remotely(found.cmd).then(|| describe(pack, found.cmd))
+        runs_remotely(found.cmd).then(|| command_info(pack, found.cmd))
     }
 
     fn run(&self, id: &str, text: Option<&str>) -> Result<(), String> {

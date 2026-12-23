@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, SystemTime};
 
@@ -5,6 +6,17 @@ use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, comman
 use rand::seq::SliceRandom;
 
 use crate::should_stop;
+
+static MUTED: AtomicBool = AtomicBool::new(false);
+
+pub fn is_muted() -> bool {
+    MUTED.load(Ordering::SeqCst)
+}
+
+pub fn set_muted(muted: bool) {
+    MUTED.store(muted, Ordering::SeqCst);
+    ipc::send(IpcEvent::Muted { muted });
+}
 
 // VAD state machine
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -61,6 +73,18 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
         }
 
         recorder::read_microphone(&mut frame_buffer);
+
+        // the microphone is read anyway, otherwise old sound would pile up
+        if is_muted() {
+            if vad_state == VadState::VoiceActive {
+                stt::reset_wake_recognizer();
+                stt::reset_speech_recognizer();
+                vad_state = VadState::WaitingForVoice;
+            }
+            audio_buffer.clear();
+            continue 'wake_word;
+        }
+
         let processed = audio_processing::process(&frame_buffer);
         
         match vad_state {
@@ -181,7 +205,7 @@ fn recognize_command(
     let silence_threshold: u32 = ((5.0 * sample_rate as f32) / frame_length as f32) as u32;
     
     loop {
-        if crate::should_stop() {
+        if crate::should_stop() || is_muted() {
             return;
         }
         
@@ -445,6 +469,8 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
     if !slots.is_empty() {
         info!("Slots: {:?}", slots);
     }
+
+    crate::engine::restart_if_asked(cmd);
 
     match commands::execute_command(path, cmd, Some(text), Some(&slots)) {
         Ok(chain) => {

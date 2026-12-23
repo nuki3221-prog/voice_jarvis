@@ -33,6 +33,18 @@ pub enum IpcEvent {
 
     // request GUI to reveal/focus window
     RevealWindow,
+
+    // Answer to GetInfo: commands, voices, microphones and settings
+    Info { info: serde_json::Value },
+
+    // The microphone is ignored / heard again
+    Muted { muted: bool },
+
+    // Answer to Find, null if there is no such command
+    Found { request: u64, command: Option<serde_json::Value> },
+
+    // Answer to Run and SetSettings
+    Finished { request: u64, error: Option<String> },
 }
 
 // Actions sent from GUI to jarvis-app
@@ -56,4 +68,22 @@ pub enum IpcAction {
 
     // Execute text command
     TextCommand { text: String },
+
+    // The next ones are for a program that has the assistant built in, see engine.rs
+    GetInfo,
+
+    // Which command is meant, without running it
+    Find { request: u64, text: String },
+
+    // Run a command by id, `text` gives it a number or words
+    Run {
+        request: u64,
+        id: String,
+        #[serde(default)]
+        text: Option<String>,
+    },
+
+    SetSettings { request: u64, values: std::collections::HashMap<String, String> },
+
+    PreviewVoice { voice: String },
 }

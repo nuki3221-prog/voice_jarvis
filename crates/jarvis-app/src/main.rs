@@ -32,6 +32,9 @@ mod tray;
 
 mod single_instance;
 
+// built into another program
+mod engine;
+
 static SHOULD_STOP: AtomicBool = AtomicBool::new(false);
 
 fn main() -> Result<(), String> {
@@ -41,8 +44,19 @@ fn main() -> Result<(), String> {
     // initialize logging
     log::init_logging()?;
 
+    // at once: loading takes seconds, and the main program may be closed meanwhile
+    if engine::requested() {
+        std::thread::spawn(|| {
+            engine::wait_for_owner();
+            std::process::exit(0);
+        });
+    }
+
     if !single_instance::acquire() {
         info!("Jarvis is already running.");
+        if engine::requested() {
+            std::process::exit(engine::ALREADY_RUNNING);
+        }
         return Ok(());
     }
 
@@ -53,6 +67,13 @@ fn main() -> Result<(), String> {
 
     // initialize settings
     let settings = db::init();
+
+    // the commands are Russian, and the main program has a language of its own
+    if engine::requested() && settings.lock().language != "ru" {
+        if let Err(e) = settings.write("language", "ru") {
+            warn!("Failed to switch to Russian: {}", e);
+        }
+    }
 
     // set global DB (for core modules that read settings at init time)
     DB.set(settings.arc().clone())
@@ -137,7 +158,12 @@ fn main() -> Result<(), String> {
     // channel for text commands (manually written in the GUI)
     let (text_cmd_tx, text_cmd_rx) = mpsc::channel::<String>();
 
+    let ipc_settings = settings.clone();
+    let ipc_runtime = Arc::clone(&rt);
     ipc::set_action_handler(move |action| {
+        if engine::handle(action.clone(), &ipc_settings, &ipc_runtime) {
+            return;
+        }
         match action {
             IpcAction::Stop => {
                 info!("Received stop command from GUI");
@@ -149,7 +175,7 @@ fn main() -> Result<(), String> {
             }
             IpcAction::SetMuted { muted } => {
                 info!("Received mute request: {}", muted);
-                // TODO: implement mute
+                app::set_muted(muted);
             }
             IpcAction::TextCommand { text } => {
                 info!("Received text command: {}", text);
@@ -157,6 +183,8 @@ fn main() -> Result<(), String> {
                     error!("Failed to send text command to app: {}", e);
                 }
             }
+            // the main program does it itself: a copy started from here would not belong to it
+            IpcAction::Restart if engine::requested() => {}
             IpcAction::Restart => {
                 info!("Received restart request");
                 #[cfg(not(target_os = "macos"))]
@@ -176,7 +204,9 @@ fn main() -> Result<(), String> {
     });
     
     // Telegram bot (does nothing until it is enabled in the settings)
-    telegram::start(&rt);
+    if !engine::requested() {
+        telegram::start(&rt);
+    }
 
     // start the app (in the background thread)
     let app_rt = Arc::clone(&rt);
@@ -187,6 +217,12 @@ fn main() -> Result<(), String> {
             std::process::exit(0);
         }
     });
+
+    if engine::requested() {
+        loop {
+            std::thread::park();
+        }
+    }
 
     tray::init_blocking(settings);
 
