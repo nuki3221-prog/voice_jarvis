@@ -103,6 +103,7 @@ fn main() {
             // telegram
             tauri_commands::telegram_info,
             tauri_commands::telegram_set_enabled,
+            tauri_commands::telegram_set_panel,
             tauri_commands::telegram_set_token,
             tauri_commands::telegram_import,
             tauri_commands::telegram_unlink,

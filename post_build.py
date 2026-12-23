@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import sys
 import filecmp
+import urllib.request
 
 # some config vars
 # format: (source, destination_name)
@@ -29,7 +30,14 @@ SOURCE = (
 
     # pvrecorder
     ("lib/windows/amd64/libpv_recorder.dll", None),
+
+    # tunnel for the Telegram panel, downloaded below
+    ("lib/windows/amd64/cloudflared.exe", None),
 )
+
+# the control panel for Telegram needs it to get a public address
+CLOUDFLARED = "lib/windows/amd64/cloudflared.exe"
+CLOUDFLARED_URL = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
 
 TARGET_DIRS = (
     "target/debug",
@@ -119,6 +127,21 @@ def sync_file(src_path, dst_path):
         return 0, 1
     return 0, 0
 
+
+def download_cloudflared():
+    """it is not in git because of its size (~50 MB)"""
+    path = ABS_PATH + CLOUDFLARED
+    if sys.platform != "win32" or os.path.isfile(path):
+        return
+    print("[*] Downloading cloudflared...")
+    try:
+        urllib.request.urlretrieve(CLOUDFLARED_URL, path + ".tmp")
+        os.replace(path + ".tmp", path)
+    except OSError as e:
+        print("[!] cloudflared was not downloaded, the Telegram panel will not go online: ", e)
+
+
+download_cloudflared()
 
 for tdir in TARGET_DIRS:
     tdir = ABS_PATH + tdir

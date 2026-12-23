@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use jarvis_core::APP_CONFIG_DIR;
-use jarvis_telegram::{State, Store};
+use jarvis_telegram::{PanelState, State, Store};
 use serde::Serialize;
 
 // the token itself never goes to the window
@@ -13,6 +13,8 @@ pub struct TelegramInfo {
     pairing_code: String,
     state: State,
     username: String,
+    panel_enabled: bool,
+    panel: PanelState,
 }
 
 fn store() -> Store {
@@ -31,12 +33,19 @@ pub fn telegram_info() -> TelegramInfo {
         pairing_code: config.pairing_code,
         state: status.state,
         username: status.username,
+        panel_enabled: config.panel_enabled,
+        panel: status.panel,
     }
 }
 
 #[tauri::command]
 pub fn telegram_set_enabled(enabled: bool) -> Result<(), String> {
     store().update(|c| c.enabled = enabled).map(|_| ())
+}
+
+#[tauri::command]
+pub fn telegram_set_panel(enabled: bool) -> Result<(), String> {
+    store().update(|c| c.panel_enabled = enabled).map(|_| ())
 }
 
 #[tauri::command]

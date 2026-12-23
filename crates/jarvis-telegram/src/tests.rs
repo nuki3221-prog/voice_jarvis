@@ -64,6 +64,10 @@ impl Host for FakeHost {
         self.log.lock().unwrap().push(format!("shutdown {}", seconds));
         Ok(())
     }
+    fn restart(&self) -> Result<(), String> {
+        self.log.lock().unwrap().push("restart".into());
+        Ok(())
+    }
     fn cancel_shutdown(&self) -> bool {
         self.log.lock().unwrap().push("cancel".into());
         true
@@ -325,4 +329,32 @@ async fn errors_do_not_contain_the_token() {
     let api = crate::api::Api::new("http://127.0.0.1:1", TOKEN).unwrap();
     let error = api.get_me().await.unwrap_err();
     assert!(!format!("{} {:?}", error, error).contains(TOKEN));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn panel_button_appears_and_goes_away() {
+    let mut s = Stand::start(OWNER, None).await;
+    let button = |s: &Stand| s.telegram.lock().unwrap().calls.iter().rev()
+        .find(|(m, _)| m == "setChatMenuButton").map(|(_, p)| p["menu_button"].clone()).unwrap();
+    s.settle().await;
+    assert_eq!(button(&s)["type"], "commands");
+
+    // own address, so that the test does not go to Cloudflare
+    s.store.update(|c| {
+        c.panel_enabled = true;
+        c.panel_url = "https://pc.example.com/".into();
+    }).unwrap();
+    tokio::time::sleep(Duration::from_millis(6500)).await;
+    let url = button(&s)["web_app"]["url"].as_str().unwrap().to_string();
+    assert!(url.starts_with("https://pc.example.com/?v="));
+    assert_eq!(s.store.status().panel, crate::PanelState::Online);
+
+    s.text(OWNER, 0, "/menu");
+    s.settle().await;
+    assert!(s.sent().lines().last().unwrap().contains(&url));
+
+    s.store.update(|c| c.panel_enabled = false).unwrap();
+    tokio::time::sleep(Duration::from_millis(3500)).await;
+    assert_eq!(button(&s)["type"], "commands");
+    assert_eq!(s.store.status().panel, crate::PanelState::Off);
 }

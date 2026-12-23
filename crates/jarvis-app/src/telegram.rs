@@ -76,6 +76,11 @@ impl Host for Assistant {
         shutdown_exe(&["/s", "/f", "/t", &seconds.to_string()])
     }
 
+    fn restart(&self) -> Result<(), String> {
+        self.cancel_shutdown();
+        shutdown_exe(&["/r", "/f", "/t", "0"])
+    }
+
     fn cancel_shutdown(&self) -> bool {
         shutdown_exe(&["/a"]).is_ok()
     }

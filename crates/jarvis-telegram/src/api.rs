@@ -3,10 +3,13 @@
 use std::time::Duration;
 
 use serde::{de::DeserializeOwned, Deserialize};
+use reqwest::multipart::{Form, Part};
 use serde_json::{json, Value};
 
 pub const TELEGRAM_URL: &str = "https://api.telegram.org";
 pub const POLL_SECONDS: u64 = 25;
+// 50 MB over a slow connection
+const UPLOAD_TIMEOUT: Duration = Duration::from_secs(600);
 
 #[derive(Debug)]
 pub enum Error {
@@ -95,12 +98,30 @@ impl Api {
             .post(format!("{}/{}", self.base, method))
             .json(&params)
             .send().await.map_err(network)?;
-        let answer: Answer<T> = response.json().await.map_err(network)?;
+        read(response).await
+    }
 
-        match answer.result {
-            Some(result) if answer.ok => Ok(result),
-            _ => Err(Error::Api { code: answer.error_code, description: answer.description }),
-        }
+    pub async fn send_document(&self, chat: i64, data: Vec<u8>, name: &str, caption: &str) -> Result<(), Error> {
+        let form = Form::new()
+            .text("chat_id", chat.to_string())
+            .text("caption", caption.to_string())
+            .text("parse_mode", "HTML")
+            .part("document", Part::bytes(data).file_name(name.to_string()));
+        let response = self.client
+            .post(format!("{}/sendDocument", self.base))
+            .multipart(form)
+            .timeout(UPLOAD_TIMEOUT)
+            .send().await.map_err(network)?;
+        read::<Value>(response).await.map(|_| ())
+    }
+
+    // the button next to the message field: opens the page, or the list of commands without it
+    pub async fn set_menu_button(&self, chat: i64, text: &str, page: Option<&str>) -> Result<(), Error> {
+        let button = match page {
+            Some(url) => json!({"type": "web_app", "text": text, "web_app": {"url": url}}),
+            None => json!({"type": "commands"}),
+        };
+        self.call::<Value>("setChatMenuButton", json!({"chat_id": chat, "menu_button": button})).await.map(|_| ())
     }
 
     pub async fn get_me(&self) -> Result<User, Error> {
@@ -140,6 +161,14 @@ impl Api {
         self.call::<Value>("answerCallbackQuery", json!({
             "callback_query_id": callback, "text": text,
         })).await.map(|_| ())
+    }
+}
+
+async fn read<T: DeserializeOwned>(response: reqwest::Response) -> Result<T, Error> {
+    let answer: Answer<T> = response.json().await.map_err(network)?;
+    match answer.result {
+        Some(result) if answer.ok => Ok(result),
+        _ => Err(Error::Api { code: answer.error_code, description: answer.description }),
     }
 }
 

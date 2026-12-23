@@ -7,13 +7,17 @@ extern crate log;
 mod api;
 mod bot;
 mod config;
+mod panel;
+mod pc;
 #[cfg(test)]
 mod tests;
 
 use std::sync::Arc;
 use std::time::Duration;
 
-pub use config::{Config, State, Status, Store};
+use tokio::sync::watch;
+
+pub use config::{Config, PanelState, State, Status, Store};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct CommandInfo {
@@ -32,8 +36,41 @@ pub trait Host: Send + Sync + 'static {
     fn find(&self, text: &str) -> Option<CommandInfo>;
     fn run(&self, id: &str, text: Option<&str>) -> Result<(), String>;
     fn shutdown(&self, seconds: u32) -> Result<(), String>;
+    // at once
+    fn restart(&self) -> Result<(), String>;
     // false - there was nothing to cancel
     fn cancel_shutdown(&self) -> bool;
+}
+
+// these ask for confirmation first, no matter how they were called
+const CMD_SLEEP: &str = "pc_sleep";
+const CMD_SHUTDOWN: &str = "pc_shutdown";
+const CMD_CANCEL: &str = "pc_shutdown_cancel";
+
+// power has its own buttons with a confirmation
+fn listed_commands(host: &dyn Host) -> Vec<CommandInfo> {
+    host.commands().into_iter()
+        .filter(|c| ![CMD_SLEEP, CMD_SHUTDOWN, CMD_CANCEL].contains(&c.id.as_str()))
+        .collect()
+}
+
+fn group_title(group: &str, russian: bool) -> String {
+    let (en, ru) = match group {
+        "browser" => ("🌐 Browser", "🌐 Браузер"),
+        "calculator" => ("🧮 Calculator", "🧮 Калькулятор"),
+        "jarvis" => ("🤖 Jarvis", "🤖 Джарвис"),
+        "media" => ("🎵 Media", "🎵 Музыка"),
+        "power" => ("⏻ Power", "⏻ Питание"),
+        "steam" => ("🎮 Steam", "🎮 Steam"),
+        "volume" => ("🔊 Volume", "🔊 Звук"),
+        "windows" => ("🖥 Windows", "🖥 Windows"),
+        other => return other.to_string(),
+    };
+    if russian { ru } else { en }.to_string()
+}
+
+fn escape(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
 // how often the settings are checked for changes made in the GUI
@@ -58,8 +95,13 @@ async fn run_at(url: &str, store: Store, host: Arc<dyn Host>) {
                 }
             };
 
+            // public address of the panel, empty while there is none
+            let (address, _) = watch::channel(String::new());
+
             tokio::select! {
-                _ = bot::serve(url, &config.bot_token, &store, host.clone()) => {
+                _ = panel::serve(url, &config, &store, host.clone(), &address) => {}
+                _ = bot::serve(url, &config.bot_token, &store, host.clone(), address.subscribe()) => {
+                    store.set_panel(PanelState::Off);
                     // the token is wrong: wait until it is replaced
                     while !needs_restart(&config, &store.load()) {
                         tokio::time::sleep(CONFIG_CHECK).await;
@@ -69,11 +111,14 @@ async fn run_at(url: &str, store: Store, host: Arc<dyn Host>) {
             }
         } else {
             store.set_status(State::Off, "");
+            store.set_panel(PanelState::Off);
             tokio::time::sleep(CONFIG_CHECK).await;
         }
     }
 }
 
 fn needs_restart(old: &Config, new: &Config) -> bool {
-    old.enabled != new.enabled || old.bot_token != new.bot_token
+    let bot = |c: &Config| (c.enabled, c.bot_token.clone());
+    let panel = |c: &Config| (c.panel_enabled, c.panel_url.clone(), c.panel_port);
+    bot(old) != bot(new) || panel(old) != panel(new)
 }

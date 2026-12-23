@@ -16,6 +16,8 @@
         pairing_code: string
         state: "off" | "connecting" | "online" | "conflict" | "invalid_token"
         username: string
+        panel_enabled: boolean
+        panel: "off" | "starting" | "online" | "no_cloudflared" | "rate_limited"
     }
 
     let info: TelegramInfo | null = null
@@ -28,6 +30,11 @@
         : !$isJarvisRunning ? "not-running"
         : info.state === "off" ? "connecting"
         : info.state.replace("_", "-")
+
+    // the panel works only together with the bot
+    $: panel = state !== "online" ? "off"
+        : info?.panel === "off" ? "starting"
+        : info?.panel.replace("_", "-")
 
     async function refresh() {
         info = await invoke<TelegramInfo>("telegram_info")
@@ -125,6 +132,20 @@
             <div class="code">{info.pairing_code}</div>
             <Text size="sm" color="gray">{t("telegram-code-desc")}</Text>
         {/if}
+
+        <Space h="xl" />
+        {#key info.panel_enabled}
+            <Switch
+                label={t("telegram-panel")}
+                checked={info.panel_enabled}
+                on:change={() => change("telegram_set_panel", { enabled: !info?.panel_enabled })}
+            />
+        {/key}
+        <Space h="xs" />
+        {#if info.panel_enabled}
+            <Text size="sm" color={panel === "online" ? "green" : "gray"}>{t(`telegram-panel-${panel}`)}</Text>
+        {/if}
+        <Text size="sm" color="gray">{t("telegram-panel-desc")}</Text>
     {/if}
 {/if}
 

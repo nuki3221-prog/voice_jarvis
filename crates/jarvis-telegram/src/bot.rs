@@ -2,10 +2,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::{json, Value};
+use tokio::sync::watch;
 
 use crate::api::{Api, CallbackQuery, Error, Message, Update, POLL_SECONDS};
 use crate::config::{new_pairing_code, State, Store};
-use crate::{CommandInfo, Host};
+use crate::{escape, group_title, listed_commands, panel, CommandInfo, Host, CMD_CANCEL, CMD_SHUTDOWN, CMD_SLEEP};
 
 // Telegram keeps messages while the PC sleeps or is off and delivers them later.
 // Anything older than this is not executed
@@ -16,23 +17,21 @@ const MAX_MINUTES: u32 = 7 * 24 * 60;
 // after this many wrong codes a new one is generated
 const MAX_WRONG_CODES: u32 = 5;
 
-// these ask for confirmation first, no matter how they were called
-const CMD_SLEEP: &str = "pc_sleep";
-const CMD_SHUTDOWN: &str = "pc_shutdown";
-const CMD_CANCEL: &str = "pc_shutdown_cancel";
 const CMD_NEXT_WINDOW: &str = "window_next";
 
 struct Bot {
     api: Api,
     store: Store,
     host: Arc<dyn Host>,
+    // public address of the panel, empty while there is none
+    panel: watch::Receiver<String>,
     // when we asked "in how many minutes"
     shutdown_asked: Option<i64>,
     wrong_codes: u32,
 }
 
 // returns only when the token is invalid
-pub async fn serve(url: &str, token: &str, store: &Store, host: Arc<dyn Host>) {
+pub async fn serve(url: &str, token: &str, store: &Store, host: Arc<dyn Host>, panel: watch::Receiver<String>) {
     store.set_status(State::Connecting, "");
 
     let api = match Api::new(url, token) {
@@ -42,7 +41,7 @@ pub async fn serve(url: &str, token: &str, store: &Store, host: Arc<dyn Host>) {
             return;
         }
     };
-    let mut bot = Bot { api, store: store.clone(), host, shutdown_asked: None, wrong_codes: 0 };
+    let mut bot = Bot { api, store: store.clone(), host, panel, shutdown_asked: None, wrong_codes: 0 };
 
     let mut delay = Backoff::new();
     let username = loop {
@@ -107,10 +106,6 @@ fn now() -> i64 {
 
 fn is_old(date: i64) -> bool {
     now() - date > ACTION_TTL
-}
-
-fn escape(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
 fn button(text: &str, data: &str) -> Value {
@@ -364,7 +359,7 @@ impl Bot {
             "menu" => self.edit(chat, message, self.menu_text(), self.menu_keyboard()).await,
             "groups" => self.edit(chat, message, self.groups_text(), self.groups_keyboard()).await,
             "group" => {
-                let title = format!("<b>{}</b>", escape(&self.group_title(arg)));
+                let title = format!("<b>{}</b>", escape(&group_title(arg, self.host.is_russian())));
                 self.edit(chat, message, &title, self.group_keyboard(arg)).await
             }
             "run" if fresh => {
@@ -553,7 +548,7 @@ impl Bot {
     }
 
     fn menu_keyboard(&self) -> Value {
-        keyboard(vec![
+        let mut rows = vec![
             vec![button(self.l("📋 Commands", "📋 Команды"), "groups")],
             vec![
                 button(self.l("⏻ Shut down", "⏻ Выключить"), "ask_shutdown"),
@@ -563,27 +558,26 @@ impl Bot {
                 button(self.l("🌙 Sleep", "🌙 Сон"), "ask_sleep"),
                 button("⇄ Alt+Tab", &format!("run:{}", CMD_NEXT_WINDOW)),
             ],
-        ])
+        ];
+        let address = self.panel.borrow().clone();
+        if !address.is_empty() {
+            let text = self.l("🛰 Open the panel", "🛰 Открыть панель");
+            rows.insert(0, vec![json!({"text": text, "web_app": {"url": panel::page(&address)}})]);
+        }
+        keyboard(rows)
     }
 
     fn groups_text(&self) -> &'static str {
         self.l("📋 <b>COMMANDS</b>", "📋 <b>КОМАНДЫ</b>")
     }
 
-    // power has its own buttons with a confirmation
-    fn listed_commands(&self) -> Vec<CommandInfo> {
-        self.host.commands().into_iter()
-            .filter(|c| ![CMD_SLEEP, CMD_SHUTDOWN, CMD_CANCEL].contains(&c.id.as_str()))
-            .collect()
-    }
-
     fn groups_keyboard(&self) -> Value {
-        let mut groups: Vec<String> = self.listed_commands().into_iter().map(|c| c.group).collect();
+        let mut groups: Vec<String> = listed_commands(self.host.as_ref()).into_iter().map(|c| c.group).collect();
         groups.sort();
         groups.dedup();
 
         let buttons: Vec<Value> = groups.iter()
-            .map(|g| button(&self.group_title(g), &format!("group:{}", g)))
+            .map(|g| button(&group_title(g, self.host.is_russian()), &format!("group:{}", g)))
             .collect();
         let mut rows: Vec<Vec<Value>> = buttons.chunks(2).map(|row| row.to_vec()).collect();
         rows.push(vec![button(self.l("← Menu", "← Меню"), "menu")]);
@@ -591,26 +585,11 @@ impl Bot {
     }
 
     fn group_keyboard(&self, group: &str) -> Value {
-        let mut rows: Vec<Vec<Value>> = self.listed_commands().iter()
+        let mut rows: Vec<Vec<Value>> = listed_commands(self.host.as_ref()).iter()
             .filter(|c| c.group == group)
             .map(|c| vec![button(&c.title, &format!("run:{}", c.id))])
             .collect();
         rows.push(vec![button(self.l("← Back", "← Назад"), "groups")]);
         keyboard(rows)
-    }
-
-    fn group_title(&self, group: &str) -> String {
-        let (en, ru) = match group {
-            "browser" => ("🌐 Browser", "🌐 Браузер"),
-            "calculator" => ("🧮 Calculator", "🧮 Калькулятор"),
-            "jarvis" => ("🤖 Jarvis", "🤖 Джарвис"),
-            "media" => ("🎵 Media", "🎵 Музыка"),
-            "power" => ("⏻ Power", "⏻ Питание"),
-            "steam" => ("🎮 Steam", "🎮 Steam"),
-            "volume" => ("🔊 Volume", "🔊 Звук"),
-            "windows" => ("🖥 Windows", "🖥 Windows"),
-            other => return other.to_string(),
-        };
-        self.l(en, ru).to_string()
     }
 }

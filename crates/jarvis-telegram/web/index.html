@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>J.A.R.V.I.S. Remote</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="booting">
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="scanlines"></div>
+
+<header class="topbar">
+  <button class="back hidden" id="backBtn" aria-label="Back">‹</button>
+  <svg class="brand-mark" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="10"/><path d="M20 3v6M20 31v6M3 20h6M31 20h6"/></svg>
+  <div class="titles">
+    <div class="t-main" id="title">J.A.R.V.I.S.</div>
+    <div class="t-sub" id="subtitle">REMOTE LINK</div>
+  </div>
+  <div class="lang-switch" id="langSwitch"><button data-lang="en">EN</button><button data-lang="ru">RU</button></div>
+</header>
+
+<main id="view"></main>
+
+<div class="sheet-backdrop hidden" id="sheetBackdrop"></div>
+<section class="sheet hidden" id="sheet"></section>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" multiple hidden>
+<script src="app.js"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use parking_lot::Mutex;
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
@@ -21,6 +22,25 @@ pub struct Config {
     pub bot_token: String,
     pub owner_id: i64, // 0 - not linked yet
     pub pairing_code: String,
+    // the panel is reachable from the internet, so it is off until asked for
+    pub panel_enabled: bool,
+    // own permanent https address instead of the tunnel, needs a fixed port
+    pub panel_url: String,
+    pub panel_port: u16, // 0 - any free one
+    pub show_hidden: bool,
+    pub downloads_dir: String,
+    pub shortcuts_dir: String,
+}
+
+impl Config {
+    // where files from the phone are saved
+    pub fn downloads(&self) -> PathBuf {
+        let chosen = PathBuf::from(&self.downloads_dir);
+        if chosen.is_dir() {
+            return chosen;
+        }
+        dirs::download_dir().or_else(dirs::home_dir).unwrap_or_else(std::env::temp_dir).join("Jarvis")
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -40,6 +60,20 @@ pub enum State {
 pub struct Status {
     pub state: State,
     pub username: String,
+    pub panel: PanelState,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PanelState {
+    #[default]
+    Off,
+    Starting,
+    Online,
+    // there is no cloudflared.exe
+    NoCloudflared,
+    // Cloudflare asks to wait before a new address
+    RateLimited,
 }
 
 #[derive(Clone)]
@@ -50,6 +84,10 @@ pub struct Store {
 impl Store {
     pub fn new(dir: impl Into<PathBuf>) -> Self {
         Self { dir: dir.into() }
+    }
+
+    pub fn dir(&self) -> &Path {
+        &self.dir
     }
 
     pub fn load(&self) -> Config {
@@ -85,7 +123,7 @@ impl Store {
         })
     }
 
-    // takes the token and the owner from config.json of the Python bot.
+    // takes the token, the owner and the folders from config.json of the Python bot.
     // the file is only read; the new bot stays off until it is enabled
     pub fn import(&self, old_config: &Path) -> Result<Config, String> {
         #[derive(Deserialize)]
@@ -94,6 +132,16 @@ impl Store {
             bot_token: String,
             #[serde(default)]
             owner_id: i64,
+            #[serde(default)]
+            miniapp_url: String,
+            #[serde(default)]
+            miniapp_port: u16,
+            #[serde(default)]
+            show_hidden: bool,
+            #[serde(default)]
+            downloads_folder: String,
+            #[serde(default)]
+            shortcuts_folder: String,
         }
 
         let old: Old = read_json(old_config).ok_or("Could not read config.json of the old bot")?;
@@ -104,6 +152,12 @@ impl Store {
 
         self.update(|c| {
             c.bot_token = token;
+            // Telegram opens only https pages
+            c.panel_url = if old.miniapp_url.starts_with("https://") { old.miniapp_url } else { String::new() };
+            c.panel_port = old.miniapp_port;
+            c.show_hidden = old.show_hidden;
+            c.downloads_dir = old.downloads_folder;
+            c.shortcuts_dir = old.shortcuts_folder;
             if old.owner_id > 0 {
                 c.owner_id = old.owner_id;
                 c.pairing_code.clear();
@@ -116,11 +170,28 @@ impl Store {
     }
 
     pub fn set_status(&self, state: State, username: &str) {
-        let status = Status { state, username: username.to_string() };
-        if self.status() == status {
+        self.change_status(|status| {
+            status.state = state;
+            status.username = username.to_string();
+        });
+    }
+
+    pub fn set_panel(&self, state: PanelState) {
+        self.change_status(|status| status.panel = state);
+    }
+
+    fn change_status(&self, change: impl FnOnce(&mut Status)) {
+        // the bot and the panel report at the same time
+        static LOCK: Mutex<()> = Mutex::new(());
+        let _lock = LOCK.lock();
+
+        let old = self.status();
+        let mut status = old.clone();
+        change(&mut status);
+        if status == old {
             return;
         }
-        info!("Telegram: {:?}", status.state);
+        info!("Telegram: {:?}, panel: {:?}", status.state, status.panel);
         if let Err(e) = write_json(&self.dir.join(STATUS_FILE), &status) {
             warn!("Telegram: {}", e);
         }
@@ -166,7 +237,7 @@ mod tests {
     fn imports_old_bot_but_stays_off() {
         let dir = tempfile::tempdir().unwrap();
         let old = dir.path().join("config.json");
-        let text = format!(r#"{{"language":"ru","bot_token":"{}","owner_id":42,"openai_key":"x"}}"#, TOKEN);
+        let text = format!(r#"{{"language":"ru","bot_token":"{}","owner_id":42,"openai_key":"x","miniapp_enabled":true,"miniapp_url":"http://x","show_hidden":true}}"#, TOKEN);
         fs::write(&old, &text).unwrap();
 
         let store = Store::new(dir.path());
@@ -174,6 +245,7 @@ mod tests {
 
         let config = store.load();
         assert_eq!((config.owner_id, config.bot_token.as_str()), (42, TOKEN));
+        assert!(config.show_hidden && !config.panel_enabled && config.panel_url.is_empty());
         assert!(!config.enabled && config.pairing_code.is_empty());
         assert_eq!(fs::read_to_string(&old).unwrap(), text);
     }
