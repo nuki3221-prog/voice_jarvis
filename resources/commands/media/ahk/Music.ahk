@@ -17,3 +17,4 @@ if (!IsRunning("Spotify.exe"))
     }
 }
 Send, {Media_Play_Pause}
+ExitApp  ; a script with windows does not end by itself

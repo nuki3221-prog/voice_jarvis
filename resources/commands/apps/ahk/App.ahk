@@ -1,6 +1,6 @@
 ﻿#NoEnv
 #NoTrayIcon
-#SingleInstance Force
+#SingleInstance Off
 SetWorkingDir %A_ScriptDir%
 
 #Include %A_ScriptDir%\_apps.ahk
@@ -33,6 +33,23 @@ Loop, Parse, names, |
 }
 WinClose, ahk_group targets
 
+; Clock, Camera and other Store apps live inside a frame of another process
+WinGet, frames, List, ahk_class ApplicationFrameWindow
+Loop, %frames%
+{
+    frame := frames%A_Index%
+    WinGet, children, ControlListHwnd, ahk_id %frame%
+    Loop, Parse, children, `n
+    {
+        WinGet, exe, ProcessName, ahk_id %A_LoopField%
+        if (exe != "" && InStr("|" names "|", "|" exe "|"))
+        {
+            WinClose, ahk_id %frame%
+            break
+        }
+    }
+}
+
 if (action = "quit")
 {
     Sleep, 1500
@@ -47,3 +64,4 @@ if (action = "quit")
         }
     }
 }
+ExitApp  ; a script with windows does not end by itself
