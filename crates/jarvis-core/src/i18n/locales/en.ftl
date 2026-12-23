@@ -50,6 +50,9 @@ footer-support = Support the project on
 # ### SETTINGS
 settings-title = Settings
 settings-general = General
+settings-autostart = Start with Windows
+settings-autostart-desc = Jarvis starts after you sign in to Windows and listens in the background. The window does not open.
+settings-autostart-error = Could not change the startup setting
 settings-devices = Devices
 settings-neural-networks = Neural Networks
 settings-audio = Audio

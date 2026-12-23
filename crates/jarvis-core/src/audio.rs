@@ -10,13 +10,9 @@ use crate::{config, DB, SOUND_DIR};
 static AUDIO_TYPE: OnceCell<AudioType> = OnceCell::new();
 
 pub fn init() -> Result<(), ()> {
-    if AUDIO_TYPE.get().is_some() {
-        return Ok(());
-    } // already initialized
-
     // set default audio type
     // @TODO. Make it configurable?
-    AUDIO_TYPE.set(config::DEFAULT_AUDIO_TYPE).unwrap();
+    let _ = AUDIO_TYPE.set(config::DEFAULT_AUDIO_TYPE); // it is set already on a second try
 
     // load given audio backend
     match AUDIO_TYPE.get().unwrap() {

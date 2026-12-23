@@ -1,3 +1,6 @@
+// no console window in release
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use jarvis_core::slots;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -27,6 +30,8 @@ mod telegram;
 #[cfg(not(target_os = "macos"))]
 mod tray;
 
+mod single_instance;
+
 static SHOULD_STOP: AtomicBool = AtomicBool::new(false);
 
 fn main() -> Result<(), String> {
@@ -35,6 +40,11 @@ fn main() -> Result<(), String> {
 
     // initialize logging
     log::init_logging()?;
+
+    if !single_instance::acquire() {
+        info!("Jarvis is already running.");
+        return Ok(());
+    }
 
     // log some base info
     info!("Starting Jarvis v{} ...", config::APP_VERSION.unwrap());
@@ -59,7 +69,7 @@ fn main() -> Result<(), String> {
     i18n::init(&settings.lock().language);
 
     // init recorder
-    if recorder::init().is_err() {
+    if !wait_for_device(recorder::init) {
         app::close(1);
     }
 
@@ -87,7 +97,7 @@ fn main() -> Result<(), String> {
     COMMANDS_LIST.set(cmds).unwrap();
 
     // init audio
-    if audio::init().is_err() {
+    if !wait_for_device(audio::init) {
         // @TODO. Allow continuing even without audio?
         app::close(1); // cannot continue without audio
     }
@@ -172,11 +182,26 @@ fn main() -> Result<(), String> {
     let app_rt = Arc::clone(&rt);
     std::thread::spawn(move || {
         let _ = app::start(text_cmd_rx, &app_rt);
+        if should_stop() {
+            std::thread::sleep(audio::remaining()); // let the goodbye sound finish
+            std::process::exit(0);
+        }
     });
 
     tray::init_blocking(settings);
 
     Ok(())
+}
+
+// right after the sign-in to Windows a microphone or headphones may not be ready yet
+fn wait_for_device(init: fn() -> Result<(), ()>) -> bool {
+    for _ in 0..15 {
+        if init().is_ok() {
+            return true;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(2));
+    }
+    false
 }
 
 pub fn should_stop() -> bool {

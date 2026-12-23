@@ -27,6 +27,9 @@ serde_json.workspace = true
 platform-dirs.workspace = true
 parking_lot.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+winreg = "0.55"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

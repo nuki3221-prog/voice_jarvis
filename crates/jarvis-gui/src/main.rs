@@ -100,6 +100,10 @@ fn main() {
             tauri_commands::get_voice,
             tauri_commands::preview_voice,
 
+            // autostart
+            tauri_commands::autostart_get,
+            tauri_commands::autostart_set,
+
             // telegram
             tauri_commands::telegram_info,
             tauri_commands::telegram_set_enabled,

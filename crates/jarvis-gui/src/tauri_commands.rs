@@ -39,6 +39,10 @@ pub use commands::*;
 mod voices;
 pub use voices::*;
 
+// import autostart commands
+mod autostart;
+pub use autostart::*;
+
 // import telegram commands
 mod telegram;
 pub use telegram::*;

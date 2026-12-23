@@ -87,6 +87,28 @@
     let apiKeyPicovoice = ""
     let apiKeyOpenai = ""
 
+    // it lives in the registry, so it is applied at once, without the "save" button
+    let autostart = false
+    let autostartFailed = false
+    let autostartVersion = 0 // redraws the switch even if the value stayed the same
+
+    async function loadAutostart() {
+        autostart = await invoke<boolean>("autostart_get")
+        autostartVersion++
+    }
+
+    async function toggleAutostart() {
+        const enabled = !autostart
+        try {
+            await invoke("autostart_set", { enabled })
+            autostartFailed = false
+        } catch (err) {
+            console.error("Failed to change autostart:", err)
+            autostartFailed = true
+        }
+        await loadAutostart()
+    }
+
     // a new language may have dropped the selected speech model
     async function reloadVoskModel(_lang: string) {
         selectedVoskModel = await invoke<string>("db_read", { key: "selected_vosk_model" })
@@ -152,6 +174,8 @@
 
     // ### INIT
     onMount(async () => {
+        loadAutostart()
+
         // load voices
         try {
             const voices = await invoke<VoiceConfig[]>("list_voices")
@@ -268,6 +292,15 @@
 <Tabs class="form" color="#8AC832" position="left">
     <Tabs.Tab label={t('settings-general')} icon={Gear}>
         <Space h="sm" />
+        {#key autostartVersion}
+            <Switch label={t('settings-autostart')} checked={autostart} on:change={toggleAutostart} />
+        {/key}
+        <Space h="xs" />
+        <Text size="sm" color="gray">{t('settings-autostart-desc')}</Text>
+        {#if autostartFailed}
+            <Text size="sm" color="red">{t('settings-autostart-error')}</Text>
+        {/if}
+        <Space h="xl" />
         <div class="voice-select">
             <label>{t('settings-voice')}</label>
             <p class="description">{t('settings-voice-desc')}</p>

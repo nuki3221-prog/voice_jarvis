@@ -91,6 +91,15 @@ pub fn commands_hash(commands: &[JCommandsList]) -> String {
 }
 
 
+// a console program without its black window
+pub fn console(program: &str) -> Command {
+    #[allow(unused_mut)]
+    let mut command = Command::new(program);
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000);
+    command
+}
+
 pub fn execute_exe(exe: &str, args: &[String]) -> std::io::Result<Child> {
     Command::new(exe).args(args).spawn()
 }
@@ -99,7 +108,7 @@ pub fn execute_cli(cmd: &str, args: &[String]) -> std::io::Result<Child> {
     debug!("Spawning: cmd /C {} {:?}", cmd, args);
 
     if cfg!(target_os = "windows") {
-        Command::new("cmd").arg("/C").arg(cmd).args(args).spawn()
+        console("cmd").arg("/C").arg(cmd).args(args).spawn()
     } else {
         Command::new("sh").arg("-c").arg(cmd).args(args).spawn()
     }

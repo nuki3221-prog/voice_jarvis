@@ -13,7 +13,7 @@ static FRAME_LENGTH: OnceCell<u32> = OnceCell::new();
 pub fn init() -> Result<(), ()> {
     // set default recorder type
     // @TODO. Make it configurable?
-    RECORDER_TYPE.set(config::DEFAULT_RECORDER_TYPE).unwrap();
+    let _ = RECORDER_TYPE.set(config::DEFAULT_RECORDER_TYPE); // it is set already on a second try
 
     // some info
     info!("Loading recorder ...");
@@ -24,7 +24,7 @@ pub fn init() -> Result<(), ()> {
         RecorderType::PvRecorder => {
             // Init Pv Recorder
             info!("Initializing PvRecorder recording backend.");
-            FRAME_LENGTH.set(512u32).unwrap(); // pvrecorder requires frame buffer of 512
+            let _ = FRAME_LENGTH.set(512u32); // pvrecorder requires frame buffer of 512
             let selected_microphone = get_selected_microphone_index();
             match pvrecorder::init_microphone(
                 selected_microphone,

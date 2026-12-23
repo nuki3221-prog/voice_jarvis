@@ -3,6 +3,7 @@
 use mlua::{Lua, Table};
 use std::process::Command;
 
+use crate::commands::console;
 use crate::lua::sandbox::SandboxLevel;
 
 pub fn register(lua: &Lua, jarvis: &Table, sandbox: SandboxLevel) -> mlua::Result<()> {
@@ -11,7 +12,7 @@ pub fn register(lua: &Lua, jarvis: &Table, sandbox: SandboxLevel) -> mlua::Resul
     // jarvis.system.open(url_or_path) - always available
     let open_fn = lua.create_function(|_, target: String| {
         let result = if cfg!(target_os = "windows") {
-            Command::new("cmd")
+            console("cmd")
                 .args(["/C", "start", "", &target])
                 .spawn()
         } else if cfg!(target_os = "macos") {
@@ -38,7 +39,7 @@ pub fn register(lua: &Lua, jarvis: &Table, sandbox: SandboxLevel) -> mlua::Resul
     if sandbox.allows_exec() {
         let exec_fn = lua.create_function(|lua, (cmd, args): (String, Option<Table>)| {
             let mut command = if cfg!(target_os = "windows") {
-                let mut c = Command::new("cmd");
+                let mut c = console("cmd");
                 c.args(["/C", &cmd]);
                 c
             } else {
@@ -87,7 +88,7 @@ pub fn register(lua: &Lua, jarvis: &Table, sandbox: SandboxLevel) -> mlua::Resul
             {
                 log::warn!("[Lua] Failed to show toast notification: {}", e);
                 // fallback to msg.exe
-                let _ = Command::new("msg")
+                let _ = console("msg")
                     .args(["*", "/time:10", &format!("{}: {}", title, message)])
                     .spawn();
             }
@@ -123,7 +124,7 @@ pub fn register(lua: &Lua, jarvis: &Table, sandbox: SandboxLevel) -> mlua::Resul
     let clipboard_get_fn = lua.create_function(|_, ()| {
         #[cfg(target_os = "windows")]
         {
-            let output = Command::new("powershell")
+            let output = console("powershell")
                 .args(["-Command", "Get-Clipboard"])
                 .output()
                 .map_err(|e| mlua::Error::runtime(e.to_string()))?;
@@ -168,7 +169,7 @@ pub fn register(lua: &Lua, jarvis: &Table, sandbox: SandboxLevel) -> mlua::Resul
             #[cfg(target_os = "windows")]
             {
                 let script = format!("Set-Clipboard -Value '{}'", text.replace("'", "''"));
-                Command::new("powershell")
+                console("powershell")
                     .args(["-Command", &script])
                     .output()
                     .map_err(|e| mlua::Error::runtime(e.to_string()))?;

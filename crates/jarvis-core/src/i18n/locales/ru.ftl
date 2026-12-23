@@ -50,6 +50,9 @@ footer-support = Поддержать проект на
 # SETTINGS
 settings-title = Настройки
 settings-general = Основные
+settings-autostart = Запускать вместе с Windows
+settings-autostart-desc = Джарвис сам включится после входа в Windows и будет слушать в фоне. Окно при этом не открывается.
+settings-autostart-error = Не удалось изменить автозапуск
 settings-devices = Устройства
 settings-neural-networks = Нейросети
 settings-audio = Аудио
