@@ -7,7 +7,7 @@ id = "steam_game_mode"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["open/bigpicture"]
-sounds.ru = ["game_mode"]
+sounds.ru = ["game_mode", "game_mode2"]
 
 phrases.ru = [
     "включи игровой режим",
@@ -19,7 +19,7 @@ phrases.ru = [
 id = "steam_close"
 type = "ahk"
 exe_path = "ahk/Close steam.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "рабочий режим",
@@ -47,7 +47,7 @@ type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["open/main"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "включи стим",
@@ -65,7 +65,7 @@ id = "dota_open"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["rungameid/570"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "запусти доту",
     "открой доту",
@@ -78,7 +78,7 @@ id = "steam_library"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["open/games"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой библиотеку",
     "открой библиотеку стим",
@@ -90,7 +90,7 @@ id = "steam_store"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["open/store"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой магазин стим",
 ]
@@ -103,7 +103,7 @@ id = "steam_friends"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["open/friends"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой друзей в стиме",
     "покажи друзей",

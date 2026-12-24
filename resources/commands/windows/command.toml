@@ -6,7 +6,7 @@ title.en = "Windows"
 id = "windows_minimize_all"
 type = "ahk"
 exe_path = "ahk/Roll up windows.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "сверни все окна",
@@ -18,7 +18,7 @@ id = "trash_empty"
 exact = true
 type = "ahk"
 exe_path = "ahk/Empty trash.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "очисти корзину",
@@ -31,7 +31,7 @@ phrases.ru = [
 id = "task_manager_open"
 type = "ahk"
 exe_path = "ahk/Task manager open.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["diagnostics", "ok1", "ok3"]
 
 phrases.ru = [
     "запусти диспетчер задач",
@@ -44,7 +44,7 @@ phrases.ru = [
 id = "screenshot"
 type = "ahk"
 exe_path = "ahk/screenshot.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["image1", "image2", "ok3"]
 
 phrases.ru = [
     "сделай скриншот",
@@ -58,7 +58,7 @@ phrases.ru = [
 id = "pc_lock"
 type = "ahk"
 exe_path = "ahk/blocking.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "заблокируй компьютер",
@@ -71,7 +71,7 @@ id = "pc_sleep"
 exact = true
 type = "ahk"
 exe_path = "ahk/sleep.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "спящий режим",
@@ -84,7 +84,7 @@ phrases.ru = [
 id = "clipboard_open"
 type = "ahk"
 exe_path = "ahk/clipboard.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "открой буфер обмена",
@@ -97,7 +97,7 @@ phrases.ru = [
 id = "keyboard_layout_switch"
 type = "ahk"
 exe_path = "ahk/Set language.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "смени раскладку",
@@ -114,7 +114,7 @@ type = "ahk"
 exe_path = "ahk/Set language.ahk"
 exe_args = ["ru"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "переключи на русский",
@@ -130,7 +130,7 @@ type = "ahk"
 exe_path = "ahk/Set language.ahk"
 exe_args = ["en"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "переключи на английский",
@@ -146,7 +146,7 @@ type = "ahk"
 exe_path = "ahk/Window.ahk"
 exe_args = ["close"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "закрой окно",
@@ -163,7 +163,7 @@ type = "ahk"
 exe_path = "ahk/Window.ahk"
 exe_args = ["minimize"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "сверни окно",
@@ -179,7 +179,7 @@ type = "ahk"
 exe_path = "ahk/Window.ahk"
 exe_args = ["maximize"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "разверни окно",
@@ -195,7 +195,7 @@ type = "ahk"
 exe_path = "ahk/Window.ahk"
 exe_args = ["next"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "следующее окно",
@@ -209,7 +209,7 @@ type = "ahk"
 exe_path = "ahk/Open.ahk"
 exe_args = ["explorer.exe"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "открой проводник",
@@ -227,7 +227,7 @@ type = "ahk"
 exe_path = "ahk/Open.ahk"
 exe_args = ["shell:Downloads"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "открой загрузки",
@@ -244,7 +244,7 @@ type = "ahk"
 exe_path = "ahk/Open.ahk"
 exe_args = ["ms-settings:"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "открой настройки",
@@ -263,7 +263,7 @@ type = "ahk"
 exe_path = "ahk/Open.ahk"
 exe_args = ["notepad.exe"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "открой блокнот",
@@ -276,7 +276,7 @@ phrases.ru = [
 id = "windows_restore_all"
 type = "ahk"
 exe_path = "ahk/Undo minimize.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "разверни все окна",
     "разверни окна",
@@ -289,7 +289,7 @@ phrases.ru = [
 id = "explorer_close"
 type = "ahk"
 exe_path = "ahk/Close folders.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой проводник",
     "выключи проводник",
@@ -303,7 +303,7 @@ id = "settings_close"
 type = "ahk"
 exe_path = "../apps/ahk/App.ahk"
 exe_args = ["close", "SystemSettings.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой параметры",
     "выключи параметры",
@@ -318,7 +318,7 @@ id = "notepad_close"
 type = "ahk"
 exe_path = "../apps/ahk/App.ahk"
 exe_args = ["close", "notepad.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой блокнот",
     "выключи блокнот",
@@ -330,7 +330,7 @@ id = "task_manager_close"
 type = "ahk"
 exe_path = "../apps/ahk/App.ahk"
 exe_args = ["close", "Taskmgr.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой диспетчер задач",
     "выключи диспетчер задач",
@@ -342,7 +342,7 @@ id = "window_left"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#{Left}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "окно влево",
     "окно слева",
@@ -354,7 +354,7 @@ id = "window_right"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#{Right}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "окно вправо",
     "окно справа",
@@ -366,7 +366,7 @@ id = "window_other_monitor"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#+{Right}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "окно на другой монитор",
     "перекинь окно",
@@ -378,7 +378,7 @@ id = "task_view"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#{Tab}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "представление задач",
     "покажи рабочие столы",
@@ -390,7 +390,7 @@ id = "desktop_new"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["^#d"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["created", "ok1", "ok3"]
 phrases.ru = [
     "новый рабочий стол",
     "создай рабочий стол",
@@ -401,7 +401,7 @@ id = "desktop_right"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["^#{Right}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "следующий рабочий стол",
     "рабочий стол справа",
@@ -412,7 +412,7 @@ id = "desktop_left"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["^#{Left}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "предыдущий рабочий стол",
     "рабочий стол слева",
@@ -423,7 +423,7 @@ id = "desktop_close"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["^#{F4}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой рабочий стол",
     "удали рабочий стол",
@@ -434,7 +434,7 @@ id = "quick_settings"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#a"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "быстрые настройки",
     "центр управления",
@@ -448,7 +448,7 @@ id = "notifications_open"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#n"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой уведомления",
     "покажи уведомления",
@@ -460,7 +460,7 @@ id = "emoji_open"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#."]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой смайлики",
     "смайлики",
@@ -481,7 +481,7 @@ id = "run_dialog"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#r"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "окно выполнить",
     "открой окно выполнить",
@@ -492,7 +492,7 @@ id = "start_menu"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["{LWin}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой пуск",
     "меню пуск",
@@ -504,7 +504,7 @@ id = "windows_search"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#s"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "поиск виндовс",
     "поиск на компьютере",
@@ -516,7 +516,7 @@ id = "screen_snip"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#+s"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "вырежи область экрана",
     "ножницы",
@@ -529,7 +529,7 @@ id = "projection_open"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#p"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "режим проекции",
     "второй экран",
@@ -541,7 +541,7 @@ id = "wireless_display"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#k"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "подключи беспроводной экран",
     "трансляция экрана",
@@ -552,7 +552,7 @@ id = "screen_record"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#!r"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "запиши экран",
     "начни запись экрана",
@@ -565,7 +565,7 @@ id = "dictation_windows"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#h"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "голосовой ввод",
     "включи голосовой ввод",
@@ -577,7 +577,7 @@ id = "magnifier_on"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#{NumpadAdd}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "включи лупу",
     "открой лупу",
@@ -589,7 +589,7 @@ id = "magnifier_off"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#{Esc}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "выключи лупу",
     "закрой лупу",
@@ -600,7 +600,7 @@ phrases.ru = [
 id = "monitor_off"
 type = "ahk"
 exe_path = "ahk/Monitor off.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "выключи экран",
     "выключи монитор",
@@ -614,7 +614,7 @@ id = "theme_dark"
 type = "ahk"
 exe_path = "ahk/Theme.ahk"
 exe_args = ["dark"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "тёмная тема",
     "включи тёмную тему",
@@ -626,7 +626,7 @@ id = "theme_light"
 type = "ahk"
 exe_path = "ahk/Theme.ahk"
 exe_args = ["light"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "светлая тема",
     "включи светлую тему",

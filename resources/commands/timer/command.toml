@@ -7,7 +7,7 @@ id = "timer_minutes"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "min"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "поставь таймер на {number} минут",
     "таймер на {number} минут",
@@ -28,7 +28,7 @@ id = "remind_minutes"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "min", "{text}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "напомни через {number} минут {text}",
     "напомни через {number} минуты {text}",
@@ -40,7 +40,7 @@ id = "timer_hours"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "hour"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "поставь таймер на {number} часов",
     "таймер на {number} часов",
@@ -61,7 +61,7 @@ id = "remind_hours"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "hour", "{text}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "напомни через {number} часов {text}",
     "напомни через {number} часа {text}",
@@ -73,7 +73,7 @@ id = "timer_seconds"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "sec"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "поставь таймер на {number} секунд",
     "таймер на {number} секунд",
@@ -94,7 +94,7 @@ id = "timer_one_minute"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["1", "min"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "поставь таймер на минуту",
     "таймер на минуту",
@@ -106,7 +106,7 @@ id = "timer_half_hour"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["30", "min"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "поставь таймер на полчаса",
     "таймер на полчаса",
@@ -118,7 +118,7 @@ id = "timer_one_hour"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["1", "hour"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "поставь таймер на час",
     "таймер на час",
@@ -130,7 +130,7 @@ id = "timer_cancel"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["cancel"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "отмени таймер",
     "выключи таймер",
@@ -144,7 +144,7 @@ id = "show_time"
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
 exe_args = ["time"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "который час",
     "сколько времени",
@@ -156,7 +156,7 @@ id = "show_date"
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
 exe_args = ["date"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "какое сегодня число",
     "какой сегодня день",
@@ -168,7 +168,7 @@ id = "show_battery"
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
 exe_args = ["battery"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "сколько заряда",
     "заряд батареи",
@@ -180,7 +180,7 @@ id = "flip_coin"
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
 exe_args = ["coin"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "подбрось монетку",
     "брось монетку",
@@ -192,7 +192,7 @@ id = "roll_dice"
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
 exe_args = ["dice"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "брось кубик",
     "кинь кубик",

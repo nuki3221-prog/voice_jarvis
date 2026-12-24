@@ -7,7 +7,7 @@ id = "discord_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Discord"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой дискорд",
     "запусти дискорд",
@@ -30,7 +30,7 @@ id = "discord_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "Discord.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой дискорд",
     "выключи дискорд",
@@ -53,7 +53,7 @@ id = "telegram_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Telegram Desktop|Telegram"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой телеграм",
     "запусти телеграм",
@@ -73,7 +73,7 @@ id = "telegram_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "Telegram.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой телеграм",
     "выключи телеграм",
@@ -93,7 +93,7 @@ id = "viber_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Viber"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой вайбер",
     "запусти вайбер",
@@ -105,7 +105,7 @@ id = "viber_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "Viber.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой вайбер",
     "выключи вайбер",
@@ -117,7 +117,7 @@ id = "spotify_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Spotify"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой спотифай",
     "запусти спотифай",
@@ -140,7 +140,7 @@ id = "spotify_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "Spotify.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой спотифай",
     "выключи спотифай",
@@ -163,7 +163,7 @@ id = "obs_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "OBS Studio"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой обс",
     "запусти обс",
@@ -198,7 +198,7 @@ id = "obs_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "obs64.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой обс",
     "выключи обс",
@@ -233,7 +233,7 @@ id = "vlc_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "VLC media player"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой плеер",
     "запусти плеер",
@@ -248,7 +248,7 @@ id = "vlc_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "vlc.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой плеер",
     "выключи плеер",
@@ -263,7 +263,7 @@ id = "photoshop_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Adobe Photoshop"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой фотошоп",
     "запусти фотошоп",
@@ -275,7 +275,7 @@ id = "photoshop_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Photoshop.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой фотошоп",
     "выключи фотошоп",
@@ -287,7 +287,7 @@ id = "after_effects_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Adobe After Effects"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой афтер эффектс",
     "запусти афтер эффектс",
@@ -325,7 +325,7 @@ id = "after_effects_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "AfterFX.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой афтер эффектс",
     "выключи афтер эффектс",
@@ -363,7 +363,7 @@ id = "davinci_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "DaVinci Resolve"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой давинчи",
     "запусти давинчи",
@@ -389,7 +389,7 @@ id = "davinci_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Resolve.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой давинчи",
     "выключи давинчи",
@@ -415,7 +415,7 @@ id = "cinema4d_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Cinema 4D|Maxon Cinema"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой синема",
     "запусти синема",
@@ -438,7 +438,7 @@ id = "cinema4d_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Cinema 4D.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой синема",
     "выключи синема",
@@ -461,7 +461,7 @@ id = "houdini_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Houdini"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой гудини",
     "запусти гудини",
@@ -473,7 +473,7 @@ id = "houdini_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "houdini.exe|houdinifx.exe|hindie.exe|happrentice.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой гудини",
     "выключи гудини",
@@ -485,7 +485,7 @@ id = "substance_painter_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Substance 3D Painter|Substance Painter"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой сабстанс",
     "запусти сабстанс",
@@ -526,7 +526,7 @@ id = "substance_painter_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Adobe Substance 3D Painter.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой сабстанс",
     "выключи сабстанс",
@@ -567,7 +567,7 @@ id = "substance_sampler_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Substance 3D Sampler|Substance Sampler"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой сабстанс сэмплер",
     "запусти сабстанс сэмплер",
@@ -593,7 +593,7 @@ id = "substance_sampler_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Adobe Substance 3D Sampler.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой сабстанс сэмплер",
     "выключи сабстанс сэмплер",
@@ -619,7 +619,7 @@ id = "topaz_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Topaz Photo"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой топаз",
     "запусти топаз",
@@ -631,7 +631,7 @@ id = "topaz_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Topaz Photo AI.exe|Topaz Photo.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой топаз",
     "выключи топаз",
@@ -643,7 +643,7 @@ id = "pureref_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "PureRef"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой референсы",
     "запусти референсы",
@@ -666,7 +666,7 @@ id = "pureref_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "PureRef.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой референсы",
     "выключи референсы",
@@ -689,7 +689,7 @@ id = "acrobat_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Adobe Acrobat"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой акробат",
     "запусти акробат",
@@ -701,7 +701,7 @@ id = "acrobat_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Acrobat.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой акробат",
     "выключи акробат",
@@ -713,7 +713,7 @@ id = "vscode_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Visual Studio Code"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой редактор кода",
     "запусти редактор кода",
@@ -731,7 +731,7 @@ id = "vscode_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Code.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой редактор кода",
     "выключи редактор кода",
@@ -749,7 +749,7 @@ id = "github_desktop_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "GitHub Desktop"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой гитхаб",
     "запусти гитхаб",
@@ -772,7 +772,7 @@ id = "github_desktop_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "GitHubDesktop.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой гитхаб",
     "выключи гитхаб",
@@ -795,7 +795,7 @@ id = "chatgpt_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "ChatGPT", "https://chatgpt.com"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой чат джипити",
     "запусти чат джипити",
@@ -850,7 +850,7 @@ id = "chatgpt_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "ChatGPT.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой чат джипити",
     "выключи чат джипити",
@@ -891,7 +891,7 @@ id = "claude_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Claude", "https://claude.ai"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой клод",
     "запусти клод",
@@ -906,7 +906,7 @@ id = "gemini_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Gemini", "https://gemini.google.com"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой джемини",
     "запусти джемини",
@@ -918,7 +918,7 @@ id = "word_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Word"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой ворд",
     "запусти ворд",
@@ -941,7 +941,7 @@ id = "word_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "WINWORD.EXE"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой ворд",
     "выключи ворд",
@@ -964,7 +964,7 @@ id = "google_drive_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Google Drive", "https://drive.google.com"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой гугл диск",
     "запусти гугл диск",
@@ -976,7 +976,7 @@ id = "nvidia_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "NVIDIA App"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой нвидиа",
     "запусти нвидиа",
@@ -1002,7 +1002,7 @@ id = "nvidia_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "NVIDIA App.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой нвидиа",
     "выключи нвидиа",
@@ -1028,7 +1028,7 @@ id = "voicemeeter_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Voicemeeter"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой войс митер",
     "запусти войс митер",
@@ -1051,7 +1051,7 @@ id = "voicemeeter_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "voicemeeter.exe|voicemeeter8.exe|voicemeeterpro.exe|voicemeeter_x64.exe|voicemeeter8x64.exe|voicemeeterpro_x64.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой войс митер",
     "выключи войс митер",
@@ -1074,7 +1074,7 @@ id = "g_hub_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Logitech G HUB"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой логитек",
     "запусти логитек",
@@ -1089,7 +1089,7 @@ id = "camera_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Camera|Камера"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой камеру",
     "запусти камеру",
@@ -1101,7 +1101,7 @@ id = "camera_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "WindowsCamera.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой камеру",
     "выключи камеру",
@@ -1113,7 +1113,7 @@ id = "sharex_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "ShareX"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой шарикс",
     "запусти шарикс",
@@ -1130,7 +1130,7 @@ id = "sharex_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "ShareX.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой шарикс",
     "выключи шарикс",
@@ -1147,7 +1147,7 @@ id = "store_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Microsoft Store"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой магазин",
     "запусти магазин",
@@ -1162,7 +1162,7 @@ id = "store_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "WinStore.App.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой магазин",
     "выключи магазин",
@@ -1177,7 +1177,7 @@ id = "phone_link_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Phone Link|Связь с телефоном"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой связь с телефоном",
     "запусти связь с телефоном",
@@ -1189,7 +1189,7 @@ id = "phone_link_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "PhoneExperienceHost.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой связь с телефоном",
     "выключи связь с телефоном",
@@ -1201,7 +1201,7 @@ id = "zona_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Zona"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой зону",
     "запусти зону",
@@ -1213,7 +1213,7 @@ id = "zona_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Zona.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой зону",
     "выключи зону",
@@ -1225,7 +1225,7 @@ id = "epic_games_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Epic Games Launcher"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой эпик геймс",
     "запусти эпик геймс",
@@ -1245,7 +1245,7 @@ id = "epic_games_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "EpicGamesLauncher.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой эпик геймс",
     "выключи эпик геймс",
@@ -1265,7 +1265,7 @@ id = "xbox_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Xbox"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой иксбокс",
     "запусти иксбокс",
@@ -1282,7 +1282,7 @@ id = "xbox_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["quit", "XboxPcApp.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой иксбокс",
     "выключи иксбокс",
@@ -1299,7 +1299,7 @@ id = "ps_remote_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "PS Remote Play|Remote Play"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой плейстейшен",
     "запусти плейстейшен",
@@ -1311,7 +1311,7 @@ id = "ps_remote_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "RemotePlay.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой плейстейшен",
     "выключи плейстейшен",
@@ -1323,7 +1323,7 @@ id = "ahk_compiler_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Convert .ahk to .exe|Ahk2Exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой компилятор",
     "запусти компилятор",
@@ -1335,7 +1335,7 @@ id = "ahk_compiler_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Ahk2Exe.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой компилятор",
     "выключи компилятор",
@@ -1347,7 +1347,7 @@ id = "weather_app_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Weather|Погода|MSN Weather"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой приложение погоды",
     "запусти приложение погоды",
@@ -1359,7 +1359,7 @@ id = "weather_app_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "Microsoft.Msn.Weather.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой погоду",
     "выключи погоду",
@@ -1374,7 +1374,7 @@ id = "recorder_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Sound Recorder|Voice Recorder|Звукозапись|Запись голоса"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой диктофон",
     "запусти диктофон",
@@ -1386,7 +1386,7 @@ id = "recorder_close"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["close", "VoiceRecorder.exe|SoundRec.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой диктофон",
     "выключи диктофон",
@@ -1398,7 +1398,7 @@ id = "amongus_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Among Us"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "запусти амонг ас",
     "открой амонг ас",

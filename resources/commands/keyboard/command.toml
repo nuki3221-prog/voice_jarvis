@@ -7,7 +7,7 @@ id = "type_text"
 type = "ahk"
 exe_path = "../windows/ahk/Type.ahk"
 exe_args = ["{text}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "напечатай {text}",
     "набери {text}",
@@ -24,7 +24,7 @@ id = "edit_copy"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^c"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "скопируй",
     "копировать",
@@ -41,7 +41,7 @@ id = "edit_paste"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^v"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "вставь",
     "вставить",
@@ -58,7 +58,7 @@ id = "edit_cut"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^x"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "вырежи",
     "вырезать",
@@ -73,7 +73,7 @@ id = "edit_undo"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^z"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "отмени действие",
     "отмени последнее действие",
@@ -85,7 +85,7 @@ id = "edit_redo"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^y"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "верни действие",
     "повтори действие",
@@ -97,7 +97,7 @@ id = "edit_select_all"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^a"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "выдели все",
     "выдели весь текст",
@@ -108,7 +108,7 @@ id = "edit_save"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^s"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["saved", "ok1", "ok3"]
 phrases.ru = [
     "сохрани",
     "сохрани проект",
@@ -121,7 +121,7 @@ id = "edit_save_as"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^+s"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "сохрани как",
 ]
@@ -131,7 +131,7 @@ id = "edit_find"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^f"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "поиск по странице",
     "найти на странице",
@@ -143,7 +143,7 @@ id = "edit_print"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^p"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "распечатай",
     "отправь на печать",
@@ -155,7 +155,7 @@ id = "edit_new"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^n"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["created", "ok1", "ok3"]
 phrases.ru = [
     "новый документ",
     "новый файл",
@@ -167,7 +167,7 @@ id = "key_enter"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Enter}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "нажми энтер",
     "энтер",
@@ -183,7 +183,7 @@ id = "key_escape"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Esc}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "нажми эскейп",
     "эскейп",
@@ -198,7 +198,7 @@ id = "key_space"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Space}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "нажми пробел",
     "пробел",
@@ -209,7 +209,7 @@ id = "key_tab"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Tab}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "нажми таб",
 ]
@@ -222,7 +222,7 @@ id = "key_backspace"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^{Backspace}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "сотри слово",
     "удали слово",
@@ -233,7 +233,7 @@ id = "scroll_down"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{PgDn}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "ниже",
     "листай вниз",
@@ -250,7 +250,7 @@ id = "scroll_up"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{PgUp}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "выше",
     "листай вверх",
@@ -267,7 +267,7 @@ id = "scroll_end"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^{End}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "в самый низ",
     "в конец страницы",
@@ -279,7 +279,7 @@ id = "scroll_home"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^{Home}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "в самый верх",
     "в начало страницы",
@@ -291,7 +291,7 @@ id = "zoom_in"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^{=}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "увеличь масштаб",
     "увеличь страницу",
@@ -303,7 +303,7 @@ id = "zoom_out"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^{-}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "уменьши масштаб",
     "уменьши страницу",
@@ -315,7 +315,7 @@ id = "zoom_reset"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^0"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "обычный масштаб",
     "верни масштаб",

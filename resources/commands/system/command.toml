@@ -7,7 +7,7 @@ id = "wifi_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:network-wifi"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой вай фай",
     "запусти вай фай",
@@ -22,7 +22,7 @@ id = "network_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:network"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой настройки сети",
     "запусти настройки сети",
@@ -37,7 +37,7 @@ id = "bluetooth_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:bluetooth"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой блютус",
     "запусти блютус",
@@ -58,7 +58,7 @@ id = "display_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:display"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой настройки экрана",
     "запусти настройки экрана",
@@ -73,7 +73,7 @@ id = "sound_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:sound"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой настройки звука",
     "запусти настройки звука",
@@ -85,7 +85,7 @@ id = "update_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:windowsupdate"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой обновления",
     "запусти обновления",
@@ -100,7 +100,7 @@ id = "apps_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:appsfeatures"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой установленные программы",
     "запусти установленные программы",
@@ -115,7 +115,7 @@ id = "theme_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:personalization"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой персонализацию",
     "запусти персонализацию",
@@ -130,7 +130,7 @@ id = "mouse_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:mousetouchpad"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой параметры мыши",
     "запусти параметры мыши",
@@ -142,7 +142,7 @@ id = "storage_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:storagesense"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой память компьютера",
     "запусти память компьютера",
@@ -157,7 +157,7 @@ id = "about_pc"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:about"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["diagnostics", "ok1", "ok3"]
 phrases.ru = [
     "открой сведения о компьютере",
     "запусти сведения о компьютере",
@@ -172,7 +172,7 @@ id = "microphone_settings"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:privacy-microphone"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой настройки микрофона",
     "запусти настройки микрофона",
@@ -184,7 +184,7 @@ id = "control_panel"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["control.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой панель управления",
     "запусти панель управления",
@@ -196,7 +196,7 @@ id = "terminal_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["wt.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой терминал",
     "запусти терминал",
@@ -208,7 +208,7 @@ id = "cmd_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["cmd.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой командную строку",
     "запусти командную строку",
@@ -223,7 +223,7 @@ id = "powershell_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["powershell.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой пауэр шелл",
     "запусти пауэр шелл",
@@ -235,7 +235,7 @@ id = "device_manager"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["devmgmt.msc"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой диспетчер устройств",
     "запусти диспетчер устройств",
@@ -247,7 +247,7 @@ id = "disk_manager"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["diskmgmt.msc"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой управление дисками",
     "запусти управление дисками",
@@ -259,7 +259,7 @@ id = "services_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["services.msc"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой службы",
     "запусти службы",
@@ -271,7 +271,7 @@ id = "task_scheduler"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["taskschd.msc"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой планировщик заданий",
     "запусти планировщик заданий",
@@ -286,7 +286,7 @@ id = "registry_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["regedit.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой реестр",
     "запусти реестр",
@@ -301,7 +301,7 @@ id = "resource_monitor"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["resmon.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой монитор ресурсов",
     "запусти монитор ресурсов",
@@ -313,7 +313,7 @@ id = "onscreen_keyboard"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["osk.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "открой экранную клавиатуру",
     "запусти экранную клавиатуру",

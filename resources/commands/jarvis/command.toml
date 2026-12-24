@@ -7,7 +7,7 @@ id = "jarvis_restart"
 exact = true
 type = "ahk"
 exe_path = "ahk/reboot.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "перезагрузись",
@@ -29,7 +29,7 @@ heard.ru = [
 [[commands]]
 id = "jarvis_insult"
 type = "voice"
-sounds.ru = ["stupid"]
+sounds.ru = ["stupid", "stupid2", "stupid3"]
 
 phrases.ru = [
     "ты дурак",
@@ -108,7 +108,7 @@ phrases.ru = [
 id = "jarvis_folder"
 type = "ahk"
 exe_path = "ahk/Open folder.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "твоя папка",
     "открой свою папку",
@@ -122,7 +122,7 @@ id = "jarvis_commands"
 type = "ahk"
 exe_path = "ahk/Open folder.ahk"
 exe_args = ["resources\\commands"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "твои команды",
     "папка с командами",

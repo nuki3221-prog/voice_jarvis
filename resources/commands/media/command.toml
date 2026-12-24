@@ -8,7 +8,7 @@ type = "ahk"
 exe_path = "ahk/Media.ahk"
 exe_args = ["play"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "пауза",
@@ -26,7 +26,7 @@ type = "ahk"
 exe_path = "ahk/Media.ahk"
 exe_args = ["next"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "следующий трек",
@@ -47,7 +47,7 @@ type = "ahk"
 exe_path = "ahk/Media.ahk"
 exe_args = ["prev"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "предыдущий трек",
@@ -65,7 +65,7 @@ type = "ahk"
 exe_path = "ahk/Media.ahk"
 exe_args = ["stop"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "останови музыку",
@@ -76,7 +76,7 @@ phrases.ru = [
 id = "music_open"
 type = "ahk"
 exe_path = "ahk/Music.ahk"
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "включи музыку",
     "запусти музыку",
@@ -91,7 +91,7 @@ id = "music_close"
 type = "ahk"
 exe_path = "../apps/ahk/App.ahk"
 exe_args = ["quit", "Spotify.exe"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "закрой музыку",
     "выключи музыку",
@@ -104,7 +104,7 @@ id = "video_fullscreen"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["f"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "во весь экран",
     "видео на весь экран",
@@ -118,7 +118,7 @@ id = "video_next"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["+n"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "следующее видео",
     "включи следующее видео",
@@ -130,7 +130,7 @@ id = "video_forward"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Right 2}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "перемотай вперед",
     "перемотка вперед",
@@ -143,7 +143,7 @@ id = "video_back"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Left 2}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "перемотай назад",
     "перемотка назад",
@@ -156,7 +156,7 @@ id = "video_forward_far"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Right 12}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "перемотай сильно вперед",
     "перемотай вперед на минуту",
@@ -167,7 +167,7 @@ id = "video_back_far"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Left 12}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "перемотай сильно назад",
     "перемотай назад на минуту",
@@ -178,7 +178,7 @@ id = "video_pause"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Space}"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "останови видео",
     "видео на паузу",
@@ -191,7 +191,7 @@ id = "video_restart"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["0"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "видео сначала",
     "включи видео сначала",
@@ -203,7 +203,7 @@ id = "video_faster"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["+."]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "ускорь видео",
     "видео быстрее",
@@ -214,7 +214,7 @@ id = "video_slower"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["+,"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "замедли видео",
     "видео медленнее",
@@ -225,7 +225,7 @@ id = "video_subtitles"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["c"]
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "включи субтитры",
     "выключи субтитры",

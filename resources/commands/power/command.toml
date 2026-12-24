@@ -9,7 +9,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["shutdown"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["power_off", "ok3"]
 
 phrases.ru = [
     "выключи компьютер",
@@ -28,7 +28,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["restart"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["power_off", "power_off2", "ok3"]
 
 phrases.ru = [
     "перезапуск компьютера",
@@ -46,7 +46,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["cancel"]
 
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 
 phrases.ru = [
     "отмени выключение",
@@ -64,7 +64,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["shutdown", "{number}", "60"]
 exact = true
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "выключи компьютер через {number} минут",
     "выключи комп через {number} минут",
@@ -80,7 +80,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["shutdown", "{number}", "3600"]
 exact = true
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "выключи компьютер через {number} часов",
     "выключи комп через {number} часов",
@@ -96,7 +96,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["shutdown", "30", "60"]
 exact = true
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "выключи компьютер через полчаса",
     "выключи комп через полчаса",
@@ -108,7 +108,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["shutdown", "1", "3600"]
 exact = true
-sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
 phrases.ru = [
     "выключи компьютер через час",
     "выключи комп через час",
