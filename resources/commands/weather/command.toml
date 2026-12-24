@@ -5,9 +5,7 @@ title.en = "Weather"
 [[commands]]
 id = "weather"
 type = "ahk"
-exe_path = "../browser/ahk/Run website.ahk"
-# the site remembers the city itself
-exe_args = ["https://weather.com/"]
+exe_path = "ahk/Weather.ahk"
 sounds.ru = ["ok1", "ok2", "ok3"]
 sounds.en = ["ok1", "ok2", "ok3"]
 phrases.ru = [
