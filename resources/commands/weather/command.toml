@@ -4,29 +4,29 @@ title.en = "Weather"
 
 [[commands]]
 id = "weather"
-type = "lua"
-script = "script.lua"
-timeout = 5000
-sandbox = "standard"
-
-[commands.phrases]
-ru = ["какая погода", "погода", "какая сегодня погода", "что с погодой"]
-en = ["what's the weather", "weather"]
-
-[[commands]]
-id = "set_city"
-type = "lua"
-script = "set_city.lua"
-sandbox = "standard"
-timeout = 5000
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+# the site finds the city itself
+exe_args = ["https://www.gismeteo.ru/"]
+sounds.ru = ["ok1", "ok2", "ok3"]
+sounds.en = ["ok1", "ok2", "ok3"]
 phrases.ru = [
-    "установи город {text}",
-    "мой город {text}",
+    "какая погода",
+    "погода",
+    "какая сегодня погода",
+    "какая сейчас погода",
+    "что с погодой",
+    "что там с погодой",
+    "скажи погоду",
+    "покажи погоду",
+    "открой погоду",
+    "запусти погоду",
+    "включи погоду",
+    "прогноз погоды",
+    "какая погода на улице",
+    "погода на улице",
 ]
-phrases.en = [
-    "set city",
-    "change city",
-]
+phrases.en = ["what's the weather", "weather"]
 
 [[commands]]
 id = "weather_city"
