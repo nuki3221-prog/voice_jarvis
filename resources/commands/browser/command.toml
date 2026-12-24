@@ -6,7 +6,7 @@ title.en = "Browser"
 id = "browser_open"
 type = "ahk"
 exe_path = "ahk/Run browser.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 sounds.en = ["ok1", "ok2", "ok3"]
 sounds.ua = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6"]
 
@@ -40,7 +40,7 @@ phrases.ua = [
 id = "browser_close"
 type = "ahk"
 exe_path = "ahk/Close browser.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 sounds.en = ["ok1", "ok2", "ok3"]
 sounds.ua = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6"]
 
@@ -67,7 +67,7 @@ id = "open_google"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["http://google.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 sounds.en = ["ok1", "ok2", "ok3"]
 sounds.ua = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6"]
 
@@ -100,7 +100,7 @@ type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.youtube.com"]
 
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 
 phrases.ru = [
     "открой ютуб",
@@ -129,7 +129,7 @@ id = "mail_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://mail.google.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой почту",
     "запусти почту",
@@ -148,7 +148,7 @@ id = "translator_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://translate.google.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой переводчик",
     "запусти переводчик",
@@ -162,7 +162,7 @@ id = "vk_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://vk.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой вконтакте",
     "запусти вконтакте",
@@ -180,7 +180,7 @@ id = "twitch_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.twitch.tv"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой твич",
     "запусти твич",
@@ -203,7 +203,7 @@ id = "instagram_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.instagram.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой инстаграм",
     "запусти инстаграм",
@@ -216,7 +216,7 @@ id = "tiktok_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.tiktok.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой тикток",
     "запусти тикток",
@@ -239,7 +239,7 @@ id = "github_site_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://github.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой сайт гитхаб",
     "запусти сайт гитхаб",
@@ -252,7 +252,7 @@ id = "maps_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.google.com/maps"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой карты",
     "запусти карты",
@@ -269,7 +269,7 @@ id = "wikipedia_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://ru.wikipedia.org"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой википедию",
     "запусти википедию",
@@ -282,7 +282,7 @@ id = "avito_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.avito.ru"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой авито",
     "запусти авито",
@@ -301,7 +301,7 @@ id = "ozon_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.ozon.ru"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой озон",
     "запусти озон",
@@ -314,7 +314,7 @@ id = "wildberries_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.wildberries.ru"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой вайлдберриз",
     "запусти вайлдберриз",
@@ -349,7 +349,7 @@ id = "pinterest_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.pinterest.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой пинтерест",
     "запусти пинтерест",
@@ -368,7 +368,7 @@ id = "news_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://news.google.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой новости",
     "запусти новости",
@@ -384,7 +384,7 @@ id = "google_calendar_open"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://calendar.google.com"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой календарь",
     "запусти календарь",
@@ -398,7 +398,7 @@ id = "search_google"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://www.google.com/search?q=", "{text}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "найди {text}",
     "найди в гугле {text}",
@@ -421,7 +421,7 @@ id = "search_youtube"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://www.youtube.com/results?search_query=", "{text}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "найди на ютубе {text}",
     "найди в ютубе {text}",
@@ -440,7 +440,7 @@ id = "search_maps"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://www.google.com/maps/search/", "{text}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "найди на карте {text}",
     "покажи на карте {text}",
@@ -452,7 +452,7 @@ id = "search_wikipedia"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://ru.wikipedia.org/w/index.php?search=", "{text}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "найди в википедии {text}",
     "поищи в википедии {text}",
@@ -463,7 +463,7 @@ id = "translate_text"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://translate.google.com/?sl=auto&tl=en&op=translate&text=", "{text}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "переведи {text}",
     "переведи на английский {text}",
@@ -476,7 +476,7 @@ id = "browser_back"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["!{Left}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "вернись назад",
     "страница назад",
@@ -488,7 +488,7 @@ id = "browser_forward"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["!{Right}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "вернись вперед",
     "страница вперед",
@@ -500,7 +500,7 @@ id = "tab_refresh"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["{F5}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "обнови вкладку",
     "обнови страницу",
@@ -513,7 +513,7 @@ id = "tab_close"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^w"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "закрой вкладку",
     "закрой текущую вкладку",
@@ -525,7 +525,7 @@ id = "tab_new"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^t"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "новая вкладка",
     "открой новую вкладку",
@@ -540,7 +540,7 @@ id = "tab_reopen"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^+t"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "верни вкладку",
     "открой закрытую вкладку",
@@ -552,7 +552,7 @@ id = "tab_right"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^{Tab}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "вкладку вправо",
     "переключи вправо",
@@ -566,7 +566,7 @@ id = "tab_left"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^+{Tab}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "вкладку влево",
     "переключи влево",
@@ -580,7 +580,7 @@ id = "tab_last"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^9"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "последняя вкладка",
     "открой последнюю вкладку",
@@ -605,7 +605,7 @@ id = "browser_history"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^h"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой историю",
     "история браузера",
@@ -617,7 +617,7 @@ id = "browser_downloads"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^j"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "загрузки браузера",
     "открой загрузки браузера",
@@ -628,7 +628,7 @@ id = "browser_bookmark"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^d"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "добавь в закладки",
     "сохрани в закладки",
@@ -639,7 +639,7 @@ id = "browser_address"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^l"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "адресная строка",
     "перейди в адресную строку",
@@ -650,7 +650,7 @@ id = "tab_number"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^{number}"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "вкладка {number}",
     "{number} вкладка",

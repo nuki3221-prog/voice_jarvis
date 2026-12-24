@@ -7,7 +7,7 @@ id = "documents_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:Personal"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой документы",
     "покажи документы",
@@ -20,7 +20,7 @@ id = "pictures_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:My Pictures"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой картинки",
     "покажи картинки",
@@ -35,7 +35,7 @@ id = "videos_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:My Video"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой папку видео",
     "покажи папку видео",
@@ -48,7 +48,7 @@ id = "music_folder_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:My Music"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой папку музыка",
     "покажи папку музыка",
@@ -61,7 +61,7 @@ id = "desktop_folder_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:Desktop"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой папку рабочий стол",
     "покажи папку рабочий стол",
@@ -74,7 +74,7 @@ id = "trash_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:RecycleBinFolder"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой корзину",
     "покажи корзину",
@@ -85,7 +85,7 @@ id = "screenshots_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:Screenshots"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой скриншоты",
     "покажи скриншоты",
@@ -98,7 +98,7 @@ id = "startup_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:Startup"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой автозагрузку",
     "покажи автозагрузку",
@@ -111,7 +111,7 @@ id = "programs_folder_open"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:AppsFolder"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой все программы",
     "покажи все программы",

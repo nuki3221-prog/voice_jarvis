@@ -6,7 +6,7 @@ title.en = "Calculator"
 id = "calculator_open"
 type = "ahk"
 exe_path = "ahk/Open calculator.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 
 phrases.ru = [
     "включи калькулятор",
@@ -20,7 +20,7 @@ phrases.ru = [
 id = "calculator_close"
 type = "ahk"
 exe_path = "ahk/Close calculator.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 
 phrases.ru = [
     "закрой калькулятор",

@@ -7,7 +7,7 @@ id = "jarvis_restart"
 exact = true
 type = "ahk"
 exe_path = "ahk/reboot.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 
 phrases.ru = [
     "перезагрузись",
@@ -66,7 +66,7 @@ phrases.ru = [
 [[commands]]
 id = "jarvis_thanks"
 type = "voice"
-sounds.ru = ["thanks"]
+sounds.ru = ["thanks", "thanks2", "thanks3", "thanks4"]
 
 phrases.ru = [
     "спасибо",
@@ -108,7 +108,7 @@ phrases.ru = [
 id = "jarvis_folder"
 type = "ahk"
 exe_path = "ahk/Open folder.ahk"
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "твоя папка",
     "открой свою папку",
@@ -122,7 +122,7 @@ id = "jarvis_commands"
 type = "ahk"
 exe_path = "ahk/Open folder.ahk"
 exe_args = ["resources\\commands"]
-sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "твои команды",
     "папка с командами",
