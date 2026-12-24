@@ -6,8 +6,8 @@ title.en = "Weather"
 id = "weather"
 type = "ahk"
 exe_path = "../browser/ahk/Run website.ahk"
-# the site finds the city itself
-exe_args = ["https://www.gismeteo.ru/"]
+# the site remembers the city itself
+exe_args = ["https://weather.com/"]
 sounds.ru = ["ok1", "ok2", "ok3"]
 sounds.en = ["ok1", "ok2", "ok3"]
 phrases.ru = [
