@@ -418,7 +418,7 @@ fn after_wake_word<'a>(text: &'a str, wake_phrases: &[&str]) -> Option<&'a str> 
 }
 
 // after a long line (a joke) the assistant waits for the name again
-const LONG_SOUND: Duration = Duration::from_secs(3);
+const LONG_SOUND: Duration = Duration::from_secs(8);
 
 fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> Outcome {
     let Some(commands_list) = COMMANDS_LIST.get() else {
@@ -476,7 +476,7 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
         Ok(chain) => {
             info!("Command executed successfully");
             if with_sound {
-                voices::play_random_from(cmd.get_sounds(&i18n::get_language()).as_slice());
+                voices::play_for_command(&cmd.id, cmd.get_sounds(&i18n::get_language()).as_slice());
             }
             ipc::send(IpcEvent::CommandExecuted { id: cmd.id.clone(), success: true });
             if chain { Outcome::Chain } else { Outcome::Done }

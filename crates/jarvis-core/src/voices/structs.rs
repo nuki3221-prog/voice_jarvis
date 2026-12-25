@@ -11,6 +11,14 @@ pub struct VoiceConfig {
 
     // Multi-language reactions
     pub reactions: HashMap<String, VoiceReactions>,
+
+    // folder with the lines for a command sound: ok = "Done" is used for ok1, ok2...
+    #[serde(default)]
+    pub sounds: HashMap<String, HashMap<String, String>>,
+
+    // folder with special lines for one command: houdini_open = "Houdini"
+    #[serde(default)]
+    pub commands: HashMap<String, HashMap<String, String>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -22,6 +30,16 @@ pub struct VoiceMeta {
     pub author: String,
 
     pub languages: Vec<String>,
+
+    // commands answered without jokes, by the beginning of the id
+    #[serde(default)]
+    pub serious: Vec<String>,
+
+    // subfolders with sarcastic and dark lines
+    #[serde(default)]
+    pub sarcastic: String,
+    #[serde(default)]
+    pub dark: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

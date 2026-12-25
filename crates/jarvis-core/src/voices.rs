@@ -2,7 +2,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use rand::prelude::*;
 use once_cell::sync::OnceCell;
-use parking_lot::RwLock;
+use parking_lot::{Mutex, RwLock};
 // use chrono::Timelike;
 
 use crate::{DB, SOUND_DIR, audio, config, time};
@@ -152,11 +152,82 @@ fn find_sound_file(voice_path: &Path, lang: &str, sound_name: &str) -> Option<Pa
     None
 }
 
+// lines of one situation: usual, sarcastic and dark. A single file is a pool too
+#[derive(Clone, Default)]
+struct Pool([Vec<PathBuf>; 3]);
+
+// how often the assistant is sarcastic and how often it is dark, percent
+const SARCASTIC: u32 = 20;
+const DARK: u32 = 8;
+// one time of three a command with its own lines answers with them
+const OWN_LINES: u32 = 3;
+
+fn files_in(dir: &Path) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = fs::read_dir(dir).into_iter().flatten().flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_file() && p.extension().is_some_and(|e| ["mp3", "wav", "ogg"].iter().any(|x| e.eq_ignore_ascii_case(x))))
+        .collect();
+    files.sort();
+    files
+}
+
+// a sound name is a file or a folder with files
+fn pool(voice: &structs::VoiceConfig, lang: &str, name: &str) -> Option<Pool> {
+    if name.is_empty() {
+        return None;
+    }
+    if let Some(file) = find_sound_file(&voice.path, lang, name) {
+        return Some(Pool([vec![file], vec![], vec![]]));
+    }
+
+    let dir = voice.path.join(lang).join(name);
+    let level = |sub: &str| if sub.is_empty() { vec![] } else { files_in(&dir.join(sub)) };
+    let pool = Pool([files_in(&dir), level(&voice.voice.sarcastic), level(&voice.voice.dark)]);
+    pool.0.iter().any(|files| !files.is_empty()).then_some(pool)
+}
+
 // only the sounds that really exist, so a gap in a voice never means silence
-fn existing_sounds(voice_path: &Path, lang: &str, sounds: &[String]) -> Vec<PathBuf> {
-    sounds.iter()
-        .filter_map(|name| find_sound_file(voice_path, lang, name))
+fn existing_sounds(voice: &structs::VoiceConfig, lang: &str, names: &[String]) -> Vec<Pool> {
+    names.iter().filter_map(|name| pool(voice, lang, name)).collect()
+}
+
+// sounds of a command: ok1, ok2... become one folder if the voice has it
+fn command_sounds(voice: &structs::VoiceConfig, lang: &str, names: &[String]) -> Vec<Pool> {
+    let Some(folders) = voice.sounds.get(lang) else {
+        return existing_sounds(voice, lang, names);
+    };
+
+    let mut stems: Vec<&str> = names.iter().map(|n| n.trim_end_matches(|c: char| c.is_ascii_digit())).collect();
+    stems.sort();
+    stems.dedup();
+    stems.into_iter()
+        .filter_map(|stem| pool(voice, lang, folders.get(stem)?).map(|p| (stem, p)))
+        // "Opening" fits better than "Done"
+        .flat_map(|(stem, p)| vec![p; if stem == "ok" { 1 } else { 2 }])
         .collect()
+}
+
+fn choose(pools: &[Pool], serious: bool, last: Option<&Path>) -> Option<PathBuf> {
+    let mut rng = rand::thread_rng();
+    let level = match rng.gen_range(0..100) {
+        _ if serious => 0,
+        n if n < DARK => 2,
+        n if n < DARK + SARCASTIC => 1,
+        _ => 0,
+    };
+
+    for level in [level, 0, 1, 2] {
+        if serious && level > 0 {
+            break;
+        }
+        let with_lines: Vec<&Pool> = pools.iter().filter(|p| !p.0[level].is_empty()).collect();
+        let Some(pool) = with_lines.choose(&mut rng) else { continue };
+
+        // not the same line twice in a row
+        let fresh: Vec<&PathBuf> = pool.0[level].iter().filter(|f| Some(f.as_path()) != last).collect();
+        return fresh.choose(&mut rng).copied().or(pool.0[level].first()).cloned();
+    }
+    None
 }
 
 // sounds of the active language, or the Russian ones if it has no files for them.
@@ -165,24 +236,28 @@ fn reaction_sounds(
     voice: &structs::VoiceConfig,
     lang: &str,
     pick: impl Fn(&structs::VoiceReactions) -> &Vec<String>,
-) -> Vec<PathBuf> {
+) -> Vec<Pool> {
     if let Some(reactions) = voice.reactions.get(lang) {
         let names = pick(reactions);
-        let found = existing_sounds(&voice.path, lang, names);
+        let found = existing_sounds(voice, lang, names);
         if names.is_empty() || !found.is_empty() {
             return found;
         }
     }
 
     voice.reactions.get(FALLBACK_LANGUAGE)
-        .map(|r| existing_sounds(&voice.path, FALLBACK_LANGUAGE, pick(r)))
+        .map(|r| existing_sounds(voice, FALLBACK_LANGUAGE, pick(r)))
         .unwrap_or_default()
 }
 
-fn play_random_path(sounds: &[PathBuf]) {
-    if let Some(path) = sounds.choose(&mut rand::thread_rng()) {
+static LAST_LINE: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+fn play_random_path(pools: &[Pool], serious: bool) {
+    let mut last = LAST_LINE.lock();
+    if let Some(path) = choose(pools, serious, last.as_deref()) {
         debug!("Playing: {:?}", path);
-        audio::play_sound(path);
+        audio::play_sound(&path);
+        *last = Some(path);
     }
 }
 
@@ -224,10 +299,10 @@ pub fn play(reaction: structs::Reaction) {
     if sounds.is_empty() {
         debug!("Voice '{}' has no sound for {:?} (lang: {})", voice.voice.id, reaction, lang);
     }
-    play_random_path(&sounds);
+    play_random_path(&sounds, false);
 }
 
-pub fn play_random_from(sounds: &[String]) {
+pub fn play_for_command(id: &str, sounds: &[String]) {
     let voice = match get_current_voice() {
         Some(v) => v,
         None => {
@@ -235,23 +310,34 @@ pub fn play_random_from(sounds: &[String]) {
             return;
         }
     };
+    if sounds.is_empty() {
+        return;
+    }
     
     let lang = get_current_language();
-    let mut found = existing_sounds(&voice.path, &lang, sounds);
+    for lang in [lang.as_str(), FALLBACK_LANGUAGE] {
+        let own = voice.commands.get(lang).and_then(|c| c.get(id)).and_then(|name| pool(voice, lang, name));
+        if let Some(own) = own.filter(|_| rand::thread_rng().gen_range(0..OWN_LINES) == 0) {
+            return play_random_path(&[own], false);
+        }
+    }
+
+    let mut found = command_sounds(voice, &lang, sounds);
     if found.is_empty() {
-        found = existing_sounds(&voice.path, FALLBACK_LANGUAGE, sounds);
+        found = command_sounds(voice, FALLBACK_LANGUAGE, sounds);
     }
     // not every voice has jokes: better another voice than silence
     if found.is_empty() {
         found = list_voices().iter()
-            .map(|v| existing_sounds(&v.path, FALLBACK_LANGUAGE, sounds))
+            .map(|v| command_sounds(v, FALLBACK_LANGUAGE, sounds))
             .find(|f| !f.is_empty())
             .unwrap_or_default();
     }
-    if found.is_empty() && !sounds.is_empty() {
+    if found.is_empty() {
         warn!("Sounds not found: {:?} (lang: {})", sounds, lang);
     }
-    play_random_path(&found);
+    let serious = voice.voice.serious.iter().any(|start| id.starts_with(start.as_str()));
+    play_random_path(&found, serious);
 }
 
 // Play a preview sound for a specific voice
@@ -275,22 +361,13 @@ pub fn play_preview(voice_id: &str) {
     };
     
     // pick from reply, ok, or greet sounds for preview
-    let sounds: Vec<&String> = reactions.reply.iter()
-        .chain(reactions.ok.iter())
-        .chain(reactions.greet.iter())
-        .collect();
-    
+    let names: Vec<String> = [&reactions.reply, &reactions.ok, &reactions.greet].into_iter().flatten().cloned().collect();
+    let sounds = existing_sounds(voice, &lang, &names);
     if sounds.is_empty() {
         warn!("No preview sounds for voice: {}", voice_id);
         return;
     }
-    
-    let sound_name = sounds.choose(&mut rand::thread_rng()).unwrap();
-    
-    if let Some(path) = find_sound_file(&voice.path, &lang, sound_name) {
-        debug!("Playing preview: {:?}", path);
-        audio::play_sound(&path);
-    }
+    play_random_path(&sounds, false);
 }
 
 
@@ -331,5 +408,50 @@ mod tests {
     fn empty_list_stays_silent() {
         let voice = shipped_voices().into_iter().find(|v| v.voice.id == "jarvis-remaster").unwrap();
         assert!(reaction_sounds(&voice, "en", |r| &r.greet).is_empty());
+    }
+
+    #[test]
+    fn lines_from_folders() {
+        let dir = std::env::temp_dir().join(format!("jarvis-voice-{}", std::process::id()));
+        for file in ["Done/yes.wav", "Done/joke/a.wav", "Done/dark/b.wav", "Open/open.wav", "Open/readme.txt", "Houdini/h.wav"] {
+            let path = dir.join("ru").join(file);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, "").unwrap();
+        }
+        let mut voice: structs::VoiceConfig = toml::from_str(r#"
+            [voice]
+            id = "v"
+            name = "V"
+            languages = ["ru"]
+            serious = ["volume_"]
+            sarcastic = "joke"
+            dark = "dark"
+            [reactions.ru]
+            ok = ["Done"]
+            [sounds.ru]
+            ok = "Done"
+            open = "Open"
+            [commands.ru]
+            houdini_open = "Houdini"
+        "#).unwrap();
+        voice.path = dir.clone();
+        let names = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let share = |pools: &[Pool], serious, name: &str| (0..4000)
+            .filter(|_| choose(pools, serious, None).unwrap().file_stem().unwrap() == name).count() / 40;
+
+        let done = command_sounds(&voice, "ru", &names(&["ok1", "ok2", "ok30"]));
+        assert_eq!(done.len(), 1);
+        assert!((16..=24).contains(&share(&done, false, "a")));
+        assert!((5..=11).contains(&share(&done, false, "b")));
+        assert_eq!(share(&done, true, "yes"), 100);
+
+        // the folder has one file: a repeat is better than silence
+        let last = dir.join("ru/Open/open.wav");
+        let open = command_sounds(&voice, "ru", &names(&["open1", "unknown7"]));
+        assert_eq!(choose(&open, false, Some(&last)), Some(last));
+        assert_eq!(reaction_sounds(&voice, "ru", |r| &r.ok).len(), 1);
+        assert!(command_sounds(&voice, "ru", &names(&["joke1"])).is_empty());
+
+        fs::remove_dir_all(dir).unwrap();
     }
 }
