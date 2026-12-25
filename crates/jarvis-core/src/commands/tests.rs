@@ -187,29 +187,3 @@ fn latin_names() {
         }
     }
 }
-
-// recognizes the wav files (16 kHz, mono) of a folder with the speech model from resources/models:
-// WAV_DIR=... cargo test --release -- --ignored --nocapture listen_to_files
-#[test]
-#[ignore]
-fn listen_to_files() {
-    use crate::stt::gigaam;
-    let _ = crate::i18n::init("ru");
-    let packs = load_packs();
-    gigaam::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").join(crate::config::SPEECH_MODEL_PATH)).unwrap();
-    let sounds = super::by_sound::Sounds::new(&packs);
-    let mut files: Vec<_> = fs::read_dir(std::env::var("WAV_DIR").unwrap()).unwrap().flatten()
-        .map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "wav")).collect();
-    files.sort();
-    for file in files {
-        let samples: Vec<i16> = hound::WavReader::open(&file).unwrap().into_samples().map(|s| s.unwrap()).collect();
-        let start = std::time::Instant::now();
-        let sound = gigaam::listen(&samples).unwrap();
-        let listened = start.elapsed().as_millis();
-        let sure = super::matcher::find_sure(&sound.text, &packs);
-        let how = if sure.is_some() { "text" } else { "sound" };
-        let found = sure.or_else(|| sounds.find(&sound, true, &packs));
-        println!("@{}\t{}\t{}\t{}\t{}+{} ms", file.file_name().unwrap().to_string_lossy(), sound.text,
-            found.map(|f| f.cmd.id.clone()).unwrap_or_default(), how, listened, start.elapsed().as_millis() - listened);
-    }
-}

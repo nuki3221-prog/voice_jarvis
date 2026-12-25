@@ -7,6 +7,7 @@ repository.workspace = true
 edition.workspace = true
 
 [dependencies]
+hound.workspace = true
 jarvis-core = { path = "../jarvis-core", features = ["intent"] }
 jarvis-telegram = { path = "../jarvis-telegram" }
 serde_json.workspace = true

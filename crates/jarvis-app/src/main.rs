@@ -34,10 +34,15 @@ mod single_instance;
 
 // built into another program
 mod engine;
+mod listen;
 
 static SHOULD_STOP: AtomicBool = AtomicBool::new(false);
 
 fn main() -> Result<(), String> {
+    if let Some(folder) = listen::requested() {
+        return listen::recognize_files(&folder);
+    }
+
     // initialize directories
     config::init_dirs()?;
 
