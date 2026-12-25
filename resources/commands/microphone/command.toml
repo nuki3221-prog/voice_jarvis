@@ -2,12 +2,12 @@ icon = "🎙"
 title.ru = "Микрофон"
 title.en = "Microphone"
 
-# after "mic_off" he hears nothing but the phrase of "mic_on", see mic_phrase.rs
+# after "mic_off" he hears nothing but the phrase of "mic_on", see mic_phrase.rs.
+# "включи микрофон" works only while the microphone is on: he answers and opens nothing
 
 [[commands]]
 id = "mic_off"
 type = "stop_chaining"
-exact = true
 sounds.ru = ["mic_off"]
 phrases.ru = [
     "отключи микрофон",
@@ -30,4 +30,9 @@ id = "mic_on"
 type = "voice"
 exact = true
 sounds.ru = ["reply1", "reply2", "reply3"]
-phrases.ru = ["запусти аудиоканал спутник"]
+phrases.ru = [
+    "запусти аудиоканал спутник",
+    "включи микрофон",
+    "включить микрофон",
+    "активируй микрофон",
+]

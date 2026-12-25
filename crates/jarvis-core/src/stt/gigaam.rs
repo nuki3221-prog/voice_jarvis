@@ -10,6 +10,8 @@ use once_cell::sync::OnceCell;
 use ort::{session::Session, value::Tensor};
 use parking_lot::Mutex;
 
+use crate::commands::brands;
+
 const RATE: f32 = 16000.0;
 const WINDOW: usize = 320;
 const HOP: usize = 160;
@@ -176,12 +178,34 @@ fn alike(letter: char) -> Vec<char> {
 
 // a word written with both alphabets becomes Russian
 fn one_alphabet(word: &str) -> String {
+    let word = word.trim_matches('\'');
+    // "йюутубе", "йоутуб"
+    if let Some((start, ending)) = word.split_once("утуб") {
+        if start.chars().all(|c| "йюоу".contains(c)) && ending.chars().count() <= MAX_ENDING {
+            return format!("ютуб{}", ending);
+        }
+    }
     let latin = |c: char| c.is_ascii_alphabetic();
     if !(word.chars().any(latin) && word.chars().any(|c| c.is_alphabetic() && !latin(c))) {
         return word.to_string();
     }
+    let word = russian_letters(word);
+    // "в youtubе", "из discordа": a name with a Russian ending
+    brands::names()
+        .filter(|(name, _)| name.len() >= 4)
+        .filter_map(|(name, russian)| Some((russian, word.strip_prefix(&russian_letters(name))?)))
+        .filter(|(_, ending)| ending.chars().count() <= MAX_ENDING)
+        .min_by_key(|(_, ending)| ending.len())
+        .map(|(russian, ending)| format!("{}{}", russian, ending))
+        .unwrap_or(word)
+}
+
+const MAX_ENDING: usize = 3;
+
+fn russian_letters(word: &str) -> String {
     word.chars()
-        .map(|c| ALIKE.iter().find(|(_, l)| latin(c) && l.starts_with(c)).map_or(c, |(russian, _)| *russian))
+        .filter(|c| c.is_alphanumeric())
+        .map(|c| ALIKE.iter().find(|(_, l)| c.is_ascii_alphabetic() && l.starts_with(c)).map_or(c, |(russian, _)| *russian))
         .collect()
 }
 
@@ -341,6 +365,14 @@ mod tests {
     fn two_alphabets() {
         assert_eq!(one_alphabet("сuбsтaн"), "субстан");
         assert_eq!(one_alphabet("youtube"), "youtube");
+        // the last letters are Russian
+        assert_eq!(one_alphabet("youtub\u{435}"), "ютуб");
+        assert_eq!(one_alphabet("youtube'\u{435}"), "ютубе");
+        assert_eq!(one_alphabet("йoutube"), "ютуб");
+        assert_eq!(one_alphabet("youtube'"), "youtube");
+        assert_eq!(one_alphabet("йюутубе"), "ютубе");
+        assert_eq!(one_alphabet("discord\u{430}"), "дискорда");
+        assert_eq!(one_alphabet("steam\u{435}"), "стиме");
         assert!(gap(&said("discord"), "дискорд", false) > -0.01);
         assert_eq!(spell("громкость {number}"), None);
     }

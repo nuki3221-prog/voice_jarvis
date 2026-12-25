@@ -174,7 +174,11 @@ fn same_word(a: &str, b: &str) -> bool {
         return true;
     }
     let (a, b) = (chars(a), chars(b));
-    a.len() > 3 && b.len() > 3 && a[..3] == b[..3] && ratio(&a, &b) >= 80.0
+    a.len() > 3 && b.len() > 3 && {
+        let alike = ratio(&a, &b);
+        // or misheard: "окрой" and "открой"
+        (a[..3] == b[..3] && alike >= 80.0) || (alike >= 88.0 && !contradict(&[&a.iter().collect::<String>()], &[&b.iter().collect::<String>()]))
+    }
 }
 
 // a few words before the command: "ой забыл открой браузер". Words after it change

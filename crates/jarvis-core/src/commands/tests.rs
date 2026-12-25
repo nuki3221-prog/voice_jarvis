@@ -179,6 +179,13 @@ fn latin_names() {
         ("открой chatgpt", "chatgpt_open", ""), ("закрой chat gpt", "chatgpt_close", ""), ("открой чат gpt", "chatgpt_open", ""),
         ("открой discord", "discord_open", ""), ("открой настройки bluetooth", "bluetooth_settings", ""), ("запусти da vinci", "davinci_open", ""),
         ("найди на youtube обзор photoshop", "search_youtube", "обзор photoshop"),
+        ("найди в ютуб видео со смешными котиками", "search_youtube", "\"видео со смешными котиками"), ("найди в ютубе видео с котиками", "search_youtube", "\"видео с котиками"),
+        ("окрой в ютуб видео с котиками", "search_youtube", "\"видео с котиками"), ("в ютубе видео с котиками", "search_youtube", "\"видео с котиками"),
+        ("найди видео с котиками на ютубе", "search_youtube", "\"видео с котиками"), ("включи клип на youtube", "search_youtube", "\"клип"),
+        ("найди рецепт борща", "search_google", "\"рецепт борща"), ("найди на карте вроцлав", "search_maps", "\"вроцлав"),
+        ("найди на карте", "maps_open", ""), ("открой ютуб", "youtube_open", ""),
+        ("включи микрофон", "mic_on", ""), ("выключи микрофон", "mic_off", ""), ("ч говорю отключи микрофон", "mic_off", ""),
+        ("выключи монитор", "monitor_off", ""), ("открой диктофон", "recorder_open", ""),
     ] {
         let found = super::matcher::find_sure(text, &packs).unwrap_or_else(|| panic!("{}", text));
         assert_eq!(found.cmd.id, expected, "{}", text);

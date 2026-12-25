@@ -30,6 +30,11 @@ pub fn spoken(phrase: &str) -> Vec<String> {
         .collect()
 }
 
+// names of one word: latin, russian
+pub fn names() -> impl Iterator<Item = (&'static str, &'static str)> {
+    BRANDS.iter().copied().filter(|(latin, _)| !latin.contains(' '))
+}
+
 // one word: "youtube" -> "ютуб"
 pub fn word(word: &str) -> &str {
     BRANDS.iter().find(|(latin, _)| *latin == word).map_or(word, |(_, russian)| *russian)
