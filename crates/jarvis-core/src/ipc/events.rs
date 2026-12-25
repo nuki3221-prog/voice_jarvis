@@ -86,4 +86,7 @@ pub enum IpcAction {
     SetSettings { request: u64, values: std::collections::HashMap<String, String> },
 
     PreviewVoice { voice: String },
+
+    // Make a remark about an event, see [events] in voice.toml
+    Say { request: u64, event: String },
 }

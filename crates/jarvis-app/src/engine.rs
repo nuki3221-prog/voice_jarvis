@@ -43,6 +43,10 @@ pub fn handle(action: IpcAction, settings: &SettingsManager, rt: &Arc<tokio::run
     match action {
         IpcAction::GetInfo => ipc::send(IpcEvent::Info { info: info(settings) }),
         IpcAction::PreviewVoice { voice } => voices::play_preview(&voice),
+        IpcAction::Say { request, event } => {
+            let error = (!voices::play_event(&event)).then(|| format!("Nothing to say: {}", event));
+            ipc::send(IpcEvent::Finished { request, error });
+        }
         IpcAction::SetSettings { request, values } => {
             let error = save(settings, &values).err();
             ipc::send(IpcEvent::Finished { request, error });

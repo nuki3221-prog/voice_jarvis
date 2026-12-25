@@ -12,13 +12,17 @@ pub struct VoiceConfig {
     // Multi-language reactions
     pub reactions: HashMap<String, VoiceReactions>,
 
-    // folder with the lines for a command sound: ok = "Done" is used for ok1, ok2...
+    // folders with the lines for a command sound: ok = ["Done"] is used for ok1, ok2...
     #[serde(default)]
-    pub sounds: HashMap<String, HashMap<String, String>>,
+    pub sounds: HashMap<String, HashMap<String, Vec<String>>>,
 
     // folder with special lines for one command: houdini_open = "Houdini"
     #[serde(default)]
     pub commands: HashMap<String, HashMap<String, String>>,
+
+    // folders with remarks the assistant makes himself: memory_full = ["Memory"]
+    #[serde(default)]
+    pub events: HashMap<String, HashMap<String, Vec<String>>>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

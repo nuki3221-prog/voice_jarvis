@@ -201,7 +201,7 @@ fn command_sounds(voice: &structs::VoiceConfig, lang: &str, names: &[String]) ->
     stems.sort();
     stems.dedup();
     stems.into_iter()
-        .filter_map(|stem| pool(voice, lang, folders.get(stem)?).map(|p| (stem, p)))
+        .flat_map(|stem| folders.get(stem).into_iter().flatten().filter_map(move |f| pool(voice, lang, f)).map(move |p| (stem, p)))
         // "Opening" fits better than "Done"
         .flat_map(|(stem, p)| vec![p; if stem == "ok" { 1 } else { 2 }])
         .collect()
@@ -340,6 +340,23 @@ pub fn play_for_command(id: &str, sounds: &[String]) {
     play_random_path(&found, serious);
 }
 
+// a remark about something that has happened on the computer.
+// false: the voice has nothing to say about it, or he is talking already
+pub fn play_event(event: &str) -> bool {
+    if !audio::remaining().is_zero() {
+        return false;
+    }
+    let Some(voice) = get_current_voice() else { return false };
+    let lang = get_current_language();
+
+    let pools = [lang.as_str(), FALLBACK_LANGUAGE].into_iter()
+        .filter_map(|lang| Some(existing_sounds(voice, lang, voice.events.get(lang)?.get(event)?)))
+        .find(|pools| !pools.is_empty());
+    let Some(pools) = pools else { return false };
+    play_random_path(&pools, false);
+    true
+}
+
 // Play a preview sound for a specific voice
 pub fn play_preview(voice_id: &str) {
     let voice = match get_voice(voice_id) {
@@ -429,8 +446,8 @@ mod tests {
             [reactions.ru]
             ok = ["Done"]
             [sounds.ru]
-            ok = "Done"
-            open = "Open"
+            ok = ["Done"]
+            open = ["Open"]
             [commands.ru]
             houdini_open = "Houdini"
         "#).unwrap();
