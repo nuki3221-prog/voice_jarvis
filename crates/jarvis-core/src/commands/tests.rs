@@ -139,6 +139,23 @@ fn several_commands_in_one_phrase() {
     assert!(ids("открой браузер").is_empty());
 }
 
+#[test]
+fn hardware_checks() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    let id = |text| super::matcher::find(text, &packs).map(|f| f.cmd.id.clone()).unwrap_or_default();
+
+    for (text, expected) in [
+        ("проверь компьютер", "check_computer"), ("дай мне полный отчёт", "check_report"), ("есть ли проблемы", "check_problems"),
+        ("проверь память", "check_memory"), ("проверь процессор", "check_cpu"), ("проверь видеокарту", "check_gpu"),
+        ("есть ли перегрев", "check_heat"), ("состояние железа", "check_hardware"), ("проверь вентиляторы", "check_fans"),
+        ("проверь диски", "check_disks"), ("проверь почту", "mail_open"), ("проверка связи", "jarvis_hello"),
+        ("погода", "weather"), ("покажи место на диске", "storage_settings"), ("выключи компьютер", "pc_shutdown"),
+    ] {
+        assert_eq!(id(text), expected, "{}", text);
+    }
+}
+
 // prints the command for every line of the file: MATCH_FILE=... cargo test -- --ignored match_file
 #[test]
 #[ignore]

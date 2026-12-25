@@ -44,7 +44,7 @@ pub fn handle(action: IpcAction, settings: &SettingsManager, rt: &Arc<tokio::run
         IpcAction::GetInfo => ipc::send(IpcEvent::Info { info: info(settings) }),
         IpcAction::PreviewVoice { voice } => voices::play_preview(&voice),
         IpcAction::Say { request, event } => {
-            let error = (!voices::play_event(&event)).then(|| format!("Nothing to say: {}", event));
+            let error = voices::play_event(&event).err().map(String::from);
             ipc::send(IpcEvent::Finished { request, error });
         }
         IpcAction::SetSettings { request, values } => {
@@ -127,6 +127,8 @@ fn info(settings: &SettingsManager) -> Value {
         "muted": crate::app::is_muted(),
         "groups": groups,
         "voices": voices,
+        // what the voice can say by itself
+        "events": voices::list_events(),
         "microphones": recorder::get_audio_devices(),
         "settings": values,
     })

@@ -159,8 +159,8 @@ struct Pool([Vec<PathBuf>; 3]);
 // how often the assistant is sarcastic and how often it is dark, percent
 const SARCASTIC: u32 = 20;
 const DARK: u32 = 8;
-// one time of three a command with its own lines answers with them
-const OWN_LINES: u32 = 3;
+// every second time a command with its own lines answers with them
+const OWN_LINES: u32 = 2;
 
 fn files_in(dir: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = fs::read_dir(dir).into_iter().flatten().flatten()
@@ -341,20 +341,27 @@ pub fn play_for_command(id: &str, sounds: &[String]) {
 }
 
 // a remark about something that has happened on the computer.
-// false: the voice has nothing to say about it, or he is talking already
-pub fn play_event(event: &str) -> bool {
+pub fn play_event(event: &str) -> Result<(), &'static str> {
+    const NOTHING: &str = "Nothing to say";
     if !audio::remaining().is_zero() {
-        return false;
+        return Err("Busy");
     }
-    let Some(voice) = get_current_voice() else { return false };
+    let voice = get_current_voice().ok_or(NOTHING)?;
     let lang = get_current_language();
 
     let pools = [lang.as_str(), FALLBACK_LANGUAGE].into_iter()
         .filter_map(|lang| Some(existing_sounds(voice, lang, voice.events.get(lang)?.get(event)?)))
         .find(|pools| !pools.is_empty());
-    let Some(pools) = pools else { return false };
-    play_random_path(&pools, false);
-    true
+    play_random_path(&pools.ok_or(NOTHING)?, false);
+    Ok(())
+}
+
+// events the current voice has words for
+pub fn list_events() -> Vec<String> {
+    get_current_voice()
+        .and_then(|v| v.events.get(&get_current_language()).or(v.events.get(FALLBACK_LANGUAGE)))
+        .map(|events| events.keys().cloned().collect())
+        .unwrap_or_default()
 }
 
 // Play a preview sound for a specific voice
