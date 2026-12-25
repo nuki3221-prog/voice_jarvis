@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 use seqdiff::ratio;
 
-use super::{numbers, JCommand, JCommandsList, SlotValue};
+use super::{brands, numbers, JCommand, JCommandsList, SlotValue};
 use crate::{config, i18n};
 
 pub type Slots = HashMap<String, SlotValue>;
@@ -54,6 +54,20 @@ fn compact(text: &str) -> String {
 }
 
 pub fn find<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<'a>> {
+    find_sure(text, commands).or_else(|| find_similar(text, commands))
+}
+
+pub fn find_similar<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<'a>> {
+    let lang = i18n::get_language();
+    let short = strip_fillers(&brands::to_russian(&normalize(text)), &lang);
+    let all = commands.iter().flat_map(|pack| pack.commands.iter().map(move |cmd| (&pack.path, cmd)));
+    if short.is_empty() {
+        return None;
+    }
+    similar(&short, &lang, all).map(|(path, cmd)| Found { path, cmd, slots: Slots::new() })
+}
+
+pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<'a>> {
     let lang = i18n::get_language();
     let full = normalize(text);
     if full.is_empty() {
@@ -69,10 +83,11 @@ pub fn find<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<'a>> 
             return None;
         }
         // the recognizer splits unknown words: "вай фай", "с тим"
-        let joined = compact(text);
+        let text_ru = brands::to_russian(text);
+        let joined = compact(&text_ru);
         let same = |phrase: &String| {
             let phrase = normalize(phrase);
-            phrase == **text || compact(&phrase) == joined
+            phrase == **text || phrase == text_ru || compact(&phrase) == joined
         };
         if let Some(found) = all().find(|(_, c)| c.get_phrases(&lang).iter().any(same)) {
             return Some(plain(found));
@@ -89,8 +104,7 @@ pub fn find<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<'a>> 
         }
     }
 
-    contained(&short, &lang, all()).map(plain)
-        .or_else(|| similar(&short, &lang, all()).map(plain))
+    contained(&brands::to_russian(&short), &lang, all()).map(plain)
 }
 
 // slots of a known command
@@ -155,6 +169,7 @@ fn chars(text: &str) -> Vec<char> {
 
 // the same word in another form: "минуту" and "минут"
 fn same_word(a: &str, b: &str) -> bool {
+    let a = brands::word(a);
     if a == b {
         return true;
     }
@@ -279,6 +294,11 @@ fn contradict(text: &[&str], phrase: &[&str]) -> bool {
         || OPPOSITES.iter().any(|group| {
             matches!((side(text, group), side(phrase, group)), (Some(a), Some(b)) if a != b)
         })
+}
+
+// "включи" and "выключи", "вперед" and "назад"
+pub fn contradicts(text: &str, phrase: &str) -> bool {
+    contradict(&text.split(' ').collect::<Vec<_>>(), &phrase.split(' ').collect::<Vec<_>>())
 }
 
 // is this command a reasonable answer to the phrase? checks the guess of the classifier

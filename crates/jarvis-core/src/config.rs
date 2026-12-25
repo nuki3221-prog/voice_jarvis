@@ -143,6 +143,7 @@ pub const DEFAULT_SENSITIVITY: f32 = 1.0;
 pub const VOSK_MODELS_PATH: &str = "resources/vosk";
 pub const VOSK_MODEL_PATH: &str = "resources/vosk/model_small";
 pub const VOSK_FETCH_PHRASE: &str = "джарвис";
+pub const SPEECH_MODEL_PATH: &str = "resources/models/gigaam-v4-ctc";
 pub const VOSK_MIN_RATIO: f64 = 70.0;
 
 // 0.7 lenient, expect false positives

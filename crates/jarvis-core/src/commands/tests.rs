@@ -170,3 +170,46 @@ fn match_file() {
         println!("@{}\t{}", line, ids.join(" + "));
     }
 }
+
+#[test]
+fn latin_names() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    for (text, expected, slot) in [
+        ("открой chatgpt", "chatgpt_open", ""), ("закрой chat gpt", "chatgpt_close", ""), ("открой чат gpt", "chatgpt_open", ""),
+        ("открой discord", "discord_open", ""), ("открой настройки bluetooth", "bluetooth_settings", ""), ("запусти da vinci", "davinci_open", ""),
+        ("найди на youtube обзор photoshop", "search_youtube", "обзор photoshop"),
+    ] {
+        let found = super::matcher::find_sure(text, &packs).unwrap_or_else(|| panic!("{}", text));
+        assert_eq!(found.cmd.id, expected, "{}", text);
+        if !slot.is_empty() {
+            assert!(format!("{:?}", found.slots).contains(slot), "{:?}", found.slots);
+        }
+    }
+}
+
+// recognizes the wav files (16 kHz, mono) of a folder with the speech model from resources/models:
+// WAV_DIR=... cargo test --release -- --ignored --nocapture listen_to_files
+#[test]
+#[ignore]
+fn listen_to_files() {
+    use crate::stt::gigaam;
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    gigaam::load(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..").join(crate::config::SPEECH_MODEL_PATH)).unwrap();
+    let sounds = super::by_sound::Sounds::new(&packs);
+    let mut files: Vec<_> = fs::read_dir(std::env::var("WAV_DIR").unwrap()).unwrap().flatten()
+        .map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "wav")).collect();
+    files.sort();
+    for file in files {
+        let samples: Vec<i16> = hound::WavReader::open(&file).unwrap().into_samples().map(|s| s.unwrap()).collect();
+        let start = std::time::Instant::now();
+        let sound = gigaam::listen(&samples).unwrap();
+        let listened = start.elapsed().as_millis();
+        let sure = super::matcher::find_sure(&sound.text, &packs);
+        let how = if sure.is_some() { "text" } else { "sound" };
+        let found = sure.or_else(|| sounds.find(&sound, true, &packs));
+        println!("@{}\t{}\t{}\t{}\t{}+{} ms", file.file_name().unwrap().to_string_lossy(), sound.text,
+            found.map(|f| f.cmd.id.clone()).unwrap_or_default(), how, listened, start.elapsed().as_millis() - listened);
+    }
+}

@@ -411,6 +411,42 @@ heard.ru = [
 ]
 
 [[commands]]
+id = "maya_open"
+type = "ahk"
+exe_path = "ahk/App.ahk"
+exe_args = ["open", "Maya 2027|Autodesk Maya|Maya"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой майю",
+    "запусти майю",
+    "включи майю",
+    "открой майя",
+    "запусти майя",
+    "включи майя",
+    "открой мая",
+    "запусти мая",
+    "включи мая",
+]
+
+[[commands]]
+id = "maya_close"
+type = "ahk"
+exe_path = "ahk/App.ahk"
+exe_args = ["close", "maya.exe"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "закрой майю",
+    "выключи майю",
+    "отключи майю",
+    "закрой майя",
+    "выключи майя",
+    "отключи майя",
+    "закрой мая",
+    "выключи мая",
+    "отключи мая",
+]
+
+[[commands]]
 id = "cinema4d_open"
 type = "ahk"
 exe_path = "ahk/App.ahk"

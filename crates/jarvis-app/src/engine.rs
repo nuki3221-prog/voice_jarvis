@@ -56,7 +56,7 @@ pub fn handle(action: IpcAction, settings: &SettingsManager, rt: &Arc<tokio::run
             let rt = Arc::clone(rt);
             std::thread::spawn(move || {
                 let command = COMMANDS_LIST.get()
-                    .and_then(|list| crate::app::find_command(&text, list, rt.handle()))
+                    .and_then(|list| crate::app::find_command(&text, None, list, rt.handle()))
                     .filter(|found| runs_remotely(found.cmd))
                     .map(|found| command_info(found.cmd));
                 ipc::send(IpcEvent::Found { request, command });

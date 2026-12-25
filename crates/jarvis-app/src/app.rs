@@ -2,10 +2,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, SystemTime};
 
-use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, commands::{self, matcher::{self, Found}, JCommandsList}, config, listener, recorder, stt, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
-use rand::seq::SliceRandom;
+use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, commands::{self, brands, by_sound::Sounds, matcher::{self, Found}, JCommandsList}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
+use once_cell::sync::OnceCell;
 
 use crate::should_stop;
+
+// what was said and whether other words may stand before the command
+type Said = (Sound, bool);
 
 static MUTED: AtomicBool = AtomicBool::new(false);
 
@@ -248,11 +251,18 @@ fn recognize_command(
             VadState::VoiceActive => {
                 // feed to STT
                 if let Some(mut recognized_voice) = stt::recognize(frame_buffer, false) {
+                    let sound = stt::listen_again();
+                    if let Some(sound) = &sound {
+                        info!("Vosk heard: {}", recognized_voice);
+                        recognized_voice = sound.text.clone();
+                    }
                     info!("Recognized voice: {}", recognized_voice);
                     
-                    ipc::send(IpcEvent::SpeechRecognized {
-                        text: recognized_voice.clone(),
-                    });
+                    if !recognized_voice.is_empty() {
+                        ipc::send(IpcEvent::SpeechRecognized {
+                            text: recognized_voice.clone(),
+                        });
+                    }
                     
                     recognized_voice = recognized_voice.to_lowercase();
                     
@@ -262,9 +272,14 @@ fn recognize_command(
 
                     // the first phrase is the call itself: it may hold words said before
                     // the name, or the name misheard. Nothing useful in it = just a call
+                    let words = |text: &str| text.split_whitespace().count();
+                    let said: Option<Said> = sound.map(|sound| match addressed {
+                        Some(rest) => (sound.skip_words(words(&recognized_voice) - words(rest)), false),
+                        None => (sound, first_recognition),
+                    });
                     let only_called = match addressed {
                         Some(rest) => rest.is_empty(),
-                        None => first_recognition && !is_known_command(&recognized_voice, rt),
+                        None => first_recognition && !is_known_command(&recognized_voice, said.as_ref(), rt),
                     };
                     first_recognition = false;
 
@@ -298,7 +313,7 @@ fn recognize_command(
                     }
                     
                     // execute command and check if we should chain
-                    let outcome = execute_command(&recognized_voice, rt);
+                    let outcome = execute_command(&recognized_voice, said.as_ref(), rt);
 
                     // misheard once: let the user repeat without calling again
                     if outcome == Outcome::NotFound {
@@ -362,18 +377,27 @@ fn process_text_command(text: &str, rt: &tokio::runtime::Runtime) {
     }
     
     // text commands never chain
-    execute_command(filtered, rt);
+    execute_command(filtered, None, rt);
 }
 
 
 // Find a command by what was said (or written from the phone)
 pub fn find_command<'a>(
     text: &str,
+    said: Option<&Said>,
     commands_list: &'a [JCommandsList],
     rt: &tokio::runtime::Handle,
 ) -> Option<Found<'a>> {
-    if let Some(found) = matcher::find(text, commands_list) {
-        return Some(found);
+    static SOUNDS: OnceCell<Sounds> = OnceCell::new();
+    let by_sound = || {
+        let (sound, any_start) = said?;
+        SOUNDS.get_or_init(|| Sounds::new(commands_list)).find(sound, *any_start, commands_list)
+    };
+    let found = matcher::find_sure(text, commands_list)
+        .or_else(by_sound)
+        .or_else(|| matcher::find_similar(text, commands_list));
+    if found.is_some() {
+        return found;
     }
 
     // the classifier always has some answer, so it is only a hint
@@ -392,8 +416,8 @@ enum Outcome {
     NotFound,
 }
 
-fn is_known_command(text: &str, rt: &tokio::runtime::Runtime) -> bool {
-    COMMANDS_LIST.get().is_some_and(|list| find_command(text, list, rt.handle()).is_some())
+fn is_known_command(text: &str, said: Option<&Said>, rt: &tokio::runtime::Runtime) -> bool {
+    COMMANDS_LIST.get().is_some_and(|list| find_command(text, said, list, rt.handle()).is_some())
 }
 
 // What was said after the name. None if the name was not said
@@ -405,7 +429,7 @@ fn after_wake_word<'a>(text: &'a str, wake_phrases: &[&str]) -> Option<&'a str> 
         let end = pos + text[pos..].find(word)? + word.len();
         pos = end;
 
-        let chars: Vec<char> = word.chars().collect();
+        let chars: Vec<char> = brands::word(word).chars().collect();
         let is_name = wake_phrases.iter().any(|phrase| {
             seqdiff::ratio(&phrase.chars().collect::<Vec<_>>(), &chars) >= config::VOSK_MIN_RATIO
         });
@@ -420,7 +444,7 @@ fn after_wake_word<'a>(text: &'a str, wake_phrases: &[&str]) -> Option<&'a str> 
 // after a long line (a joke) the assistant waits for the name again
 const LONG_SOUND: Duration = Duration::from_secs(8);
 
-fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> Outcome {
+fn execute_command(text: &str, said: Option<&Said>, rt: &tokio::runtime::Runtime) -> Outcome {
     let Some(commands_list) = COMMANDS_LIST.get() else {
         ipc::send(IpcEvent::Error { message: "Commands not loaded".to_string() });
         ipc::send(IpcEvent::Idle);
@@ -429,7 +453,7 @@ fn execute_command(text: &str, rt: &tokio::runtime::Runtime) -> Outcome {
 
     // several commands in one phrase: "сверни окна и сделай тише"
     let found = matcher::split(text, commands_list)
-        .or_else(|| find_command(text, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]));
+        .or_else(|| find_command(text, said, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]));
 
     let Some(found) = found else {
         info!("No command found for: {}", text);

@@ -5,6 +5,9 @@ use std::time::Duration;
 use std::process::{Child, Command};
 
 mod ahk;
+pub mod brands;
+#[cfg(feature = "jarvis_app")]
+pub mod by_sound;
 pub mod matcher;
 mod numbers;
 mod structs;

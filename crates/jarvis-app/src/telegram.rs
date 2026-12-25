@@ -59,7 +59,7 @@ impl Host for Assistant {
 
     fn find(&self, text: &str) -> Option<CommandInfo> {
         let list = COMMANDS_LIST.get()?;
-        let found = crate::app::find_command(text, list, &self.rt)?;
+        let found = crate::app::find_command(text, None, list, &self.rt)?;
         let pack = list.iter().find(|pack| pack.path == *found.path)?;
         runs_remotely(found.cmd).then(|| command_info(pack, found.cmd))
     }
