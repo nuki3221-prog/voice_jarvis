@@ -110,6 +110,24 @@ fn natural_phrases() {
 }
 
 #[test]
+fn stops_listening() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    let id = |text| super::matcher::find(text, &packs).map(|f| f.cmd.id.clone()).unwrap_or_default();
+
+    for text in ["не слушай", "слушай", "не слухи", "джарвис не слушай", "не слушай меня пожалуйста", "ну хватит", "тихо", "тихо молчи"] {
+        assert_eq!(id(text), "stop_listening", "{}", text);
+    }
+    for (text, expected) in [
+        ("слушай открой браузер", "browser_open"), ("тише", "volume_down"), ("погода", "weather"),
+        ("хватит играть", "steam_game_mode_close"), ("отмени действие", "edit_undo"), ("останови музыку", "media_stop"),
+        ("на сегодня хватит", "jarvis_terminate"), ("не открывай браузер", ""),
+    ] {
+        assert_eq!(id(text), expected, "{}", text);
+    }
+}
+
+#[test]
 fn several_commands_in_one_phrase() {
     let _ = crate::i18n::init("ru");
     let packs = load_packs();
