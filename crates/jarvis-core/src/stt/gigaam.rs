@@ -179,15 +179,9 @@ fn alike(letter: char) -> Vec<char> {
 // a word written with both alphabets becomes Russian
 fn one_alphabet(word: &str) -> String {
     let word = word.trim_matches('\'');
-    // "йюутубе", "йоутуб"
-    if let Some((start, ending)) = word.split_once("утуб") {
-        if start.chars().all(|c| "йюоу".contains(c)) && ending.chars().count() <= MAX_ENDING {
-            return format!("ютуб{}", ending);
-        }
-    }
     let latin = |c: char| c.is_ascii_alphabetic();
     if !(word.chars().any(latin) && word.chars().any(|c| c.is_alphabetic() && !latin(c))) {
-        return word.to_string();
+        return youtube(word).unwrap_or_else(|| word.to_string());
     }
     let word = russian_letters(word);
     // "в youtubе", "из discordа": a name with a Russian ending
@@ -197,7 +191,15 @@ fn one_alphabet(word: &str) -> String {
         .filter(|(_, ending)| ending.chars().count() <= MAX_ENDING)
         .min_by_key(|(_, ending)| ending.len())
         .map(|(russian, ending)| format!("{}{}", russian, ending))
+        .or_else(|| youtube(&word))
         .unwrap_or(word)
+}
+
+// "йюутубе", "йоутуб"
+fn youtube(word: &str) -> Option<String> {
+    let (start, ending) = word.split_once("утуб")?;
+    (start.chars().all(|c| "йюоу".contains(c)) && ending.chars().count() <= MAX_ENDING)
+        .then(|| format!("ютуб{}", ending))
 }
 
 const MAX_ENDING: usize = 3;
@@ -371,6 +373,7 @@ mod tests {
         assert_eq!(one_alphabet("йoutube"), "ютуб");
         assert_eq!(one_alphabet("youtube'"), "youtube");
         assert_eq!(one_alphabet("йюутубе"), "ютубе");
+        assert_eq!(one_alphabet("йюutub\u{435}"), "ютубе");
         assert_eq!(one_alphabet("discord\u{430}"), "дискорда");
         assert_eq!(one_alphabet("steam\u{435}"), "стиме");
         assert!(gap(&said("discord"), "дискорд", false) > -0.01);
