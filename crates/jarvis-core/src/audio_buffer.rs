@@ -30,6 +30,11 @@ impl AudioRingBuffer {
         self.buffer.drain(..).collect()
     }
     
+    // Everything that is kept, as one piece
+    pub fn samples(&self) -> Vec<i16> {
+        self.buffer.iter().flatten().copied().collect()
+    }
+    
     // Get frame count
     pub fn len(&self) -> usize {
         self.buffer.len()

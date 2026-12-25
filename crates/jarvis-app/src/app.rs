@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, SystemTime};
 
-use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, commands::{self, brands, by_sound::Sounds, matcher::{self, Found}, JCommandsList}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
+use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::MicPhrase, commands::{self, brands, by_sound::Sounds, matcher::{self, Found}, JCommandsList}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
 use once_cell::sync::OnceCell;
 
 use crate::should_stop;
@@ -11,6 +11,9 @@ use crate::should_stop;
 type Said = (Sound, bool);
 
 static MUTED: AtomicBool = AtomicBool::new(false);
+
+const CMD_MIC_OFF: &str = "mic_off";
+const CMD_MIC_ON: &str = "mic_on";
 
 pub fn is_muted() -> bool {
     MUTED.load(Ordering::SeqCst)
@@ -39,6 +42,9 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
     
     // ring buffer: keeps last 5 seconds of audio (pre-roll)
     let mut audio_buffer = AudioRingBuffer::new(5.0, frame_length, sample_rate);
+
+    let mut mic_phrase = MicPhrase::new();
+    let mut was_muted = false;
 
     // VAD state
     let mut vad_state = VadState::WaitingForVoice;
@@ -77,8 +83,19 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
 
         recorder::read_microphone(&mut frame_buffer);
 
-        // the microphone is read anyway, otherwise old sound would pile up
+        // the microphone is read anyway: one phrase turns it on again
         if is_muted() {
+            if !was_muted {
+                was_muted = true;
+                mic_phrase.reset();
+            }
+            // his own voice cannot turn it on
+            if audio::remaining().is_zero() && mic_phrase.hear(&frame_buffer) {
+                info!("The phrase that turns the microphone on");
+                set_muted(false);
+                voices::play_reply();
+                skip_own_voice(&mut frame_buffer);
+            }
             if vad_state == VadState::VoiceActive {
                 stt::reset_wake_recognizer();
                 stt::reset_speech_recognizer();
@@ -87,6 +104,7 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
             audio_buffer.clear();
             continue 'wake_word;
         }
+        was_muted = false;
 
         let processed = audio_processing::process(&frame_buffer);
         
@@ -503,6 +521,11 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
                 voices::play_for_command(&cmd.id, cmd.get_sounds(&i18n::get_language()).as_slice());
             }
             ipc::send(IpcEvent::CommandExecuted { id: cmd.id.clone(), success: true });
+            match cmd.id.as_str() {
+                CMD_MIC_OFF => set_muted(true),
+                CMD_MIC_ON => set_muted(false),
+                _ => {}
+            }
             if chain { Outcome::Chain } else { Outcome::Done }
         }
         Err(msg) => {

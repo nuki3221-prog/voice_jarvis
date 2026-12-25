@@ -1,0 +1,33 @@
+icon = "🎙"
+title.ru = "Микрофон"
+title.en = "Microphone"
+
+# after "mic_off" he hears nothing but the phrase of "mic_on", see mic_phrase.rs
+
+[[commands]]
+id = "mic_off"
+type = "stop_chaining"
+exact = true
+sounds.ru = ["mic_off"]
+phrases.ru = [
+    "отключи микрофон",
+    "выключи микрофон",
+    "отключить микрофон",
+    "выключить микрофон",
+    "отключение микрофона",
+    "деактивируй микрофон",
+    "вырубай микрофон",
+    "выруби микрофон",
+    "заглуши микрофон",
+    "отключи свой микрофон",
+    "выключи свой микрофон",
+    "отключи микрофон полностью",
+    "полностью отключи микрофон",
+]
+
+[[commands]]
+id = "mic_on"
+type = "voice"
+exact = true
+sounds.ru = ["reply1", "reply2", "reply3"]
+phrases.ru = ["запусти аудиоканал спутник"]

@@ -44,6 +44,7 @@ pub mod ipc;
 pub mod voices;
 
 pub mod audio_buffer;
+pub mod mic_phrase;
 
 #[cfg(feature = "lua")]
 pub mod lua;

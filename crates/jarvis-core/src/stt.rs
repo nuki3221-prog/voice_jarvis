@@ -12,6 +12,7 @@ pub use self::vosk::init_vosk;
 pub use self::vosk::recognize_wake_word;
 pub use self::vosk::recognize_speech;
 pub use self::vosk::reset_wake_recognizer;
+pub use self::vosk::{recognize_mic_phrase, reset_mic_phrase};
 
 // the phrase that is being said and the last finished one
 static SPOKEN: Mutex<Vec<i16>> = Mutex::new(Vec::new());

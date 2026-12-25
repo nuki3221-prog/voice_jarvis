@@ -3,7 +3,7 @@ use vosk::{DecodingState, Recognizer};
 use std::sync::Arc;
 use parking_lot::Mutex;
 
-use crate::{vosk_models, i18n, config, models};
+use crate::{vosk_models, i18n, config, mic_phrase, models};
 use crate::models::vosk::VoskModel;
 use crate::DB;
 
@@ -11,6 +11,7 @@ use crate::DB;
 static VOSK_MODEL: OnceCell<Arc<VoskModel>> = OnceCell::new();
 static WAKE_RECOGNIZER: OnceCell<Mutex<Recognizer>> = OnceCell::new();
 static SPEECH_RECOGNIZER: OnceCell<Mutex<Recognizer>> = OnceCell::new();
+static MIC_RECOGNIZER: OnceCell<Mutex<Recognizer>> = OnceCell::new();
 
 pub fn init_vosk() -> Result<(), String> {
     if VOSK_MODEL.get().is_some() {
@@ -43,6 +44,14 @@ pub fn init_vosk() -> Result<(), String> {
     speech_recognizer.set_max_alternatives(config::VOSK_SPEECH_RECOGNIZER_MAX_ALTERNATIVES);
     speech_recognizer.set_words(config::VOSK_SPEECH_RECOGNIZER_WORDS);
     speech_recognizer.set_partial_words(config::VOSK_SPEECH_PARTIAL_WORDS);
+
+    // the phrase is Russian, other models do not know its words
+    if lang == "ru" {
+        match Recognizer::new_with_grammar(&vosk.model, 16000.0, mic_phrase::GRAMMAR) {
+            Some(recognizer) => { MIC_RECOGNIZER.set(Mutex::new(recognizer)).ok(); }
+            None => warn!("The microphone cannot be turned on by voice"),
+        }
+    }
 
     VOSK_MODEL.set(vosk).map_err(|_| "Model already set")?;
     WAKE_RECOGNIZER.set(Mutex::new(wake_recognizer)).map_err(|_| "Wake recognizer already set")?;
@@ -99,6 +108,23 @@ pub fn reset_speech_recognizer() {
 
 pub fn reset_wake_recognizer() {
     if let Some(recognizer) = WAKE_RECOGNIZER.get() {
+        recognizer.lock().reset();
+    }
+}
+
+// what the phrase recognizer has understood so far
+pub fn recognize_mic_phrase(data: &[i16]) -> Option<String> {
+    let mut recognizer = MIC_RECOGNIZER.get()?.lock();
+    let text = match recognizer.accept_waveform(data) {
+        Ok(DecodingState::Finalized) => recognizer.result().single()?.text.to_string(),
+        Ok(DecodingState::Running) => recognizer.partial_result().partial.to_string(),
+        _ => return None,
+    };
+    (!text.is_empty()).then_some(text)
+}
+
+pub fn reset_mic_phrase() {
+    if let Some(recognizer) = MIC_RECOGNIZER.get() {
         recognizer.lock().reset();
     }
 }
