@@ -4,6 +4,7 @@ title.en = "Windows"
 
 [[commands]]
 id = "windows_minimize_all"
+means.ru = "убрать все окна, показать рабочий стол"
 type = "ahk"
 exe_path = "ahk/Roll up windows.ahk"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
@@ -29,6 +30,7 @@ phrases.ru = [
 
 [[commands]]
 id = "task_manager_open"
+means.ru = "что грузит компьютер, программа зависла"
 type = "ahk"
 exe_path = "ahk/Task manager open.ahk"
 sounds.ru = ["diagnostics", "diagnostics2", "diagnostics3", "ok1", "ok3"]
@@ -42,6 +44,7 @@ phrases.ru = [
 
 [[commands]]
 id = "screenshot"
+means.ru = "сфоткать экран"
 type = "ahk"
 exe_path = "ahk/screenshot.ahk"
 sounds.ru = ["image1", "image2", "image3", "image4", "ok3"]
@@ -56,6 +59,7 @@ phrases.ru = [
 
 [[commands]]
 id = "pc_lock"
+means.ru = "хозяин отходит, поставить пароль"
 type = "ahk"
 exe_path = "ahk/blocking.ahk"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
@@ -175,6 +179,7 @@ phrases.ru = [
 
 [[commands]]
 id = "window_maximize"
+means.ru = "окно на весь экран"
 type = "ahk"
 exe_path = "ahk/Window.ahk"
 exe_args = ["maximize"]
@@ -205,6 +210,7 @@ phrases.ru = [
 
 [[commands]]
 id = "explorer_open"
+means.ru = "файлы на компьютере, этот компьютер"
 type = "ahk"
 exe_path = "ahk/Open.ahk"
 exe_args = ["explorer.exe"]
@@ -223,6 +229,7 @@ phrases.ru = [
 
 [[commands]]
 id = "downloads_open"
+means.ru = "скачанные файлы"
 type = "ahk"
 exe_path = "ahk/Open.ahk"
 exe_args = ["shell:Downloads"]
@@ -259,6 +266,7 @@ phrases.ru = [
 
 [[commands]]
 id = "notepad_open"
+means.ru = "записать заметку, простой текст"
 type = "ahk"
 exe_path = "ahk/Open.ahk"
 exe_args = ["notepad.exe"]
@@ -363,6 +371,7 @@ phrases.ru = [
 
 [[commands]]
 id = "window_other_monitor"
+means.ru = "перекинуть окно на второй экран"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#+{Right}"]
@@ -501,6 +510,7 @@ phrases.ru = [
 
 [[commands]]
 id = "windows_search"
+means.ru = "найти файл или программу на этом компьютере"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#s"]
@@ -513,6 +523,7 @@ phrases.ru = [
 
 [[commands]]
 id = "screen_snip"
+means.ru = "скриншот части экрана"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#+s"]
@@ -549,6 +560,7 @@ phrases.ru = [
 
 [[commands]]
 id = "screen_record"
+means.ru = "записать видео с экрана"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#!r"]
@@ -562,6 +574,7 @@ phrases.ru = [
 
 [[commands]]
 id = "dictation_windows"
+means.ru = "печатать голосом"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#h"]
@@ -574,6 +587,7 @@ phrases.ru = [
 
 [[commands]]
 id = "magnifier_on"
+means.ru = "экранная лупа, увеличить кусок экрана"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["#{NumpadAdd}"]
@@ -598,6 +612,7 @@ phrases.ru = [
 
 [[commands]]
 id = "monitor_off"
+means.ru = "погасить экран"
 type = "ahk"
 exe_path = "ahk/Monitor off.ahk"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
@@ -611,6 +626,7 @@ phrases.ru = [
 
 [[commands]]
 id = "theme_dark"
+means.ru = "чёрный интерфейс, яркий белый режет глаза"
 type = "ahk"
 exe_path = "ahk/Theme.ahk"
 exe_args = ["dark"]
@@ -623,6 +639,7 @@ phrases.ru = [
 
 [[commands]]
 id = "theme_light"
+means.ru = "белый интерфейс"
 type = "ahk"
 exe_path = "ahk/Theme.ahk"
 exe_args = ["light"]
@@ -631,4 +648,44 @@ phrases.ru = [
     "светлая тема",
     "включи светлую тему",
     "сделай светлую тему",
+]
+
+[[commands]]
+id = "mouse_click"
+means.ru = "нажать туда, где сейчас курсор"
+type = "ahk"
+exe_path = "ahk/Keys.ahk"
+exe_args = ["{Click}"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "нажми левой кнопкой мыши",
+    "кликни мышкой",
+    "кликни",
+    "нажми мышкой",
+]
+
+[[commands]]
+id = "mouse_right_click"
+means.ru = "открыть меню под курсором"
+type = "ahk"
+exe_path = "ahk/Keys.ahk"
+exe_args = ["{Click right}"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "нажми правой кнопкой мыши",
+    "правый клик",
+    "кликни правой кнопкой",
+]
+
+[[commands]]
+id = "mouse_double_click"
+means.ru = "открыть файл под курсором"
+type = "ahk"
+exe_path = "ahk/Keys.ahk"
+exe_args = ["{Click 2}"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "двойной клик",
+    "кликни два раза",
+    "нажми мышкой два раза",
 ]

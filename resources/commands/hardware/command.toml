@@ -6,6 +6,7 @@ title.en = "Hardware"
 
 [[commands]]
 id = "check_computer"
+means.ru = "компьютер тормозит, как дела у компьютера"
 type = "voice"
 phrases.ru = [
     "проверь компьютер",
@@ -36,6 +37,7 @@ phrases.ru = [
 
 [[commands]]
 id = "check_problems"
+means.ru = "что-то сломалось или не работает"
 type = "voice"
 phrases.ru = [
     "есть ли проблемы",
@@ -64,6 +66,7 @@ phrases.ru = [
 
 [[commands]]
 id = "check_memory"
+means.ru = "оперативная память"
 type = "voice"
 phrases.ru = [
     "проверь память",
@@ -77,6 +80,7 @@ phrases.ru = [
 
 [[commands]]
 id = "check_cpu"
+means.ru = "проц, нагрузка процессора"
 type = "voice"
 phrases.ru = [
     "проверь процессор",
@@ -91,6 +95,7 @@ phrases.ru = [
 
 [[commands]]
 id = "check_gpu"
+means.ru = "видюха, нагрузка видеокарты"
 type = "voice"
 phrases.ru = [
     "проверь видеокарту",
@@ -105,6 +110,7 @@ phrases.ru = [
 
 [[commands]]
 id = "check_heat"
+means.ru = "температура, не перегрелся ли"
 type = "voice"
 phrases.ru = [
     "есть ли перегрев",
@@ -130,6 +136,7 @@ phrases.ru = [
 
 [[commands]]
 id = "check_disks"
+means.ru = "сколько места на диске"
 type = "voice"
 phrases.ru = [
     "проверь диски",

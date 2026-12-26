@@ -28,6 +28,7 @@ heard.ru = [
 
 [[commands]]
 id = "jarvis_insult"
+means.ru = "хозяин ругает или обзывает Джарвиса"
 type = "voice"
 sounds.ru = ["stupid", "stupid2", "stupid3"]
 
@@ -40,6 +41,7 @@ phrases.ru = [
 
 [[commands]]
 id = "jarvis_joke"
+means.ru = "рассмешить"
 type = "voice"
 sounds.ru = ["joke1", "joke2", "joke3", "joke4", "joke5"]
 
@@ -106,6 +108,7 @@ phrases.ru = [
 
 [[commands]]
 id = "jarvis_folder"
+means.ru = "папка программы Джарвис"
 type = "ahk"
 exe_path = "ahk/Open folder.ahk"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
@@ -119,6 +122,7 @@ phrases.ru = [
 
 [[commands]]
 id = "jarvis_commands"
+means.ru = "что ты умеешь"
 type = "ahk"
 exe_path = "ahk/Open folder.ahk"
 exe_args = ["resources\\commands"]

@@ -4,6 +4,7 @@ title.en = "Timer and time"
 
 [[commands]]
 id = "timer_minutes"
+means.ru = "засечь минуты, будильник через минуты"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "min"]
@@ -25,6 +26,7 @@ phrases.ru = [
 
 [[commands]]
 id = "remind_minutes"
+means.ru = "напомнить о деле через минуты"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "min", "{text}"]
@@ -37,6 +39,7 @@ phrases.ru = [
 
 [[commands]]
 id = "timer_hours"
+means.ru = "разбудить через несколько часов"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "hour"]
@@ -58,6 +61,7 @@ phrases.ru = [
 
 [[commands]]
 id = "remind_hours"
+means.ru = "напомнить о деле через часы"
 type = "ahk"
 exe_path = "ahk/Timer.ahk"
 exe_args = ["{number}", "hour", "{text}"]
@@ -165,6 +169,7 @@ phrases.ru = [
 
 [[commands]]
 id = "show_battery"
+means.ru = "заряд батареи"
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
 exe_args = ["battery"]
@@ -177,6 +182,7 @@ phrases.ru = [
 
 [[commands]]
 id = "flip_coin"
+means.ru = "орёл или решка"
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
 exe_args = ["coin"]

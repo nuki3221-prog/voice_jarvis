@@ -4,6 +4,7 @@ title.en = "Settings and system"
 
 [[commands]]
 id = "wifi_settings"
+means.ru = "подключиться к вайфаю"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:network-wifi"]
@@ -19,6 +20,7 @@ phrases.ru = [
 
 [[commands]]
 id = "network_settings"
+means.ru = "интернет не работает, проблемы с сетью"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:network"]
@@ -34,6 +36,7 @@ phrases.ru = [
 
 [[commands]]
 id = "bluetooth_settings"
+means.ru = "подключить беспроводные наушники, блютуз, синий зуб"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:bluetooth"]
@@ -55,6 +58,7 @@ phrases.ru = [
 
 [[commands]]
 id = "display_settings"
+means.ru = "яркость и разрешение экрана, экран слишком тёмный или яркий"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:display"]
@@ -70,6 +74,7 @@ phrases.ru = [
 
 [[commands]]
 id = "sound_settings"
+means.ru = "выбрать устройство звука"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:sound"]
@@ -82,6 +87,7 @@ phrases.ru = [
 
 [[commands]]
 id = "update_settings"
+means.ru = "обновить Windows"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:windowsupdate"]
@@ -97,6 +103,7 @@ phrases.ru = [
 
 [[commands]]
 id = "apps_settings"
+means.ru = "удалить программу"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:appsfeatures"]
@@ -112,6 +119,7 @@ phrases.ru = [
 
 [[commands]]
 id = "theme_settings"
+means.ru = "сменить обои и цвета"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:personalization"]
@@ -139,6 +147,7 @@ phrases.ru = [
 
 [[commands]]
 id = "storage_settings"
+means.ru = "память диска, освободить место"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:storagesense"]
@@ -232,6 +241,7 @@ phrases.ru = [
 
 [[commands]]
 id = "device_manager"
+means.ru = "драйверы и устройства"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["devmgmt.msc"]
@@ -298,6 +308,7 @@ phrases.ru = [
 
 [[commands]]
 id = "resource_monitor"
+means.ru = "подробная нагрузка компьютера"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["resmon.exe"]

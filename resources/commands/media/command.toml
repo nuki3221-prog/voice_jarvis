@@ -4,6 +4,7 @@ title.en = "Music and video"
 
 [[commands]]
 id = "media_play_pause"
+means.ru = "остановить или продолжить то, что играет"
 type = "ahk"
 exe_path = "ahk/Media.ahk"
 exe_args = ["play"]
@@ -22,6 +23,7 @@ phrases.ru = [
 
 [[commands]]
 id = "media_next"
+means.ru = "другая песня, эта надоела"
 type = "ahk"
 exe_path = "ahk/Media.ahk"
 exe_args = ["next"]
@@ -61,6 +63,7 @@ phrases.ru = [
 
 [[commands]]
 id = "media_stop"
+means.ru = "заглушить музыку"
 type = "ahk"
 exe_path = "ahk/Media.ahk"
 exe_args = ["stop"]
@@ -74,6 +77,7 @@ phrases.ru = [
 
 [[commands]]
 id = "music_open"
+means.ru = "включить музыку, песни, музон"
 type = "ahk"
 exe_path = "ahk/Music.ahk"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
@@ -127,6 +131,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_forward"
+means.ru = "перемотать видео дальше, пропустить рекламу"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Right 2}"]
@@ -140,6 +145,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_back"
+means.ru = "перемотать видео назад, повторить момент"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Left 2}"]
@@ -200,6 +206,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_faster"
+means.ru = "видео быстрее"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["+."]

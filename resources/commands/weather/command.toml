@@ -4,6 +4,7 @@ title.en = "Weather"
 
 [[commands]]
 id = "weather"
+means.ru = "что на улице, холодно ли, брать ли зонт"
 type = "ahk"
 exe_path = "ahk/Weather.ahk"
 sounds.ru = ["weather1", "weather2", "ok1", "ok3"]
@@ -28,6 +29,7 @@ phrases.en = ["what's the weather", "weather"]
 
 [[commands]]
 id = "weather_city"
+means.ru = "погода в названном городе"
 type = "ahk"
 exe_path = "../browser/ahk/Search.ahk"
 exe_args = ["https://www.google.com/search?q=погода+", "{text}"]

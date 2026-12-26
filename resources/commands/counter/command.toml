@@ -4,6 +4,7 @@ title.en = "Counter"
 
 [[commands]]
 id = "counter"
+means.ru = "сколько раз хозяин сказал слово счётчик, не калькулятор"
 type = "lua"
 script = "script.lua"
 sandbox = "standard"

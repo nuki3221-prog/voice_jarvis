@@ -288,6 +288,7 @@ phrases.ru = [
 
 [[commands]]
 id = "zoom_in"
+means.ru = "приблизить страницу, мелкий текст"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^{=}"]
@@ -300,6 +301,7 @@ phrases.ru = [
 
 [[commands]]
 id = "zoom_out"
+means.ru = "отдалить страницу"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^{-}"]

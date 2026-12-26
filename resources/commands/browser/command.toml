@@ -4,6 +4,7 @@ title.en = "Browser"
 
 [[commands]]
 id = "browser_open"
+means.ru = "интернет, хром"
 type = "ahk"
 exe_path = "ahk/Run browser.ahk"
 sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
@@ -96,6 +97,7 @@ heard.ru = [
 
 [[commands]]
 id = "youtube_open"
+means.ru = "просто открыть ютуб, посмотреть видео без темы"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.youtube.com"]
@@ -126,6 +128,7 @@ heard.ru = [
 
 [[commands]]
 id = "mail_open"
+means.ru = "почта, письма"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://mail.google.com"]
@@ -145,6 +148,7 @@ heard.ru = [
 
 [[commands]]
 id = "translator_open"
+means.ru = "сайт переводчика, без текста для перевода"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://translate.google.com"]
@@ -177,6 +181,7 @@ phrases.ru = [
 
 [[commands]]
 id = "twitch_open"
+means.ru = "смотреть стримы"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.twitch.tv"]
@@ -249,6 +254,7 @@ phrases.ru = [
 
 [[commands]]
 id = "maps_open"
+means.ru = "карты без указания места"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.google.com/maps"]
@@ -256,6 +262,7 @@ sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok
 phrases.ru = [
     "открой карты",
     "найди на карте",
+    "найди на картах",
     "покажи карту",
     "запусти карты",
     "включи карты",
@@ -281,6 +288,7 @@ phrases.ru = [
 
 [[commands]]
 id = "avito_open"
+means.ru = "объявления, купить или продать подержанное"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.avito.ru"]
@@ -300,6 +308,7 @@ heard.ru = [
 
 [[commands]]
 id = "ozon_open"
+means.ru = "купить что-то в интернет-магазине"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.ozon.ru"]
@@ -313,6 +322,7 @@ phrases.ru = [
 
 [[commands]]
 id = "wildberries_open"
+means.ru = "купить одежду или вещи в интернет-магазине"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://www.wildberries.ru"]
@@ -367,6 +377,7 @@ heard.ru = [
 
 [[commands]]
 id = "news_open"
+means.ru = "что происходит в мире"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://news.google.com"]
@@ -383,6 +394,7 @@ phrases.ru = [
 
 [[commands]]
 id = "google_calendar_open"
+means.ru = "расписание, встречи, планы"
 type = "ahk"
 exe_path = "ahk/Run website.ahk"
 exe_args = ["https://calendar.google.com"]
@@ -397,6 +409,7 @@ phrases.ru = [
 
 [[commands]]
 id = "search_google"
+means.ru = "найти в интернете, вопрос о мире, людях, ценах, фактах"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://www.google.com/search?q=", "{text}"]
@@ -420,6 +433,7 @@ heard.ru = [
 
 [[commands]]
 id = "search_youtube"
+means.ru = "найти видео, ролик, клип, видос на какую-то тему"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://www.youtube.com/results?search_query=", "{text}"]
@@ -454,18 +468,43 @@ heard.ru = [
 
 [[commands]]
 id = "search_maps"
+means.ru = "найти место, адрес, заведение рядом, как доехать"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://www.google.com/maps/search/", "{text}"]
 sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
 phrases.ru = [
     "найди на карте {text}",
+    "найди на картах {text}",
+    "найди в картах {text}",
+    "найди в гугл картах {text}",
+    "найди на гугл картах {text}",
+    "поищи на карте {text}",
+    "поищи на картах {text}",
+    "поищи в картах {text}",
     "покажи на карте {text}",
+    "покажи на картах {text}",
+    "покажи в картах {text}",
+    "открой на карте {text}",
+    "открой на картах {text}",
+    "открой в картах {text}",
+    "найди {text} на карте",
+    "найди {text} на картах",
+    "найди {text} в картах",
+    "покажи {text} на карте",
+    "покажи {text} на картах",
+    "найди ближайший {text}",
+    "найди ближайшую {text}",
+    "найди ближайшее {text}",
+    "найди ближайшие {text}",
+    "на карте {text}",
+    "на картах {text}",
     "где находится {text}",
 ]
 
 [[commands]]
 id = "search_wikipedia"
+means.ru = "найти в википедии, вики"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://ru.wikipedia.org/w/index.php?search=", "{text}"]
@@ -477,6 +516,7 @@ phrases.ru = [
 
 [[commands]]
 id = "translate_text"
+means.ru = "перевести слово или фразу"
 type = "ahk"
 exe_path = "ahk/Search.ahk"
 exe_args = ["https://translate.google.com/?sl=auto&tl=en&op=translate&text=", "{text}"]
@@ -514,6 +554,7 @@ phrases.ru = [
 
 [[commands]]
 id = "tab_refresh"
+means.ru = "перезагрузить страницу, сайт завис"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["{F5}"]
@@ -527,6 +568,7 @@ phrases.ru = [
 
 [[commands]]
 id = "tab_close"
+means.ru = "закрыть страницу или сайт"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^w"]
@@ -554,6 +596,7 @@ heard.ru = [
 
 [[commands]]
 id = "tab_reopen"
+means.ru = "вернуть случайно закрытую вкладку"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^+t"]
@@ -607,6 +650,7 @@ phrases.ru = [
 
 [[commands]]
 id = "browser_incognito"
+means.ru = "открыть сайт тайно, без истории"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^+n"]
@@ -631,6 +675,7 @@ phrases.ru = [
 
 [[commands]]
 id = "browser_downloads"
+means.ru = "скачанное в браузере"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^j"]
@@ -642,6 +687,7 @@ phrases.ru = [
 
 [[commands]]
 id = "browser_bookmark"
+means.ru = "запомнить, сохранить сайт"
 type = "ahk"
 exe_path = "ahk/Browser keys.ahk"
 exe_args = ["^d"]

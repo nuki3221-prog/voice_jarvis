@@ -4,6 +4,7 @@ title.en = "Stop listening"
 
 [[commands]]
 id = "stop_listening"
+means.ru = "помолчи, тихо, перестань слушать"
 type = "stop_chaining"
 sounds.ru = ["thanks", "ok1"]
 

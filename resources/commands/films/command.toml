@@ -33,6 +33,7 @@ phrases.ru = [
 
 [[commands]]
 id = "hdrezka_open"
+means.ru = "смотреть кино, фильмы и сериалы"
 type = "ahk"
 exe_path = "../browser/ahk/Run website.ahk"
 exe_args = ["https://www.rezka.ag"]

@@ -7,6 +7,7 @@ title.en = "Microphone"
 
 [[commands]]
 id = "mic_off"
+means.ru = "совсем выключить микрофон"
 type = "stop_chaining"
 sounds.ru = ["mic_off"]
 phrases.ru = [

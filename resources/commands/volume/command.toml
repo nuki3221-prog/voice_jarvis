@@ -4,6 +4,7 @@ title.en = "Sound"
 
 [[commands]]
 id = "volume_mute"
+means.ru = "совсем без звука"
 type = "ahk"
 exe_path = "ahk/Mute volume.ahk"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
@@ -77,6 +78,7 @@ phrases.ru = [
 
 [[commands]]
 id = "volume_down"
+means.ru = "слишком громко, убавить, сколько не сказано"
 type = "ahk"
 exe_path = "ahk/Set sound.ahk"
 exe_args = ["-10"]
@@ -96,6 +98,7 @@ phrases.ru = [
 
 [[commands]]
 id = "volume_up"
+means.ru = "плохо слышно, громче, сколько не сказано"
 type = "ahk"
 exe_path = "ahk/Set sound.ahk"
 exe_args = ["+10"]
@@ -117,6 +120,7 @@ phrases.ru = [
 
 [[commands]]
 id = "volume_level"
+means.ru = "поставить громкость на названное число процентов"
 type = "ahk"
 exe_path = "ahk/Set sound.ahk"
 exe_args = ["{number}"]
@@ -148,6 +152,7 @@ heard.ru = [
 
 [[commands]]
 id = "volume_up_by"
+means.ru = "прибавить на названное число"
 type = "ahk"
 exe_path = "ahk/Set sound.ahk"
 exe_args = ["+{number}"]
@@ -161,6 +166,7 @@ phrases.ru = [
 
 [[commands]]
 id = "volume_down_by"
+means.ru = "убавить на названное число"
 type = "ahk"
 exe_path = "ahk/Set sound.ahk"
 exe_args = ["-{number}"]
@@ -177,6 +183,7 @@ heard.ru = [
 
 [[commands]]
 id = "sound_headphones"
+means.ru = "звук в наушники, в уши"
 type = "ahk"
 exe_path = "ahk/Output device.ahk"
 exe_args = ["headphones"]
@@ -191,6 +198,7 @@ phrases.ru = [
 
 [[commands]]
 id = "sound_speakers"
+means.ru = "звук в колонки, динамики"
 type = "ahk"
 exe_path = "ahk/Output device.ahk"
 exe_args = ["speakers"]

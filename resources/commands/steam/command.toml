@@ -4,6 +4,7 @@ title.en = "Games and Steam"
 
 [[commands]]
 id = "steam_game_mode"
+means.ru = "режим для игр на весь экран"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["open/bigpicture"]
@@ -21,6 +22,7 @@ phrases.ru = [
 
 [[commands]]
 id = "steam_game_mode_close"
+means.ru = "закончить игровую сессию"
 type = "ahk"
 exe_path = "ahk/Close steam.ahk"
 exe_args = ["bigpicture"]
@@ -80,6 +82,7 @@ heard.ru = [
 
 [[commands]]
 id = "steam_open"
+means.ru = "поиграть, игры"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["open/main"]
@@ -112,6 +115,7 @@ phrases.ru = [
 
 [[commands]]
 id = "steam_library"
+means.ru = "мои игры"
 type = "ahk"
 exe_path = "ahk/Open steam.ahk"
 exe_args = ["open/games"]

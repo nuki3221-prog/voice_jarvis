@@ -4,6 +4,7 @@ title.en = "Folders"
 
 [[commands]]
 id = "documents_open"
+means.ru = "папка с документами"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:Personal"]
@@ -17,6 +18,7 @@ phrases.ru = [
 
 [[commands]]
 id = "pictures_open"
+means.ru = "папка с фотографиями, фотки"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:My Pictures"]
@@ -32,6 +34,7 @@ phrases.ru = [
 
 [[commands]]
 id = "videos_open"
+means.ru = "папка с видеофайлами"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:My Video"]
@@ -71,6 +74,7 @@ phrases.ru = [
 
 [[commands]]
 id = "trash_open"
+means.ru = "посмотреть корзину, мусорку"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:RecycleBinFolder"]
@@ -82,6 +86,7 @@ phrases.ru = [
 
 [[commands]]
 id = "screenshots_open"
+means.ru = "папка со скриншотами"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:Screenshots"]
@@ -95,6 +100,7 @@ phrases.ru = [
 
 [[commands]]
 id = "startup_open"
+means.ru = "что запускается вместе с компьютером"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:Startup"]
@@ -108,6 +114,7 @@ phrases.ru = [
 
 [[commands]]
 id = "programs_folder_open"
+means.ru = "список установленных программ, чтобы запустить"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["shell:AppsFolder"]

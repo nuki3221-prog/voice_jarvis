@@ -4,6 +4,7 @@ title.en = "VPN"
 
 [[commands]]
 id = "vpn_connect"
+means.ru = "спрятать айпи, зайти на заблокированный сайт"
 type = "ahk"
 exe_path = "ahk/VPN.ahk"
 exe_args = ["connect"]

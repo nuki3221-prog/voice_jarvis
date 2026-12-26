@@ -4,6 +4,7 @@ title.en = "Programs"
 
 [[commands]]
 id = "discord_open"
+means.ru = "голосовой чат с друзьями"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Discord"]
@@ -50,6 +51,7 @@ heard.ru = [
 
 [[commands]]
 id = "telegram_open"
+means.ru = "мессенджер, написать кому-то сообщение"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Telegram Desktop|Telegram"]
@@ -160,6 +162,7 @@ heard.ru = [
 
 [[commands]]
 id = "obs_open"
+means.ru = "стрим, трансляция, запись игр"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "OBS Studio"]
@@ -230,6 +233,7 @@ heard.ru = [
 
 [[commands]]
 id = "vlc_open"
+means.ru = "проигрыватель видеофайлов"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "VLC media player"]
@@ -260,6 +264,7 @@ phrases.ru = [
 
 [[commands]]
 id = "photoshop_open"
+means.ru = "редактировать картинки и фото"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Adobe Photoshop"]
@@ -284,6 +289,7 @@ phrases.ru = [
 
 [[commands]]
 id = "after_effects_open"
+means.ru = "анимация и эффекты для видео"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Adobe After Effects"]
@@ -360,6 +366,7 @@ heard.ru = [
 
 [[commands]]
 id = "davinci_open"
+means.ru = "монтаж видео"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "DaVinci Resolve"]
@@ -412,6 +419,7 @@ heard.ru = [
 
 [[commands]]
 id = "maya_open"
+means.ru = "3D моделирование"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Maya 2027|Autodesk Maya|Maya"]
@@ -448,6 +456,7 @@ phrases.ru = [
 
 [[commands]]
 id = "cinema4d_open"
+means.ru = "3D моделирование"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Cinema 4D|Maxon Cinema"]
@@ -494,6 +503,7 @@ heard.ru = [
 
 [[commands]]
 id = "houdini_open"
+means.ru = "3D эффекты и симуляции"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Houdini"]
@@ -518,6 +528,7 @@ phrases.ru = [
 
 [[commands]]
 id = "substance_painter_open"
+means.ru = "текстуры для 3D"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Substance 3D Painter|Substance Painter"]
@@ -652,6 +663,7 @@ heard.ru = [
 
 [[commands]]
 id = "topaz_open"
+means.ru = "улучшить качество видео или фото"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Topaz Photo"]
@@ -676,6 +688,7 @@ phrases.ru = [
 
 [[commands]]
 id = "pureref_open"
+means.ru = "доска с референсами"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "PureRef"]
@@ -722,6 +735,7 @@ heard.ru = [
 
 [[commands]]
 id = "acrobat_open"
+means.ru = "документы PDF"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Adobe Acrobat"]
@@ -746,6 +760,7 @@ phrases.ru = [
 
 [[commands]]
 id = "vscode_open"
+means.ru = "программировать, писать код"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Visual Studio Code"]
@@ -828,6 +843,7 @@ heard.ru = [
 
 [[commands]]
 id = "chatgpt_open"
+means.ru = "нейросеть ChatGPT, GPT, только если назвали её"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "ChatGPT", "https://chatgpt.com"]
@@ -924,6 +940,7 @@ heard.ru = [
 
 [[commands]]
 id = "claude_open"
+means.ru = "нейросеть, искусственный интеллект, ИИ, чат с ботом, если название не сказано"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Claude", "https://claude.ai"]
@@ -939,6 +956,7 @@ phrases.ru = [
 
 [[commands]]
 id = "gemini_open"
+means.ru = "нейросеть Google Gemini"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Gemini", "https://gemini.google.com"]
@@ -951,6 +969,7 @@ phrases.ru = [
 
 [[commands]]
 id = "word_open"
+means.ru = "писать текст, документ"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Word"]
@@ -1009,6 +1028,7 @@ phrases.ru = [
 
 [[commands]]
 id = "nvidia_open"
+means.ru = "настройки и драйвер видеокарты"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "NVIDIA App"]
@@ -1061,6 +1081,7 @@ heard.ru = [
 
 [[commands]]
 id = "voicemeeter_open"
+means.ru = "микшер звука"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Voicemeeter"]
@@ -1107,6 +1128,7 @@ heard.ru = [
 
 [[commands]]
 id = "g_hub_open"
+means.ru = "настройки мыши и клавиатуры Logitech"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Logitech G HUB"]
@@ -1146,6 +1168,7 @@ phrases.ru = [
 
 [[commands]]
 id = "sharex_open"
+means.ru = "программа для скриншотов"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "ShareX"]
@@ -1180,6 +1203,7 @@ heard.ru = [
 
 [[commands]]
 id = "store_open"
+means.ru = "магазин приложений Windows"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Microsoft Store"]
@@ -1234,6 +1258,7 @@ phrases.ru = [
 
 [[commands]]
 id = "zona_open"
+means.ru = "скачивать фильмы и сериалы"
 type = "ahk"
 exe_path = "ahk/App.ahk"
 exe_args = ["open", "Zona"]
