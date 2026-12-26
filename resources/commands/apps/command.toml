@@ -1516,3 +1516,16 @@ phrases.ru = [
     "выключи доту",
     "выйди из доты",
 ]
+
+[[commands]]
+id = "close_by_name"
+means.ru = "закрыть по имени открытую программу или игру, для которой нет своей команды"
+type = "ahk"
+exe_path = "ahk/App.ahk"
+exe_args = ["say", "{text}"]
+sounds.ru = ["close1", "close2", "close3", "close4"]
+phrases.ru = [
+    "закрой {text}",
+    "закрой игру",
+    "выйди из {text}",
+]

@@ -30,7 +30,7 @@ version = "0.30"
 features = []
 
 [target.'cfg(target_os = "windows")'.dependencies]
-winapi = { version = "0.3", features = ["winuser", "synchapi", "winbase", "winerror", "jobapi2", "winnt"] }
+winapi = { version = "0.3", features = ["winuser", "synchapi", "winbase", "winerror", "jobapi2", "winnt", "winver", "dwmapi", "errhandlingapi", "handleapi", "processthreadsapi", "minwindef", "windef"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"

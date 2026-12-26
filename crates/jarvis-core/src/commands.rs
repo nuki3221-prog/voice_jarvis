@@ -9,6 +9,7 @@ pub mod brands;
 #[cfg(feature = "jarvis_app")]
 pub mod by_sound;
 pub mod matcher;
+pub mod names;
 mod numbers;
 mod structs;
 #[cfg(test)]

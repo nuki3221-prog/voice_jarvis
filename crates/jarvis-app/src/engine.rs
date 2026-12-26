@@ -90,6 +90,9 @@ fn run(id: &str, text: Option<&str>) -> Result<(), String> {
     if id == CMD_RESTART {
         return Ok(());
     }
+    if id == crate::app::CMD_CLOSE {
+        return crate::app::close_by_name(text.unwrap_or_default()).map(|_| ());
+    }
     crate::app::change_own_volume(id);
     let slots = text.map(|text| matcher::slots(text, cmd));
 

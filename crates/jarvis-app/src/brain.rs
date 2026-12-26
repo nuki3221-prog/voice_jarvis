@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use jarvis_core::{commands::{self, matcher::{self, Found}, JCommand, JCommandsList}, i18n, APP_DIR};
+use jarvis_core::{commands::{self, matcher::{self, Found}, names, JCommand, JCommandsList}, i18n, APP_DIR};
 use once_cell::sync::{Lazy, OnceCell};
 use parking_lot::Mutex;
 use serde_json::{json, Value};
@@ -192,9 +192,13 @@ impl Brain {
     }
 
     fn ask(&self, text: &str, patience: Duration) -> Result<Guess, String> {
+        self.ask_with(text, &self.grammar, patience)
+    }
+
+    fn ask_with(&self, text: &str, grammar: &str, patience: Duration) -> Result<Guess, String> {
         let answer = self.post("/completion", &json!({
             "prompt": format!("{}{}{}", self.prompt.0, text, self.prompt.1),
-            "n_predict": 60, "temperature": 0, "grammar": self.grammar, "n_probs": 1, "cache_prompt": true,
+            "n_predict": 60, "temperature": 0, "grammar": grammar, "n_probs": 1, "cache_prompt": true,
         }), patience)?;
         parse(&answer).ok_or_else(|| "strange answer".into())
     }
@@ -228,6 +232,22 @@ fn guess(text: &str) -> Option<Guess> {
     }
     *last = Some((text.to_string(), found.clone()));
     found
+}
+
+// Which of the open programs is he asked to close? It can answer only with a number from the list
+pub fn choose_open(text: &str, programs: &[String]) -> Option<usize> {
+    const SURE: f64 = 0.85;
+    let brain = BRAIN.get().filter(|_| !programs.is_empty())?;
+    // the beginning stays the same, so the long list of commands is not read again
+    let list = programs.iter().enumerate().map(|(i, name)| format!("{}. {}", i + 1, name)).collect::<Vec<_>>().join("\n");
+    let question = format!("{}\n\nСейчас команду не выбирай. Открыты программы:\n{}\n\nКакую из этих программ хозяин просит закрыть? \
+        Он может назвать её по-русски, сокращённо или описать. Ответь её номером. Если он говорит о том, чего в этом списке нет, ответь none.", text, list);
+    let numbers = (1..=programs.len()).map(|n| format!("\"{}\"", n)).collect::<Vec<_>>().join(" | ");
+    let start = Instant::now();
+    let guess = brain.ask_with(&question, &format!("root ::= {} | \"{}\"", numbers, NONE), PATIENCE)
+        .map_err(|e| warn!("Which program is '{}': {}", text, e)).ok()?;
+    info!("Which program: '{}' -> {} ({:.2}, {} ms)", text, guess.id, guess.sure, start.elapsed().as_millis());
+    guess.id.parse::<usize>().ok().filter(|n| guess.sure >= SURE && (1..=programs.len()).contains(n)).map(|n| n - 1)
 }
 
 // `addressed`: said to him for sure. Without the name it may be any talk in the room
@@ -297,6 +317,15 @@ pub fn ask_file(file: &str) -> Result<(), String> {
     println!("Ready in {} s", started.elapsed().as_secs());
     let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
     for line in text.trim_start_matches('\u{feff}').lines().map(str::trim).filter(|l| !l.is_empty()) {
+        // "закрой ведьмака | Blender; The Witcher 3": which of these programs
+        if let Some((said, open)) = line.split_once(" | ") {
+            let open: Vec<String> = open.split("; ").map(str::to_string).collect();
+            let by_words = names::closing(said).map(|c| names::choose(&c.name, &open.iter().map(|n| vec![n.clone()]).collect::<Vec<_>>())).unwrap_or_default();
+            let how = if by_words.is_empty() { "meaning" } else { "words" };
+            let chosen = by_words.first().copied().or_else(|| choose_open(said, &open));
+            println!("{}\t{}\t{}", said, chosen.map_or("-", |i| &open[i]), how);
+            continue;
+        }
         let line = line.to_lowercase();
         let start = Instant::now();
         let by_words = crate::app::find_command(&line, None, list, rt.handle()).map(|f| f.cmd.id.clone());

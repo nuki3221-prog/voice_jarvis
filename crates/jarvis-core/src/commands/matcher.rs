@@ -49,6 +49,11 @@ fn strip_fillers(text: &str, lang: &str) -> String {
     words.join(" ")
 }
 
+// ready to be compared: small letters, no "пожалуйста"
+pub fn clean(text: &str) -> String {
+    strip_fillers(&normalize(text), &i18n::get_language())
+}
+
 fn compact(text: &str) -> String {
     text.replace(' ', "")
 }
@@ -76,6 +81,8 @@ pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<
     let short = strip_fillers(&full, &lang);
 
     let all = || commands.iter().flat_map(|pack| pack.commands.iter().map(move |cmd| (&pack.path, cmd)));
+    // "закрой {text}" would take everything, it has its own search among the open programs
+    let with_gap = |cmd: &JCommand| cmd.id != "close_by_name";
     let plain = |(path, cmd)| Found { path, cmd, slots: Slots::new() };
 
     for text in [&full, &short] {
@@ -96,7 +103,7 @@ pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<
             return Some(plain(found));
         }
 
-        let best = all()
+        let best = all().filter(|(_, cmd)| with_gap(cmd))
             .filter_map(|(path, cmd)| fill(text, cmd, &lang).map(|(score, slots)| (score, Found { path, cmd, slots })))
             .max_by_key(|(score, _)| *score);
         if let Some((_, found)) = best {

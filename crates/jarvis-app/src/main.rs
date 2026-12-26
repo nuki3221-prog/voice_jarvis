@@ -36,6 +36,7 @@ mod single_instance;
 mod engine;
 mod listen;
 mod brain;
+mod programs;
 
 static SHOULD_STOP: AtomicBool = AtomicBool::new(false);
 
@@ -46,6 +47,16 @@ fn main() -> Result<(), String> {
 
     if let Some(file) = std::env::args().skip_while(|arg| arg != "--ask").nth(1) {
         return brain::ask_file(&file);
+    }
+
+    // "--programs": what can be closed by name now. "--close блендер" closes it
+    if std::env::args().any(|arg| arg == "--programs") {
+        programs::open().iter().for_each(|program| println!("{:?}", program));
+        return Ok(());
+    }
+    if let Some(name) = std::env::args().skip_while(|arg| arg != "--close").nth(1) {
+        i18n::init("ru");
+        return app::close_by_name(&name).map(|closed| println!("{}", closed));
     }
 
     // initialize directories

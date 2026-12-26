@@ -7,10 +7,17 @@ SetWorkingDir %A_ScriptDir%
 
 ; open:  App.ahk open "Name|Other name" [address if the program is not installed]
 ; close: App.ahk close "a.exe|b.exe" - asks nicely, the program may offer to save the work
+; say:   App.ahk say "text" - a short message in the corner
 ; quit:  App.ahk quit "a.exe|b.exe"  - for those that hide in the tray instead of closing
 action = %1%
 names = %2%
 fallback = %3%
+
+if (action = "say")
+{
+    Notify(names)
+    ExitApp
+}
 
 if (action = "open")
 {

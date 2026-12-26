@@ -2,10 +2,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, SystemTime};
 
-use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::MicPhrase, commands::{self, brands, by_sound::Sounds, matcher::{self, Found}, JCommandsList}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
+use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::MicPhrase, commands::{self, brands, by_sound::Sounds, names, matcher::{self, Found}, JCommandsList, SlotValue}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
 use once_cell::sync::OnceCell;
 
-use crate::{brain, should_stop};
+use crate::{brain, programs, should_stop};
 
 // what was said and whether other words may stand before the command
 type Said = (Sound, bool);
@@ -18,6 +18,10 @@ const CMD_QUIETER: &str = "jarvis_quieter";
 const CMD_LOUDER: &str = "jarvis_louder";
 // takes any words
 const CMD_SEARCH: &str = "search_google";
+// closes any open program
+pub const CMD_CLOSE: &str = "close_by_name";
+// they close whatever is in front, and he has named something else
+const NOT_BY_NAME: &[&str] = &["window_close", "tab_close"];
 // an answer to any words
 const CMD_TALK: &str = "talk_other";
 
@@ -419,7 +423,13 @@ pub fn find_command<'a>(
         let (sound, any_start) = said?;
         SOUNDS.get_or_init(|| Sounds::new(commands_list)).find(sound, *any_start, commands_list)
     };
+    // before the guesses: "закрой ворд" with Word open is not "закрой зону"
+    let open_program = || {
+        let closing = names::closing(text)?;
+        (!programs::by_words(&closing).is_empty()).then(|| close_command(&closing, commands_list)).flatten()
+    };
     let found = matcher::find_sure(text, commands_list)
+        .or_else(open_program)
         .or_else(by_sound)
         .or_else(|| matcher::find_similar(text, commands_list));
     if found.is_some() {
@@ -449,8 +459,55 @@ pub fn understand<'a>(
         Some(found) if is_talk(found.cmd) && !found.cmd.get_phrases("ru").iter().any(|p| p == text) =>
             brain::find(text, addressed, commands_list).or(Some(found)),
         Some(found) => Some(found),
-        None => brain::find(text, addressed, commands_list),
+        None => {
+            let found = brain::find(text, addressed, commands_list)
+                // "убери блендер": good if there is such a program
+                .filter(|found| found.cmd.id != CMD_CLOSE || said_name(&found.slots)
+                    .and_then(|name| names::closing(&format!("закрой {}", name)))
+                    .is_some_and(|closing| !programs::by_words(&closing).is_empty()));
+            // he named what to close: some other command of this kind would close a wrong thing
+            match names::closing(text).filter(|closing| closing.sure && addressed) {
+                Some(closing) if found.as_ref().is_none_or(|f| NOT_BY_NAME.contains(&f.cmd.id.as_str())) =>
+                    close_command(&closing, commands_list),
+                _ => found,
+            }
+        }
     }
+}
+
+fn said_name(slots: &matcher::Slots) -> Option<&str> {
+    match slots.get("text") {
+        Some(SlotValue::Text(name)) => Some(name),
+        _ => None,
+    }
+}
+
+fn close_command<'a>(closing: &names::Closing, list: &'a [JCommandsList]) -> Option<Found<'a>> {
+    let (path, cmd) = commands::get_command_by_id(list, CMD_CLOSE)?;
+    let name = if closing.any_game { "игру".to_string() } else { closing.name.clone() };
+    if name.is_empty() {
+        return None;
+    }
+    Some(Found { path, cmd, slots: matcher::Slots::from([("text".to_string(), SlotValue::Text(name))]) })
+}
+
+// "закрой блендер" -> what was closed. The error is for the person
+pub fn close_by_name(text: &str) -> Result<String, String> {
+    let closing = names::closing(text)
+        .or_else(|| names::closing(&format!("закрой {}", text)))
+        .ok_or("Не сказано, что закрыть")?;
+    let mut found = programs::by_words(&closing);
+    if found.is_empty() && closing.sure {
+        found.extend(programs::by_meaning(text));
+    }
+    if found.is_empty() {
+        return Err(if closing.any_game { "Не вижу открытой игры".into() } else { format!("Не вижу открытой программы «{}»", closing.name) });
+    }
+    for program in &found {
+        info!("Closing {}", program.label);
+        programs::close(program)?;
+    }
+    Ok(found.into_iter().map(|p| p.label).collect::<Vec<_>>().join(", "))
 }
 
 fn is_talk(cmd: &commands::JCommand) -> bool {
@@ -563,6 +620,13 @@ fn asked_again(id: &str) -> bool {
     times >= 3 && times % 2 == 1 && voices::may_tease(id)
 }
 
+fn show(path: &std::path::PathBuf, cmd: &commands::JCommand, message: &str) {
+    let slots = matcher::Slots::from([("text".to_string(), SlotValue::Text(message.to_string()))]);
+    if let Err(e) = commands::execute_command(path, cmd, None, Some(&slots)) {
+        warn!("The message is not shown: {}", e);
+    }
+}
+
 fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
     let Found { path, cmd, mut slots } = found;
     info!("Command found: {} ({:?})", cmd.id, path);
@@ -576,7 +640,11 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
 
     crate::engine::restart_if_asked(cmd, with_sound);
 
-    match commands::execute_command(path, cmd, Some(text), Some(&slots)) {
+    let done = if cmd.id == CMD_CLOSE {
+        // the words may be "убери блендер", the name is already found in them
+        close_by_name(&said_name(&slots).map_or(text.to_string(), |name| format!("закрой {}", name))).map(|_| true)
+    } else { commands::execute_command(path, cmd, Some(text), Some(&slots)) };
+    match done {
         Ok(chain) => {
             info!("Command executed successfully");
             // before the answer, so that it is heard already in the new way
@@ -595,7 +663,12 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
         }
         Err(msg) => {
             error!("Error executing command: {}", msg);
-            voices::play_error();
+            // there is no recorded answer that fits, so it is written on the screen
+            if cmd.id == CMD_CLOSE {
+                show(path, cmd, &msg);
+            } else {
+                voices::play_error();
+            }
             ipc::send(IpcEvent::CommandExecuted { id: cmd.id.clone(), success: false });
             ipc::send(IpcEvent::Error { message: msg });
             Outcome::Done
