@@ -13,15 +13,18 @@ pub struct Program {
     pub label: String,
     pid: u32,
     windows: Vec<usize>,
-    // a game that takes the whole screen
     game: bool,
+    whole_screen: bool,
 }
 
 // sure: the words are enough, no guesses
 pub fn by_words(closing: &Closing) -> Vec<Program> {
     let mut open = open();
     let found = if closing.any_game {
-        let games: Vec<usize> = (0..open.len()).filter(|i| open[*i].game).collect();
+        let mut games: Vec<usize> = (0..open.len()).filter(|i| open[*i].game).collect();
+        if games.len() > 1 {
+            games.retain(|i| open[*i].whole_screen);
+        }
         if games.len() == 1 { games } else { Vec::new() }
     } else {
         names::choose(&closing.name, &open.iter().map(|p| p.names.clone()).collect::<Vec<_>>())
@@ -77,10 +80,11 @@ mod win {
     // parts of Windows and of Jarvis himself
     const NOT_PROGRAMS: &[&str] = &["explorer", "textinputhost", "searchhost", "startmenuexperiencehost", "shellexperiencehost", "lockapp",
         "nvidia overlay", "jarvis", "jarvis-voice", "jarvissensor", "autohotkeyu64", "llama-server", "msedgewebview2"];
-    // the titles there are pages, not the name of the program
-    const BROWSERS: &[&str] = &["chrome", "opera", "firefox", "msedge", "browser", "brave", "vivaldi"];
+    // the titles there are pages and chats, not the name of the program
+    const OTHER_TITLES: &[&str] = &["chrome", "opera", "firefox", "msedge", "browser", "brave", "vivaldi",
+        "telegram", "discord", "viber", "whatsapp", "signal", "skype", "slack", "teams"];
     // sold in Steam, but there is work in them that can be lost
-    const NOT_GAMES: &[&str] = &["blender", "substance", "painter", "designer", "sampler", "krita", "aseprite", "maker", "wallpaper", "engine", "unity", "godot", "obs"];
+    const NOT_GAMES: &[&str] = &["blender", "substance", "painter", "designer", "sampler", "krita", "aseprite", "maker", "wallpaper", "engine", "unity", "godot", "obs", "icons", "tray", "overlay", "dsx", "soundpad", "vr"];
     const STORE_FRAME: &str = "applicationframehost";
 
     extern "system" fn collect(window: HWND, list: LPARAM) -> BOOL {
@@ -117,6 +121,22 @@ mod win {
                 && style(window, GWL_EXSTYLE) & WS_EX_TOOLWINDOW == 0
                 // sleeping Store apps have windows that nobody sees
                 && (DwmGetWindowAttribute(window, DWMWA_CLOAKED, &mut cloaked as *mut _ as *mut _, 4) != 0 || cloaked == 0)
+        }
+    }
+
+    // a maximized window leaves the taskbar and has a frame, a game does not
+    fn whole_screen(window: HWND) -> bool {
+        unsafe {
+            if IsIconic(window) != 0 {
+                return style(window, GWL_STYLE) & WS_CAPTION != WS_CAPTION;
+            }
+            let mut place = std::mem::zeroed();
+            let mut monitor: MONITORINFO = std::mem::zeroed();
+            monitor.cbSize = std::mem::size_of::<MONITORINFO>() as DWORD;
+            let screen = &monitor.rcMonitor as *const _;
+            let found = GetWindowRect(window, &mut place) != 0
+                && GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &mut monitor) != 0;
+            found && EqualRect(&place, screen) != 0
         }
     }
 
@@ -197,33 +217,34 @@ mod win {
                 // a long description is a story about the program
                 names.extend(description(&path).filter(|d| d.split_whitespace().count() <= 5));
             }
-            if !BROWSERS.iter().any(|b| lower.contains(b)) {
+            if !OTHER_TITLES.iter().any(|b| lower.contains(b)) {
                 names.push(short.to_string());
             }
             names.extend(folder.map(str::to_string));
 
-            let label = folder.map(str::to_string).or_else(|| names.get(1).cloned()).or_else(|| names.first().cloned()).unwrap_or_default();
-            let game = folder.is_some() && style(window, GWL_STYLE) & WS_CAPTION != WS_CAPTION
+            let label = folder.map(|_| short.to_string()).or_else(|| names.get(1).cloned()).or_else(|| names.first().cloned()).unwrap_or_default();
+            let game = folder.is_some()
                 && !NOT_GAMES.iter().any(|tool| lower.contains(tool) || folder.is_some_and(|f| f.to_lowercase().contains(tool)));
             if !store {
                 known.insert(path.clone(), found.len());
             }
-            found.push(Program { names, label, pid, windows: vec![window as usize], game });
+            found.push(Program { names, label, pid, windows: vec![window as usize], game, whole_screen: whole_screen(window) });
         }
         found
     }
 
-    // A game that does not want to leave is stopped. Everything else is only asked:
+    // A game on the whole screen that does not want to leave is stopped. Everything else is only asked:
     // it may have a question about the work that is not saved
     const PATIENCE_MS: DWORD = 5000;
 
     pub fn close(program: &Program) -> Result<(), String> {
         let hung = program.windows.iter().all(|w| unsafe { IsHungAppWindow(*w as HWND) } != 0);
-        if hung && !program.game {
+        let stop = program.game && program.whole_screen;
+        if hung && !stop {
             return Err(format!("{} не отвечает", program.label));
         }
         // opened before the request: the number of the process may be given to another one later
-        let process = if program.game { unsafe { OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, 0, program.pid) } } else { std::ptr::null_mut() };
+        let process = if stop { unsafe { OpenProcess(PROCESS_TERMINATE | SYNCHRONIZE, 0, program.pid) } } else { std::ptr::null_mut() };
 
         let mut refused = true;
         for window in &program.windows {
