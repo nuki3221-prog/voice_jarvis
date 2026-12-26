@@ -32,8 +32,9 @@ pub fn by_words(closing: &Closing) -> Vec<Program> {
     found.into_iter().rev().map(|i| open.remove(i)).collect()
 }
 
-pub fn by_meaning(text: &str) -> Option<Program> {
+pub fn by_meaning(text: &str, closing: &Closing) -> Option<Program> {
     let mut open = open();
+    open.retain(|program| program.game || !closing.any_game);
     let chosen = brain::choose_open(text, &open.iter().map(|p| p.label.clone()).collect::<Vec<_>>())?;
     Some(open.remove(chosen))
 }

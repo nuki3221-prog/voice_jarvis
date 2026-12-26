@@ -350,6 +350,10 @@ pub fn plausible(text: &str, cmd: &JCommand) -> bool {
 
 // "сверни окна и сделай тише" -> two commands. None if any part is not a command
 pub fn split<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Vec<(String, Found<'a>)>> {
+    split_by(text, |part| find(part, commands))
+}
+
+pub fn split_by<'a>(text: &str, find: impl Fn(&str) -> Option<Found<'a>>) -> Option<Vec<(String, Found<'a>)>> {
     let text = normalize(text);
     let mut parts = vec![Vec::new()];
     for word in text.split(' ') {
@@ -363,5 +367,5 @@ pub fn split<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Vec<(Strin
     if parts.len() < 2 {
         return None;
     }
-    parts.into_iter().map(|part| find(&part, commands).map(|f| (part, f))).collect()
+    parts.into_iter().map(|part| find(&part).map(|f| (part, f))).collect()
 }

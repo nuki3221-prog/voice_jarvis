@@ -424,12 +424,8 @@ pub fn find_command<'a>(
         SOUNDS.get_or_init(|| Sounds::new(commands_list)).find(sound, *any_start, commands_list)
     };
     // before the guesses: "закрой ворд" with Word open is not "закрой зону"
-    let open_program = || {
-        let closing = names::closing(text)?;
-        (!programs::by_words(&closing).is_empty()).then(|| close_command(&closing, commands_list)).flatten()
-    };
     let found = matcher::find_sure(text, commands_list)
-        .or_else(open_program)
+        .or_else(|| open_program(text, commands_list))
         .or_else(by_sound)
         .or_else(|| matcher::find_similar(text, commands_list));
     if found.is_some() {
@@ -461,6 +457,8 @@ pub fn understand<'a>(
         Some(found) => Some(found),
         None => {
             let found = brain::find(text, addressed, commands_list)
+                // "не закрывай оперу": the model sees only "закрывай"
+                .filter(|found| !text.starts_with("не ") || found.cmd.cmd_type == "voice")
                 // "убери блендер": good if there is such a program
                 .filter(|found| found.cmd.id != CMD_CLOSE || said_name(&found.slots)
                     .and_then(|name| names::closing(&format!("закрой {}", name)))
@@ -473,6 +471,11 @@ pub fn understand<'a>(
             }
         }
     }
+}
+
+fn open_program<'a>(text: &str, list: &'a [JCommandsList]) -> Option<Found<'a>> {
+    let closing = names::closing(text)?;
+    (!programs::by_words(&closing).is_empty()).then(|| close_command(&closing, list)).flatten()
 }
 
 fn said_name(slots: &matcher::Slots) -> Option<&str> {
@@ -498,7 +501,7 @@ pub fn close_by_name(text: &str) -> Result<String, String> {
         .ok_or("Не сказано, что закрыть")?;
     let mut found = programs::by_words(&closing);
     if found.is_empty() && closing.sure {
-        found.extend(programs::by_meaning(text));
+        found.extend(programs::by_meaning(text, &closing));
     }
     if found.is_empty() {
         return Err(if closing.any_game { "Не вижу открытой игры".into() } else { format!("Не вижу открытой программы «{}»", closing.name) });
@@ -560,7 +563,9 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
     };
 
     // several commands in one phrase: "сверни окна и сделай тише"
-    let found = matcher::split(text, commands_list)
+    let found = matcher::split_by(text, |part| matcher::find_sure(part, commands_list)
+            .or_else(|| open_program(part, commands_list))
+            .or_else(|| matcher::find_similar(part, commands_list)))
         .or_else(|| understand(text, said, called, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]))
         .filter(|found| called || !found.iter().any(|(_, f)| is_talk(f.cmd)));
 
