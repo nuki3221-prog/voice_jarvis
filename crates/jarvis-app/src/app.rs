@@ -223,6 +223,8 @@ fn recognize_command(
     let mut silence_frames: u32 = 0;
     let mut start = SystemTime::now();
     let mut first_recognition = prefed_audio;
+    // the words are meant for him
+    let mut called = true;
     let mut misses = 0;
     
     // longer silence threshold for commands (user might pause to think)
@@ -299,6 +301,7 @@ fn recognize_command(
                         Some(rest) => (sound.skip_words(words(&recognized_voice) - words(rest)), false),
                         None => (sound, first_recognition),
                     });
+                    called = called || addressed.is_some();
                     let only_called = match addressed {
                         Some(rest) => rest.is_empty(),
                         None => first_recognition && !is_known_command(&recognized_voice, said.as_ref(), rt),
@@ -335,7 +338,9 @@ fn recognize_command(
                     }
                     
                     // execute command and check if we should chain
-                    let outcome = execute_command(&recognized_voice, said.as_ref(), rt);
+                    let outcome = execute_command(&recognized_voice, said.as_ref(), called, rt);
+                    // after a command he hears other people too, so only a clear command counts
+                    called = outcome == Outcome::NotFound && called;
 
                     // misheard once: let the user repeat without calling again
                     if outcome == Outcome::NotFound {
@@ -399,7 +404,7 @@ fn process_text_command(text: &str, rt: &tokio::runtime::Runtime) {
     }
     
     // text commands never chain
-    execute_command(filtered, None, rt);
+    execute_command(filtered, None, true, rt);
 }
 
 
@@ -441,9 +446,16 @@ pub fn understand<'a>(
 ) -> Option<Found<'a>> {
     match find_command(text, said, commands_list, rt) {
         Some(found) if found.cmd.id == CMD_SEARCH => brain::better_search(text, commands_list).or(Some(found)),
+        // "принтер не работает" only looks like the talk about something broken
+        Some(found) if is_talk(found.cmd) && !found.cmd.get_phrases("ru").iter().any(|p| p == text) =>
+            brain::find(text, addressed, commands_list).or(Some(found)),
         Some(found) => Some(found),
         None => brain::find(text, addressed, commands_list),
     }
+}
+
+fn is_talk(cmd: &commands::JCommand) -> bool {
+    cmd.id.starts_with("talk_")
 }
 
 #[derive(PartialEq, Debug)]
@@ -481,7 +493,8 @@ fn after_wake_word<'a>(text: &'a str, wake_phrases: &[&str]) -> Option<&'a str> 
 // after a long line (a joke) the assistant waits for the name again
 const LONG_SOUND: Duration = Duration::from_secs(8);
 
-fn execute_command(text: &str, said: Option<&Said>, rt: &tokio::runtime::Runtime) -> Outcome {
+// `called`: the words are meant for him, he was called by name
+fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::runtime::Runtime) -> Outcome {
     let Some(commands_list) = COMMANDS_LIST.get() else {
         ipc::send(IpcEvent::Error { message: "Commands not loaded".to_string() });
         ipc::send(IpcEvent::Idle);
@@ -490,13 +503,18 @@ fn execute_command(text: &str, said: Option<&Said>, rt: &tokio::runtime::Runtime
 
     // several commands in one phrase: "сверни окна и сделай тише"
     let found = matcher::split(text, commands_list)
-        .or_else(|| understand(text, said, true, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]));
+        .or_else(|| understand(text, said, called, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]))
+        .filter(|found| called || !found.iter().any(|(_, f)| is_talk(f.cmd)));
 
     let Some(found) = found else {
         info!("No command found for: {}", text);
+        if !called {
+            ipc::send(IpcEvent::Idle);
+            return Outcome::NotFound;
+        }
         // the model has read it and there is nothing to do: just an answer to his words
         match commands::get_command_by_id(commands_list, CMD_TALK) {
-            Some((_, talk)) if brain::ready() && text.contains(' ') => voices::play_for_command(&talk.id, &talk.get_sounds(&i18n::get_language())),
+            Some((_, talk)) if brain::ready() => voices::play_for_command(&talk.id, &talk.get_sounds(&i18n::get_language())),
             _ => voices::play_not_found(),
         }
         ipc::send(IpcEvent::Error { message: format!("Command not found: {}", text) });
