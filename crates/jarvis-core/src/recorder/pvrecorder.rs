@@ -88,9 +88,10 @@ pub fn start_recording() -> Result<(), ()> {
 }
 
 // the device stops by itself, as when a headset is switched off
-#[cfg(test)]
 pub fn break_it() {
-    RECORDER.lock().as_ref().unwrap().stop().unwrap();
+    if let Some(recorder) = RECORDER.lock().as_ref() {
+        recorder.stop().ok();
+    }
 }
 
 pub fn stop_recording() -> Result<(), ()> {

@@ -280,30 +280,33 @@ pub fn get_audio_device_name(idx: i32) -> String {
     }
 }
 
+// "--check-mic": is the microphone heard again after it was lost? Three times in a row
+pub fn check() -> Result<(), String> {
+    init().map_err(|_| "there is no microphone")?;
+    start_recording().map_err(|_| "the microphone does not start")?;
+    let mut frame = [0i16; 512];
+    let mut hears = || (0..150).any(|_| {
+        read_microphone(&mut frame);
+        frame.iter().any(|sample| *sample != 0)
+    });
+    if !hears() {
+        return Err("the microphone is silent".into());
+    }
+    println!("{:?}", state());
+    for _ in 0..3 {
+        pvrecorder::break_it();
+        let start = Instant::now();
+        if !hears() {
+            return Err("it did not come back".into());
+        }
+        println!("back in {} ms", start.elapsed().as_millis());
+    }
+    stop_recording().map_err(|_| "it does not stop".to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // needs a real microphone: cargo test -p jarvis-core comes_back -- --ignored --nocapture
-    #[test]
-    #[ignore]
-    fn the_microphone_comes_back() {
-        let settings = crate::db::structs::Settings::default();
-        assert!(DB.set(Arc::clone(SettingsManager::new(settings).arc())).is_ok());
-        init().unwrap();
-        println!("opened: {:?}", state());
-        start_recording().unwrap();
-        println!("started");
-        let mut frame = [0i16; 512];
-        let mut hears = || (0..30).any(|_| { read_microphone(&mut frame); frame.iter().any(|s| *s != 0) });
-        assert!(hears(), "the microphone is silent");
-
-        pvrecorder::break_it();
-        println!("broken");
-        let started = Instant::now();
-        assert!(hears(), "it did not come back");
-        println!("{:?}, back in {:?}", state(), started.elapsed());
-    }
 
     #[test]
     fn the_microphone_is_found_by_its_name() {

@@ -51,6 +51,11 @@ fn main() -> Result<(), String> {
     // initialize directories
     config::init_dirs()?;
 
+    if std::env::args().any(|arg| arg == "--check-mic") {
+        DB.set(db::init().arc().clone()).ok();
+        return recorder::check();
+    }
+
     // initialize logging
     log::init_logging()?;
 
