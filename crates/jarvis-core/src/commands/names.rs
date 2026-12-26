@@ -11,7 +11,7 @@ const LEAD: f64 = 8.0;
 
 const VERBS: &[&str] = &["закрой", "закройте", "закрыть", "прикрой", "заверши"];
 // these are said about lamps and kettles too
-const UNSURE_VERBS: &[&str] = &["выключи", "отключи", "выруби", "останови"];
+const UNSURE_VERBS: &[&str] = &["убери", "выключи", "отключи", "выруби", "останови"];
 // they say what it is, not which one
 const KINDS: &[&str] = &["игру", "игра", "программу", "приложение", "окно", "окошко", "эту", "это", "мою", "мой", "наш", "мне"];
 // parts of names that mean nothing by themselves
