@@ -183,7 +183,9 @@ fn latin_names() {
         ("окрой в ютуб видео с котиками", "search_youtube", "\"видео с котиками"), ("в ютубе видео с котиками", "search_youtube", "\"видео с котиками"),
         ("найди видео с котиками на ютубе", "search_youtube", "\"видео с котиками"), ("включи клип на youtube", "search_youtube", "\"клип"),
         ("найди рецепт борща", "search_google", "\"рецепт борща"), ("найди на карте вроцлав", "search_maps", "\"вроцлав"),
-        ("найди на карте", "maps_open", ""), ("открой ютуб", "youtube_open", ""),
+        ("найди на карте", "maps_open", ""), ("найди на картах жабку", "search_maps", "\"жабку"), ("найди жабку на картах", "search_maps", "\"жабку"),
+        ("найди ближайшую аптеку", "search_maps", "\"аптеку"), ("нажми левой кнопкой мыши", "mouse_click", ""),
+        ("напомни через полчаса выключить плиту", "remind_half_hour", "\"выключить плиту"), ("открой ютуб", "youtube_open", ""),
         ("включи микрофон", "mic_on", ""), ("выключи микрофон", "mic_off", ""), ("ч говорю отключи микрофон", "mic_off", ""),
         ("выключи монитор", "monitor_off", ""), ("открой диктофон", "recorder_open", ""),
     ] {
@@ -193,4 +195,19 @@ fn latin_names() {
             assert!(format!("{:?}", found.slots).contains(slot), "{:?}", found.slots);
         }
     }
+}
+
+#[test]
+fn values_from_the_model() {
+    let list = load_packs();
+    let slots = |id: &str, value: &str| {
+        let (_, cmd) = super::get_command_by_id(&list, id).unwrap();
+        super::matcher::slots_from(value, cmd).map(|s| format!("{:?} {:?}", s.get("number"), s.get("text")))
+    };
+    assert_eq!(slots("search_maps", "жабка").unwrap(), "None Some(Text(\"жабка\"))");
+    assert_eq!(slots("timer_minutes", "двадцать пять минут").unwrap(), "Some(Number(25.0)) None");
+    assert_eq!(slots("remind_minutes", "30 выключить плиту").unwrap(), "Some(Number(30.0)) Some(Text(\"выключить плиту\"))");
+    assert_eq!(slots("volume_level", "много"), None);
+    assert_eq!(slots("remind_hours", "2 часа"), None);
+    assert_eq!(slots("youtube_open", "").unwrap(), "None None");
 }

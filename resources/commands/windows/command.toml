@@ -59,7 +59,7 @@ phrases.ru = [
 
 [[commands]]
 id = "pc_lock"
-means.ru = "хозяин отходит, поставить пароль"
+means.ru = "хозяин отходит, ушёл ненадолго, поставить пароль"
 type = "ahk"
 exe_path = "ahk/blocking.ahk"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]

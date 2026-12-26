@@ -117,6 +117,33 @@ pub fn slots(text: &str, cmd: &JCommand) -> Slots {
         .unwrap_or_default()
 }
 
+// a value named apart from the phrase: "30 выключить плиту", "два часа".
+// None if something is missing
+pub fn slots_from(value: &str, cmd: &JCommand) -> Option<Slots> {
+    let wants = |name: &str| cmd.exe_args.iter().any(|arg| arg.contains(name));
+    let value = normalize(value);
+    let mut words: Vec<&str> = value.split_whitespace().collect();
+    let mut slots = Slots::new();
+
+    if wants("{number}") {
+        // the longest number: "двадцать пять", not "двадцать"
+        let (start, end, number) = (0..words.len())
+            .flat_map(|start| (start + 1..=words.len()).rev().map(move |end| (start, end)))
+            .find_map(|(start, end)| Some((start, end, numbers::parse(&words[start..end].join(" "))?)))?;
+        slots.insert("number".into(), SlotValue::Number(number as f64));
+        words.drain(start..end);
+        const UNITS: &[&str] = &["минут", "час", "секунд", "процент"];
+        words.retain(|word| !UNITS.iter().any(|unit| word.starts_with(unit)));
+    }
+    if wants("{text}") {
+        if words.is_empty() {
+            return None;
+        }
+        slots.insert("text".into(), SlotValue::Text(words.join(" ")));
+    }
+    Some(slots)
+}
+
 // "громкость {number}" + "громкость тридцать" -> number = 30.
 // the score is the number of matched words
 fn fill(text: &str, cmd: &JCommand, lang: &str) -> Option<(usize, Slots)> {

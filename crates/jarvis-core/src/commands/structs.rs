@@ -70,6 +70,10 @@ pub struct JCommand {
     #[serde(default)]
     pub heard: HashMap<String, Vec<String>>,
 
+    // What the command is for, in the words people use. Read by the model that looks for the meaning
+    #[serde(default)]
+    pub means: HashMap<String, String>,
+
     // Dangerous command: only its own phrases run it, not the similar ones
     #[serde(default)]
     pub exact: bool,
@@ -112,6 +116,7 @@ impl Clone for JCommand {
             sounds: self.sounds.clone(),
             phrases: self.phrases.clone(),
             heard: self.heard.clone(),
+            means: self.means.clone(),
             exact: self.exact,
 
             slots: self.slots.clone(),

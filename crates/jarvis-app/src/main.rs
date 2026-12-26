@@ -35,12 +35,17 @@ mod single_instance;
 // built into another program
 mod engine;
 mod listen;
+mod brain;
 
 static SHOULD_STOP: AtomicBool = AtomicBool::new(false);
 
 fn main() -> Result<(), String> {
     if let Some(folder) = listen::requested() {
         return listen::recognize_files(&folder);
+    }
+
+    if let Some(file) = std::env::args().skip_while(|arg| arg != "--ask").nth(1) {
+        return brain::ask_file(&file);
     }
 
     // initialize directories
@@ -121,6 +126,7 @@ fn main() -> Result<(), String> {
     };
     info!("Commands initialized. Count: {}, List: {:?}", cmds.len(), commands::list_paths(&cmds));
     COMMANDS_LIST.set(cmds).unwrap();
+    brain::start(COMMANDS_LIST.get().unwrap());
 
     // init audio
     if !wait_for_device(audio::init) {

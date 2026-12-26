@@ -1,0 +1,338 @@
+// Understands what was meant when the words did not make a command: "открой искусственный интеллект".
+// A small language model chooses one command from the list, it cannot answer anything else.
+// It works in llama-server, a separate process on this computer, and never goes to the internet.
+//
+// JARVIS_BRAIN: the path of the model. The file may appear later, while the main program downloads it
+
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use std::time::{Duration, Instant};
+
+use jarvis_core::{commands::{self, matcher::{self, Found}, JCommand, JCommandsList}, i18n, APP_DIR};
+use once_cell::sync::{Lazy, OnceCell};
+use parking_lot::Mutex;
+use serde_json::{json, Value};
+
+const SERVER: &str = "llama/llama-server.exe";
+// a phrase takes half a second, a busy computer needs more
+const PATIENCE: Duration = Duration::from_secs(6);
+// the list of commands is read once, at the start
+const FIRST_READING: Duration = Duration::from_secs(300);
+const NONE: &str = "none";
+// typing needs the exact words. The microphone is turned on by its own phrase
+const NOT_OFFERED: &[&str] = &["type_text", "mic_on"];
+
+const RULES: &str = "Ты выбираешь команду для голосового помощника Джарвис на компьютере с Windows. Тебе дают фразу хозяина, распознанную с микрофона, в ней бывают ошибки распознавания. Выбери из списка команду, которая по смыслу лучше всего выполняет просьбу.
+
+Правила:
+- Хозяин говорит своими словами, синонимами, сленгом и намёками. Ищи, чего он хочет, а не похожие слова.
+- Если точной команды нет, но есть близкая, которая поможет, выбери её.
+- Действие важно: открыть и закрыть, включить и выключить, громче и тише это разные команды.
+- Если просят найти что-то или задают вопрос о мире, это поиск: на ютубе search_youtube, место или адрес search_maps, остальное search_google.
+- Команды с {text} и {number} требуют значения. Напиши его после команды через пробел, словами хозяина.
+- Если хозяин ничего не просит у компьютера, а просто говорит с Джарвисом, выбери подходящую команду talk.
+- Если это обрывок чужого разговора, ответь none.
+
+Ответь только командой.
+
+Команды:
+";
+
+struct Brain {
+    client: reqwest::blocking::Client,
+    url: String,
+    key: String,
+    // around the phrase
+    prompt: (String, String),
+    grammar: String,
+}
+
+#[derive(Clone, Debug)]
+struct Guess {
+    id: String,
+    value: String,
+    sure: f64,
+}
+
+static BRAIN: OnceCell<Brain> = OnceCell::new();
+// the same phrase is asked about twice: is it a command, and which one
+static LAST: Lazy<Mutex<Option<(String, Option<Guess>)>>> = Lazy::new(|| Mutex::new(None));
+
+// starts in the background, until it is ready the commands are found only by their words
+pub fn start(list: &'static [JCommandsList]) {
+    let Some(model) = std::env::var_os("JARVIS_BRAIN").map(PathBuf::from) else { return };
+    std::thread::spawn(move || {
+        while !model.is_file() {
+            std::thread::sleep(Duration::from_secs(5));
+        }
+        if let Err(e) = run(&model, list) {
+            error!("Understanding by meaning is off: {}", e);
+        }
+    });
+}
+
+pub fn ready() -> bool {
+    BRAIN.get().is_some()
+}
+
+fn run(model: &Path, list: &[JCommandsList]) -> Result<(), String> {
+    let started = Instant::now();
+    let port = std::net::TcpListener::bind("127.0.0.1:0").and_then(|l| l.local_addr()).map_err(|e| e.to_string())?.port();
+    let key = format!("{:032x}", rand::random::<u128>());
+    let mut server = spawn(model, port, &key)?;
+
+    let mut brain = Brain {
+        client: reqwest::blocking::Client::builder().no_proxy().build().map_err(|e| e.to_string())?,
+        url: format!("http://127.0.0.1:{}", port),
+        key,
+        prompt: Default::default(),
+        grammar: grammar(list),
+    };
+    loop {
+        if let Ok(Some(status)) = server.try_wait() {
+            return Err(format!("llama-server stopped: {}", status));
+        }
+        if brain.client.get(format!("{}/health", brain.url)).timeout(Duration::from_secs(2)).send().is_ok_and(|r| r.status().is_success()) {
+            break;
+        }
+        if started.elapsed() > FIRST_READING {
+            let _ = server.kill();
+            return Err("llama-server does not answer".into());
+        }
+        std::thread::sleep(Duration::from_millis(300));
+    }
+
+    let made = brain.prepare(list).and_then(|_| brain.ask("привет", FIRST_READING));
+    if let Err(e) = made {
+        let _ = server.kill();
+        return Err(e);
+    }
+    info!("Understanding by meaning is ready in {} s", started.elapsed().as_secs());
+    let _ = BRAIN.set(brain);
+
+    let status = server.wait().map_err(|e| e.to_string())?;
+    Err(format!("llama-server stopped: {}", status))
+}
+
+fn spawn(model: &Path, port: u16, key: &str) -> Result<Child, String> {
+    let program = APP_DIR.join(SERVER);
+    // the slow cores and the second threads only get in the way
+    let threads = std::thread::available_parallelism().map_or(4, |n| (n.get() / 2).clamp(2, 8));
+    let mut command: Command = commands::console(&program.to_string_lossy());
+    command.arg("-m").arg(model)
+        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "-c", "16384", "-np", "1", "--jinja"])
+        // the video card is left to games and renders
+        .args(["--device", "none", "-ngl", "0", "-t", &threads.to_string()])
+        .env("LLAMA_API_KEY", key)
+        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+    let child = command.spawn().map_err(|e| format!("{}: {}", program.display(), e))?;
+    end_together(&child);
+    Ok(child)
+}
+
+// however this process ends, Windows closes the server too
+#[cfg(windows)]
+fn end_together(child: &Child) {
+    use std::os::windows::io::AsRawHandle;
+    use winapi::um::{jobapi2::{AssignProcessToJobObject, CreateJobObjectW, SetInformationJobObject},
+                     winnt::{JobObjectExtendedLimitInformation, JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE}};
+    unsafe {
+        // the handle is never closed: Windows does it when the process ends
+        let job = CreateJobObjectW(std::ptr::null_mut(), std::ptr::null());
+        let mut limits: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        let size = std::mem::size_of_val(&limits) as u32;
+        let ok = SetInformationJobObject(job, JobObjectExtendedLimitInformation, &mut limits as *mut _ as *mut _, size) != 0
+            && AssignProcessToJobObject(job, child.as_raw_handle() as *mut _) != 0;
+        if !ok {
+            warn!("llama-server may outlive the assistant");
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn end_together(_: &Child) {}
+
+fn offered(list: &[JCommandsList]) -> impl Iterator<Item = &JCommand> {
+    // a description is a warning: the command needs something that may be missing
+    list.iter().flat_map(|pack| &pack.commands)
+        .filter(|cmd| !NOT_OFFERED.contains(&cmd.id.as_str()) && cmd.description.is_empty() && !cmd.get_phrases("ru").is_empty())
+}
+
+fn describe(cmd: &JCommand) -> String {
+    let phrases = cmd.get_phrases("ru").iter().take(3).cloned().collect::<Vec<_>>().join("; ");
+    match cmd.means.get("ru") {
+        Some(means) => format!("{}: {} ({})", cmd.id, phrases, means),
+        None => format!("{}: {}", cmd.id, phrases),
+    }
+}
+
+fn grammar(list: &[JCommandsList]) -> String {
+    let ids = |with_value: bool| offered(list).filter(|cmd| cmd.needs_words() == with_value)
+        .map(|cmd| format!("\"{}\"", cmd.id)).collect::<Vec<_>>().join(" | ");
+    format!("root ::= id | slot \" \" text\nid ::= {} | \"{}\"\nslot ::= {}\ntext ::= [^\\n]{{1,80}}", ids(false), NONE, ids(true))
+}
+
+impl Brain {
+    fn post(&self, path: &str, body: &Value, patience: Duration) -> Result<Value, String> {
+        self.client.post(format!("{}{}", self.url, path)).bearer_auth(&self.key).timeout(patience).json(body).send()
+            .and_then(|r| r.error_for_status()).and_then(|r| r.json()).map_err(|e| e.to_string())
+    }
+
+    fn prepare(&mut self, list: &[JCommandsList]) -> Result<(), String> {
+        const HERE: &str = "@@PHRASE@@";
+        let system = format!("{}{}", RULES, offered(list).map(describe).collect::<Vec<_>>().join("\n"));
+        let answer = self.post("/apply-template", &json!({
+            "messages": [{ "role": "system", "content": system }, { "role": "user", "content": format!("Фраза: {}", HERE) }],
+            "chat_template_kwargs": { "enable_thinking": false },
+        }), Duration::from_secs(20))?;
+        let (before, after) = answer["prompt"].as_str().and_then(|p| p.split_once(HERE)).ok_or("no prompt")?;
+        self.prompt = (before.to_string(), after.to_string());
+        Ok(())
+    }
+
+    fn ask(&self, text: &str, patience: Duration) -> Result<Guess, String> {
+        let answer = self.post("/completion", &json!({
+            "prompt": format!("{}{}{}", self.prompt.0, text, self.prompt.1),
+            "n_predict": 60, "temperature": 0, "grammar": self.grammar, "n_probs": 1, "cache_prompt": true,
+        }), patience)?;
+        parse(&answer).ok_or_else(|| "strange answer".into())
+    }
+}
+
+fn parse(answer: &Value) -> Option<Guess> {
+    let content = answer["content"].as_str()?.trim();
+    let (id, value) = content.split_once(' ').unwrap_or((content, ""));
+    // how sure it is of the command itself, the value after it does not count
+    let (mut length, mut sure) = (0, 0.0);
+    for token in answer["completion_probabilities"].as_array()? {
+        if length >= id.len() {
+            break;
+        }
+        length += token["token"].as_str()?.len();
+        sure += token["logprob"].as_f64()?.min(0.0);
+    }
+    Some(Guess { id: id.to_string(), value: value.trim().to_string(), sure: sure.exp() })
+}
+
+fn guess(text: &str) -> Option<Guess> {
+    let brain = BRAIN.get()?;
+    let mut last = LAST.lock();
+    if let Some((_, known)) = last.as_ref().filter(|(asked, _)| asked == text) {
+        return known.clone();
+    }
+    let start = Instant::now();
+    let found = brain.ask(text, PATIENCE).map_err(|e| warn!("Meaning of '{}': {}", text, e)).ok();
+    if let Some(g) = &found {
+        info!("Meaning: '{}' -> {} {} ({:.2}, {} ms)", text, g.id, g.value, g.sure, start.elapsed().as_millis());
+    }
+    *last = Some((text.to_string(), found.clone()));
+    found
+}
+
+// `addressed`: said to him for sure. Without the name it may be any talk in the room
+pub fn find<'a>(text: &str, addressed: bool, list: &'a [JCommandsList]) -> Option<Found<'a>> {
+    let guess = guess(text)?;
+    if guess.id == NONE {
+        return None;
+    }
+    let (path, cmd) = commands::get_command_by_id(list, &guess.id)?;
+    // a wrong answer in a talk does no harm, but he does not join a talk uninvited
+    let wanted = if cmd.cmd_type == "voice" { if addressed { 0.2 } else { return None } } else { enough(text, addressed) };
+    if guess.sure < wanted {
+        return None;
+    }
+    if cmd.exact {
+        info!("{} is run only by its own phrase", cmd.id);
+        return None;
+    }
+    if cmd.id == "search_google" && !is_question(text) {
+        return None;
+    }
+    let slots = matcher::slots_from(&guess.value, cmd)?;
+    Some(Found { path, cmd, slots })
+}
+
+fn enough(text: &str, addressed: bool) -> f64 {
+    match text.split_whitespace().count() {
+        // a long story is hardly a command, and one word is a part of any talk
+        13.. => 0.95,
+        1 => 0.9,
+        _ if addressed => 0.4,
+        _ => 0.9,
+    }
+}
+
+// any words can be looked up, so for a search it must be clear that he was asked to
+fn is_question(text: &str) -> bool {
+    const ASKED: &[&str] = &["найди", "найти", "поищи", "ищи", "узна", "посмотр", "глянь", "гугл", "загугл", "погугл", "пробей",
+        "расскаж", "подскаж", "скажи", "интернет", "инет", "сколько", "почему", "зачем", "купи", "курс"];
+    const FIRST: &[&str] = &["кто", "что", "где", "когда", "как", "какой", "какая", "какое", "какие", "чей", "куда", "откуда"];
+    let words: Vec<&str> = text.split_whitespace().collect();
+    words.iter().any(|w| ASKED.iter().any(|a| w.starts_with(a))) || words.iter().take(2).any(|w| FIRST.contains(w))
+}
+
+// "найди {text}" takes everything: "найди видосик с котами" is not for Google
+pub fn better_search<'a>(text: &str, list: &'a [JCommandsList]) -> Option<Found<'a>> {
+    const NAMED: &[&str] = &["гугл", "интернет", "инет"];
+    if text.split_whitespace().any(|w| NAMED.iter().any(|n| w.contains(n))) || guess(text)?.sure < 0.9 {
+        return None;
+    }
+    find(text, true, list).filter(|found| found.cmd.id != "search_google" && (found.cmd.id.starts_with("search_") || found.cmd.id.ends_with("_open")))
+}
+
+// "jarvis-app --ask file": which command would be found for every line. Nothing is executed
+pub fn ask_file(file: &str) -> Result<(), String> {
+    i18n::init("ru");
+    let list: &'static [JCommandsList] = Vec::leak(commands::parse_commands()?);
+    let text = std::fs::read_to_string(file).map_err(|e| e.to_string())?;
+    start(list);
+    let started = Instant::now();
+    while !ready() {
+        if started.elapsed() > FIRST_READING {
+            return Err("JARVIS_BRAIN is not set or does not start".into());
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    println!("Ready in {} s", started.elapsed().as_secs());
+    let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
+    for line in text.trim_start_matches('\u{feff}').lines().map(str::trim).filter(|l| !l.is_empty()) {
+        let line = line.to_lowercase();
+        let start = Instant::now();
+        let by_words = crate::app::find_command(&line, None, list, rt.handle()).map(|f| f.cmd.id.clone());
+        let found = crate::app::understand(&line, None, true, list, rt.handle());
+        let how = if by_words.is_some() && by_words == found.as_ref().map(|f| f.cmd.id.clone()) { "words" } else { "meaning" };
+        println!("{}\t{}\t{}\t{:?}\t{} ms", line, found.as_ref().map_or("-", |f| &f.cmd.id), how,
+            found.as_ref().map(|f| &f.slots).filter(|s| !s.is_empty()), start.elapsed().as_millis());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn answer_of_the_model() {
+        let g = parse(&json!({ "content": "search_maps жабка", "completion_probabilities": [
+            { "token": "search", "logprob": 0.0 }, { "token": "_maps", "logprob": -0.1 }, { "token": " жаб", "logprob": -5.0 }, { "token": "ка", "logprob": 0.0 }]})).unwrap();
+        assert_eq!((g.id.as_str(), g.value.as_str()), ("search_maps", "жабка"));
+        assert!((g.sure - 0.905).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_search_has_to_be_asked_for() {
+        for text in ["сколько стоит биткоин", "в интернете год выпуска apple watch", "почему небо голубое", "а кто такой тесла", "узнай курс доллара"] {
+            assert!(is_question(text), "{}", text);
+        }
+        for text in ["вода", "квартира роботов", "они поженились в июне", "у него машина сломалась", "привези хлеба"] {
+            assert!(!is_question(text), "{}", text);
+        }
+    }
+
+    #[test]
+    fn talk_needs_more_certainty() {
+        assert!(enough("открой искусственный интеллект", true) < enough("открой искусственный интеллект", false));
+        assert!(enough("вода", true) > 0.8);
+    }
+}

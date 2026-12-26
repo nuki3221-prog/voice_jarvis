@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime};
 use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::MicPhrase, commands::{self, brands, by_sound::Sounds, matcher::{self, Found}, JCommandsList}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
 use once_cell::sync::OnceCell;
 
-use crate::should_stop;
+use crate::{brain, should_stop};
 
 // what was said and whether other words may stand before the command
 type Said = (Sound, bool);
@@ -14,6 +14,10 @@ static MUTED: AtomicBool = AtomicBool::new(false);
 
 const CMD_MIC_OFF: &str = "mic_off";
 const CMD_MIC_ON: &str = "mic_on";
+// takes any words
+const CMD_SEARCH: &str = "search_google";
+// an answer to any words
+const CMD_TALK: &str = "talk_other";
 
 pub fn is_muted() -> bool {
     MUTED.load(Ordering::SeqCst)
@@ -427,6 +431,21 @@ pub fn find_command<'a>(
     trusted.then(|| Found { path, cmd, slots: matcher::slots(text, cmd) })
 }
 
+// The same, but the meaning counts too: "открой искусственный интеллект"
+pub fn understand<'a>(
+    text: &str,
+    said: Option<&Said>,
+    addressed: bool,
+    commands_list: &'a [JCommandsList],
+    rt: &tokio::runtime::Handle,
+) -> Option<Found<'a>> {
+    match find_command(text, said, commands_list, rt) {
+        Some(found) if found.cmd.id == CMD_SEARCH => brain::better_search(text, commands_list).or(Some(found)),
+        Some(found) => Some(found),
+        None => brain::find(text, addressed, commands_list),
+    }
+}
+
 #[derive(PartialEq, Debug)]
 enum Outcome {
     Chain,      // done, keep listening for the next command
@@ -435,7 +454,7 @@ enum Outcome {
 }
 
 fn is_known_command(text: &str, said: Option<&Said>, rt: &tokio::runtime::Runtime) -> bool {
-    COMMANDS_LIST.get().is_some_and(|list| find_command(text, said, list, rt.handle()).is_some())
+    COMMANDS_LIST.get().is_some_and(|list| understand(text, said, false, list, rt.handle()).is_some())
 }
 
 // What was said after the name. None if the name was not said
@@ -471,11 +490,15 @@ fn execute_command(text: &str, said: Option<&Said>, rt: &tokio::runtime::Runtime
 
     // several commands in one phrase: "сверни окна и сделай тише"
     let found = matcher::split(text, commands_list)
-        .or_else(|| find_command(text, said, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]));
+        .or_else(|| understand(text, said, true, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]));
 
     let Some(found) = found else {
         info!("No command found for: {}", text);
-        voices::play_not_found();
+        // the model has read it and there is nothing to do: just an answer to his words
+        match commands::get_command_by_id(commands_list, CMD_TALK) {
+            Some((_, talk)) if brain::ready() && text.contains(' ') => voices::play_for_command(&talk.id, &talk.get_sounds(&i18n::get_language())),
+            _ => voices::play_not_found(),
+        }
         ipc::send(IpcEvent::Error { message: format!("Command not found: {}", text) });
         ipc::send(IpcEvent::Idle);
         return Outcome::NotFound;
@@ -579,6 +602,7 @@ mod tests {
         let mut checked = 0;
         for entry in std::fs::read_dir(dir).unwrap().flatten() {
             let Ok(text) = std::fs::read_to_string(entry.path().join("command.toml")) else { continue };
+            let text: String = text.lines().filter(|l| !l.starts_with("means.")).collect::<Vec<_>>().join("\n");
             for phrase in text.split('"').filter(|p| p.chars().any(|c| ('а'..='я').contains(&c))) {
                 if phrase.to_lowercase().contains("джарвис") { continue }
                 assert_eq!(after(phrase), None, "{}", phrase);

@@ -195,9 +195,9 @@ fn one_alphabet(word: &str) -> String {
         .unwrap_or(word)
 }
 
-// "йюутубе", "йоутуб"
+// "йюутубе", "йоутуб", "йотубе", "ютьюб"
 fn youtube(word: &str) -> Option<String> {
-    let (start, ending) = word.split_once("утуб")?;
+    let (start, ending) = word.split_once("утуб").or_else(|| word.split_once("отуб")).or_else(|| word.split_once("ютьюб")).or_else(|| word.split_once("ютюб"))?;
     (start.chars().all(|c| "йюоу".contains(c)) && ending.chars().count() <= MAX_ENDING)
         .then(|| format!("ютуб{}", ending))
 }
@@ -373,6 +373,10 @@ mod tests {
         assert_eq!(one_alphabet("йoutube"), "ютуб");
         assert_eq!(one_alphabet("youtube'"), "youtube");
         assert_eq!(one_alphabet("йюутубе"), "ютубе");
+        for heard in ["йотубе", "ютьюбе", "ютюбе"] {
+            assert_eq!(one_alphabet(heard), "ютубе");
+        }
+        assert_eq!(one_alphabet("тубе"), "тубе");
         assert_eq!(one_alphabet("йюutub\u{435}"), "ютубе");
         assert_eq!(one_alphabet("discord\u{430}"), "дискорда");
         assert_eq!(one_alphabet("steam\u{435}"), "стиме");

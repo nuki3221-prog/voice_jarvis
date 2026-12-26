@@ -38,6 +38,30 @@ phrases.ru = [
 ]
 
 [[commands]]
+id = "remind_half_hour"
+means.ru = "напомнить о деле через полчаса"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["30", "min", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "напомни через полчаса {text}",
+    "через полчаса напомни {text}",
+]
+
+[[commands]]
+id = "remind_one_hour"
+means.ru = "напомнить о деле через один час"
+type = "ahk"
+exe_path = "ahk/Timer.ahk"
+exe_args = ["60", "min", "{text}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "напомни через час {text}",
+    "через час напомни {text}",
+]
+
+[[commands]]
 id = "timer_hours"
 means.ru = "разбудить через несколько часов"
 type = "ahk"

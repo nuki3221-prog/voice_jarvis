@@ -125,6 +125,8 @@ fn info(settings: &SettingsManager) -> Value {
         "pid": std::process::id(),
         "language": lang,
         "muted": crate::app::is_muted(),
+        // finds commands by their meaning
+        "understands": crate::brain::ready(),
         "groups": groups,
         "voices": voices,
         // what the voice can say by itself

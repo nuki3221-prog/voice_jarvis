@@ -207,7 +207,7 @@ fn command_sounds(voice: &structs::VoiceConfig, lang: &str, names: &[String]) ->
         .collect()
 }
 
-fn choose(pools: &[Pool], serious: bool, last: Option<&Path>) -> Option<PathBuf> {
+fn choose(pools: &[Pool], serious: bool, recent: &[PathBuf]) -> Option<PathBuf> {
     let mut rng = rand::thread_rng();
     let level = match rng.gen_range(0..100) {
         _ if serious => 0,
@@ -221,11 +221,14 @@ fn choose(pools: &[Pool], serious: bool, last: Option<&Path>) -> Option<PathBuf>
             break;
         }
         let with_lines: Vec<&Pool> = pools.iter().filter(|p| !p.0[level].is_empty()).collect();
-        let Some(pool) = with_lines.choose(&mut rng) else { continue };
-
-        // not the same line twice in a row
-        let fresh: Vec<&PathBuf> = pool.0[level].iter().filter(|f| Some(f.as_path()) != last).collect();
-        return fresh.choose(&mut rng).copied().or(pool.0[level].first()).cloned();
+        // not what he has just said. The longer ago he said it, the better
+        let age = |file: &PathBuf| recent.iter().rev().position(|r| r == file).unwrap_or(usize::MAX);
+        let oldest_in = |pool: &Pool| pool.0[level].iter().map(age).max().unwrap_or(0);
+        let Some(oldest) = with_lines.iter().map(|p| oldest_in(p)).max() else { continue };
+        let fresh: Vec<&Pool> = with_lines.into_iter().filter(|p| oldest_in(p) == oldest).collect();
+        let pool = fresh.choose(&mut rng)?;
+        let files: Vec<&PathBuf> = pool.0[level].iter().filter(|f| age(f) == oldest).collect();
+        return files.choose(&mut rng).map(|f| f.to_path_buf());
     }
     None
 }
@@ -250,14 +253,19 @@ fn reaction_sounds(
         .unwrap_or_default()
 }
 
-static LAST_LINE: Mutex<Option<PathBuf>> = Mutex::new(None);
+// what he has said lately
+static RECENT: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+const REMEMBER: usize = 40;
 
 fn play_random_path(pools: &[Pool], serious: bool) {
-    let mut last = LAST_LINE.lock();
-    if let Some(path) = choose(pools, serious, last.as_deref()) {
+    let mut recent = RECENT.lock();
+    if let Some(path) = choose(pools, serious, &recent) {
         debug!("Playing: {:?}", path);
         audio::play_sound(&path);
-        *last = Some(path);
+        recent.push(path);
+        if recent.len() > REMEMBER {
+            recent.remove(0);
+        }
     }
 }
 
@@ -429,6 +437,21 @@ mod tests {
     }
 
     #[test]
+    fn says_everything_before_repeating() {
+        let names = ["a", "b", "c", "d", "e"].map(PathBuf::from);
+        let pools: Vec<Pool> = names.iter().map(|n| Pool([vec![n.clone()], vec![], vec![]])).collect();
+        let mut said: Vec<PathBuf> = Vec::new();
+        for _ in 0..10 {
+            said.push(choose(&pools, false, &said).unwrap());
+        }
+        for part in said.chunks(5) {
+            let mut part = part.to_vec();
+            part.sort();
+            assert_eq!(part, names);
+        }
+    }
+
+    #[test]
     fn empty_list_stays_silent() {
         let voice = shipped_voices().into_iter().find(|v| v.voice.id == "jarvis-remaster").unwrap();
         assert!(reaction_sounds(&voice, "en", |r| &r.greet).is_empty());
@@ -461,7 +484,7 @@ mod tests {
         voice.path = dir.clone();
         let names = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let share = |pools: &[Pool], serious, name: &str| (0..4000)
-            .filter(|_| choose(pools, serious, None).unwrap().file_stem().unwrap() == name).count() / 40;
+            .filter(|_| choose(pools, serious, &[]).unwrap().file_stem().unwrap() == name).count() / 40;
 
         let done = command_sounds(&voice, "ru", &names(&["ok1", "ok2", "ok30"]));
         assert_eq!(done.len(), 1);
@@ -472,7 +495,7 @@ mod tests {
         // the folder has one file: a repeat is better than silence
         let last = dir.join("ru/Open/open.wav");
         let open = command_sounds(&voice, "ru", &names(&["open1", "unknown7"]));
-        assert_eq!(choose(&open, false, Some(&last)), Some(last));
+        assert_eq!(choose(&open, false, &[last.clone()]), Some(last));
         assert_eq!(reaction_sounds(&voice, "ru", |r| &r.ok).len(), 1);
         assert!(command_sounds(&voice, "ru", &names(&["joke1"])).is_empty());
 

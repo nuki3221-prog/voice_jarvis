@@ -21,6 +21,7 @@ platform-dirs.workspace = true
 rand.workspace = true
 parking_lot.workspace = true
 seqdiff.workspace = true
+reqwest.workspace = true
 
 tokio = { version = "1", features = ["rt-multi-thread"] }
 
@@ -29,7 +30,7 @@ version = "0.30"
 features = []
 
 [target.'cfg(target_os = "windows")'.dependencies]
-winapi = { version = "0.3", features = ["winuser", "synchapi", "winbase", "winerror"] }
+winapi = { version = "0.3", features = ["winuser", "synchapi", "winbase", "winerror", "jobapi2", "winnt"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"
