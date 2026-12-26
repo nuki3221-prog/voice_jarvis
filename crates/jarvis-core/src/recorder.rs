@@ -291,12 +291,15 @@ mod tests {
         let settings = crate::db::structs::Settings::default();
         assert!(DB.set(Arc::clone(SettingsManager::new(settings).arc())).is_ok());
         init().unwrap();
+        println!("opened: {:?}", state());
         start_recording().unwrap();
+        println!("started");
         let mut frame = [0i16; 512];
         let mut hears = || (0..30).any(|_| { read_microphone(&mut frame); frame.iter().any(|s| *s != 0) });
         assert!(hears(), "the microphone is silent");
 
         pvrecorder::break_it();
+        println!("broken");
         let started = Instant::now();
         assert!(hears(), "it did not come back");
         println!("{:?}, back in {:?}", state(), started.elapsed());

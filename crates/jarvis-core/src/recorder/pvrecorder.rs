@@ -13,10 +13,37 @@ fn builder(frame_length: i32) -> PvRecorderBuilder {
         .filter(|path| path.is_file());
 
     match bundled {
-        Some(path) => builder.library_path(&path),
+        Some(path) => {
+            keep_loaded(&path);
+            builder.library_path(&path)
+        }
         None => builder,
     }
 }
+
+// The crate unloads the library together with the recorder, while a thread of the library
+// may still be running: the process crashes. One more reference keeps it in memory
+#[cfg(windows)]
+fn keep_loaded(path: &std::path::Path) {
+    use std::os::windows::ffi::OsStrExt;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn LoadLibraryW(name: *const u16) -> *mut std::ffi::c_void;
+    }
+
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        let name: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+        // SAFETY: the name ends with a zero, the handle is kept on purpose
+        if unsafe { LoadLibraryW(name.as_ptr()) }.is_null() {
+            warn!("The microphone library cannot be loaded: {}", path.display());
+        }
+    });
+}
+
+#[cfg(not(windows))]
+fn keep_loaded(_: &std::path::Path) {}
 
 // opens the microphone, instead of the one that was open before
 pub fn init_microphone(device_index: i32, frame_length: u32) -> bool {
