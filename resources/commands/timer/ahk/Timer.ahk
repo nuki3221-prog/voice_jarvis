@@ -29,10 +29,16 @@ if (seconds < 1 || seconds > 86400)
     ExitApp
 
 FormatTime, clock, % TimeAfter(seconds), HH:mm:ss
-Notify((text = "" ? "Таймер" : "Напоминание") " сработает в " clock)
-
 ; the clock of the PC, so that sleep mode does not shift the time
 finish := TimeAfter(seconds)
+; "what time is it" tells about the timers too
+note = %A_Temp%\jarvis-timer-%A_ScriptHwnd%.txt
+OnExit("Forget")
+StringReplace, about, text, |, %A_Space%, All
+FileDelete, %note%
+FileAppend, %A_Now%|%finish%|%about%, %note%, UTF-8-RAW
+Notify((text = "" ? "Таймер" : "Напоминание «" text "»") " сработает в " clock)
+
 Loop
 {
     left := finish
@@ -42,14 +48,25 @@ Loop
     Sleep, 500
 }
 
-SetTimer, Ring, 1500
+; the assistant sees this file and says that the time is up. The ringing goes on after his words
+FileAppend, , %A_Temp%\jarvis-timer.done
 Gosub, Ring
+SetTimer, KeepRinging, -7000
 MsgBox, 0x41040, Jarvis, % text = "" ? "Время вышло!" : text, 600
 ExitApp
+
+KeepRinging:
+    SetTimer, Ring, 1500
+return
 
 Ring:
     SoundPlay, *64
 return
+
+Forget() {
+    global note
+    FileDelete, %note%
+}
 
 TimeAfter(seconds) {
     time := A_Now

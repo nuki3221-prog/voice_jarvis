@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 // };
 
 use kira::{
-    AudioManager, AudioManagerSettings, DefaultBackend, Tween,
+    AudioManager, AudioManagerSettings, Decibels, DefaultBackend, Tween,
     sound::static_sound::{StaticSoundData, StaticSoundHandle},
 };
 
@@ -21,6 +21,12 @@ pub fn remaining() -> Duration {
     CURRENT.lock().ok()
         .and_then(|current| current.as_ref().map(|(_, end)| end.saturating_duration_since(Instant::now())))
         .unwrap_or_default()
+}
+
+pub fn set_volume(decibels: f32) {
+    if let Some((sound, _)) = CURRENT.lock().ok().as_mut().and_then(|current| current.as_mut()) {
+        sound.set_volume(Decibels(decibels), Tween::default());
+    }
 }
 
 pub fn init() -> Result<(), ()> {
@@ -47,7 +53,7 @@ pub fn init() -> Result<(), ()> {
 }
 
 // @TODO. Cache sounds in memory? With a pool of a certain size, for instance.
-pub fn play_sound(filename: &PathBuf) {
+pub fn play_sound(filename: &PathBuf, decibels: f32) {
     // load the file
     match StaticSoundData::from_file(filename) {
         Ok(sound_data) => {
@@ -56,7 +62,7 @@ pub fn play_sound(filename: &PathBuf) {
             // play it (non-blocking)
             if let Some(manager) = MANAGER.get() {
                 if let Ok(mut audio_manager) = manager.lock() {
-                    match audio_manager.play(sound_data) {
+                    match audio_manager.play(sound_data.volume(Decibels(decibels))) {
                         Ok(handle) => {
                             // a new line interrupts the old one, two voices at once are a mess
                             let old = CURRENT.lock().ok().and_then(|mut c| c.replace((handle, end)));

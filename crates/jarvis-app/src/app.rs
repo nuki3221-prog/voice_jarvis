@@ -14,6 +14,8 @@ static MUTED: AtomicBool = AtomicBool::new(false);
 
 const CMD_MIC_OFF: &str = "mic_off";
 const CMD_MIC_ON: &str = "mic_on";
+const CMD_QUIETER: &str = "jarvis_quieter";
+const CMD_LOUDER: &str = "jarvis_louder";
 // takes any words
 const CMD_SEARCH: &str = "search_google";
 // an answer to any words
@@ -58,6 +60,7 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
     // 1.5 seconds = 1.5 * (16000 / 512) ≈ 47 frames
     let silence_threshold: u32 = ((1.5 * sample_rate as f32) / frame_length as f32) as u32;
     
+    crate::engine::watch_timers();
     voices::play_greet();
 
     match recorder::start_recording() {
@@ -492,6 +495,8 @@ fn after_wake_word<'a>(text: &'a str, wake_phrases: &[&str]) -> Option<&'a str> 
 
 // after a long line (a joke) the assistant waits for the name again
 const LONG_SOUND: Duration = Duration::from_secs(8);
+// a command repeated within this time is the same one again
+const SAME_TALK: Duration = Duration::from_secs(5 * 60);
 
 // `called`: the words are meant for him, he was called by name
 fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::runtime::Runtime) -> Outcome {
@@ -542,6 +547,18 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
     outcome
 }
 
+// the same command for the third time, the fifth and so on, with no more than a few minutes between them
+fn asked_again(id: &str) -> bool {
+    static LAST: parking_lot::Mutex<Option<(String, u32, std::time::Instant)>> = parking_lot::Mutex::new(None);
+    let mut last = LAST.lock();
+    let times = match &*last {
+        Some((before, times, when)) if before == id && when.elapsed() < SAME_TALK => times + 1,
+        _ => 1,
+    };
+    *last = Some((id.to_string(), times, std::time::Instant::now()));
+    times >= 3 && times % 2 == 1 && voices::may_tease(id)
+}
+
 fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
     let Found { path, cmd, mut slots } = found;
     info!("Command found: {} ({:?})", cmd.id, path);
@@ -558,7 +575,14 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
     match commands::execute_command(path, cmd, Some(text), Some(&slots)) {
         Ok(chain) => {
             info!("Command executed successfully");
-            if with_sound {
+            // before the answer, so that it is heard already in the new way
+            match cmd.id.as_str() {
+                CMD_QUIETER => crate::engine::change_volume(-15),
+                CMD_LOUDER => crate::engine::change_volume(15),
+                _ => {}
+            }
+            let teased = with_sound && asked_again(&cmd.id) && voices::play_event("repeat").is_ok();
+            if with_sound && !teased {
                 voices::play_for_command(&cmd.id, cmd.get_sounds(&i18n::get_language()).as_slice());
             }
             ipc::send(IpcEvent::CommandExecuted { id: cmd.id.clone(), success: true });

@@ -66,7 +66,20 @@ pub fn play_sound(filename: &PathBuf) {
         AudioType::Rodio => {
             rodio::play_sound(filename, true);
         }
-        AudioType::Kira => kira::play_sound(filename),
+        AudioType::Kira => kira::play_sound(filename, decibels()),
+    }
+}
+
+// 0-100, from the settings. The ear hears a half of the scale as about a half of the loudness
+fn decibels() -> f32 {
+    let percent = DB.get().map_or(config::DEFAULT_SOUND_VOLUME, |db| db.read().sound_volume);
+    if percent == 0 { -60.0 } else { 40.0 * (f32::from(percent) / 100.0).log10() }
+}
+
+// the volume is changed while he is speaking
+pub fn volume_changed() {
+    if let Some(AudioType::Kira) = AUDIO_TYPE.get() {
+        kira::set_volume(decibels());
     }
 }
 

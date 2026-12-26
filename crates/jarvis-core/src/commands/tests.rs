@@ -119,7 +119,8 @@ fn stops_listening() {
         assert_eq!(id(text), "stop_listening", "{}", text);
     }
     for (text, expected) in [
-        ("слушай открой браузер", "browser_open"), ("тише", "volume_down"), ("погода", "weather"),
+        ("слушай открой браузер", "browser_open"), ("тише", "volume_down"), ("говори тише", "jarvis_quieter"), ("как успехи", "talk_plan"), ("сколько время", "show_time"),
+        ("какой сегодня день недели", "show_date"), ("сколько осталось на таймере", "timer_left"), ("спокойной ночи", "talk_night"), ("погода", "weather"),
         ("хватит играть", "steam_game_mode_close"), ("отмени действие", "edit_undo"), ("останови музыку", "media_stop"),
         ("на сегодня хватит", "jarvis_terminate"), ("не открывай браузер", ""),
     ] {
@@ -149,7 +150,7 @@ fn hardware_checks() {
         ("проверь компьютер", "check_computer"), ("дай мне полный отчёт", "check_report"), ("есть ли проблемы", "check_problems"),
         ("проверь память", "check_memory"), ("проверь процессор", "check_cpu"), ("проверь видеокарту", "check_gpu"),
         ("есть ли перегрев", "check_heat"), ("состояние железа", "check_hardware"), ("проверь вентиляторы", "check_fans"),
-        ("проверь диски", "check_disks"), ("проверь почту", "mail_open"), ("проверка связи", "jarvis_hello"),
+        ("проверь диски", "check_disks"), ("проверь почту", "mail_open"), ("проверка связи", "talk_here"),
         ("погода", "weather"), ("покажи место на диске", "storage_settings"), ("выключи компьютер", "pc_shutdown"),
     ] {
         assert_eq!(id(text), expected, "{}", text);

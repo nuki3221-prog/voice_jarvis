@@ -5,7 +5,7 @@
 use std::io::Read;
 use std::sync::Arc;
 
-use jarvis_core::{commands::{self, matcher, JCommand}, i18n, ipc::{self, IpcAction, IpcEvent}, recorder, voices, SettingsManager, COMMANDS_LIST};
+use jarvis_core::{audio, commands::{self, matcher, JCommand}, i18n, ipc::{self, IpcAction, IpcEvent}, recorder, voices, SettingsManager, COMMANDS_LIST, DB};
 use serde_json::{json, Value};
 
 use crate::telegram::{describe, runs_remotely};
@@ -17,7 +17,7 @@ const RESTART: i32 = 4;
 // its script starts a separate copy of the assistant
 const CMD_RESTART: &str = "jarvis_restart";
 
-const SETTINGS: [&str; 5] = ["selected_microphone", "assistant_voice", "noise_suppression", "vad_backend", "gain_normalizer"];
+const SETTINGS: [&str; 6] = ["sound_volume", "selected_microphone", "assistant_voice", "noise_suppression", "vad_backend", "gain_normalizer"];
 
 pub fn requested() -> bool {
     std::env::args().any(|arg| arg == "--engine")
@@ -91,6 +91,33 @@ fn run(id: &str, text: Option<&str>) -> Result<(), String> {
     commands::execute_command(path, cmd, text, slots.as_ref()).map(|_| ())
 }
 
+// "говори тише": his own voice, not the volume of Windows
+pub fn change_volume(by: i16) {
+    let Some(settings) = DB.get().map(|db| SettingsManager::from_arc(Arc::clone(db))) else { return };
+    let now = settings.lock().sound_volume as i16;
+    if let Err(e) = settings.write("sound_volume", &(now + by).clamp(10, 100).to_string()) {
+        warn!("The volume is not saved: {}", e);
+    }
+    audio::volume_changed();
+    if requested() {
+        ipc::send(IpcEvent::Info { info: info(&settings) });
+    }
+}
+
+// the timer is a separate script, it leaves a file when the time is up
+pub fn watch_timers() {
+    std::thread::spawn(|| {
+        let mark = std::env::temp_dir().join("jarvis-timer.done");
+        let _ = std::fs::remove_file(&mark);
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            if mark.is_file() && voices::play_event("timer_done") != Err("Busy") {
+                let _ = std::fs::remove_file(&mark);
+            }
+        }
+    });
+}
+
 fn save(settings: &SettingsManager, values: &std::collections::HashMap<String, String>) -> Result<(), String> {
     if let Some(key) = values.keys().find(|key| !SETTINGS.contains(&key.as_str())) {
         return Err(format!("Unknown setting: {}", key));
@@ -98,6 +125,9 @@ fn save(settings: &SettingsManager, values: &std::collections::HashMap<String, S
     let pairs: Vec<(&str, &str)> = values.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
     settings.write_many(&pairs)?;
 
+    if values.contains_key("sound_volume") {
+        audio::volume_changed();
+    }
     // the rest is read at startup
     if let Some(voice) = values.get("assistant_voice") {
         voices::set_current_voice(voice);

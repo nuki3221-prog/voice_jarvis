@@ -310,6 +310,21 @@ pub fn play(reaction: structs::Reaction) {
     play_random_path(&sounds, false);
 }
 
+// "Время/{hour}": the folder depends on the clock. The hour is the nearest one
+fn fill(name: &str, now: chrono::NaiveDateTime) -> String {
+    use chrono::{Datelike, Timelike};
+    const DAYS: [&str; 7] = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
+    let part = match time::TimeOfDay::now() {
+        time::TimeOfDay::Morning => "Утро",
+        time::TimeOfDay::Day => "День",
+        time::TimeOfDay::Evening => "Вечер",
+        time::TimeOfDay::Night => "Ночь",
+    };
+    name.replace("{hour}", &(now + chrono::Duration::minutes(30)).hour().to_string())
+        .replace("{weekday}", DAYS[now.weekday().num_days_from_monday() as usize])
+        .replace("{part}", part)
+}
+
 pub fn play_for_command(id: &str, sounds: &[String]) {
     let voice = match get_current_voice() {
         Some(v) => v,
@@ -324,8 +339,10 @@ pub fn play_for_command(id: &str, sounds: &[String]) {
     
     let lang = get_current_language();
     for lang in [lang.as_str(), FALLBACK_LANGUAGE] {
-        let own = voice.commands.get(lang).and_then(|c| c.get(id)).and_then(|name| pool(voice, lang, name));
-        if let Some(own) = own.filter(|_| rand::thread_rng().gen_range(0..OWN_LINES) == 0) {
+        let Some(name) = voice.commands.get(lang).and_then(|c| c.get(id)) else { continue };
+        let own = pool(voice, lang, &fill(name, chrono::Local::now().naive_local()));
+        // the time is an answer, not a decoration
+        if let Some(own) = own.filter(|_| name.contains('{') || rand::thread_rng().gen_range(0..OWN_LINES) == 0) {
             return play_random_path(&[own], false);
         }
     }
@@ -346,6 +363,11 @@ pub fn play_for_command(id: &str, sounds: &[String]) {
     }
     let serious = voice.voice.serious.iter().any(|start| id.starts_with(start.as_str()));
     play_random_path(&found, serious);
+}
+
+// he may joke about this command being repeated
+pub fn may_tease(id: &str) -> bool {
+    get_current_voice().is_some_and(|voice| !voice.voice.serious.iter().any(|start| id.starts_with(start.as_str())))
 }
 
 // a remark about something that has happened on the computer.
@@ -434,6 +456,16 @@ mod tests {
                 assert!(!reaction_sounds(voice, lang, |r| &r.ok).is_empty(), "{} {}: ok", voice.voice.id, lang);
             }
         }
+    }
+
+    #[test]
+    fn hour_and_day_of_the_line() {
+        let at = |text: &str| chrono::NaiveDateTime::parse_from_str(text, "%Y-%m-%d %H:%M").unwrap();
+        for (now, hour) in [("2026-12-26 12:25", "12"), ("2026-12-26 12:40", "13"), ("2026-12-26 12:30", "13"), ("2026-12-26 23:45", "0"), ("2026-12-27 00:10", "0")] {
+            assert_eq!(fill("Время/{hour}", at(now)), format!("Время/{}", hour));
+        }
+        assert_eq!(fill("День недели/{weekday}", at("2026-12-26 23:45")), "День недели/Суббота");
+        assert_eq!(fill("Houdini", at("2026-12-26 23:45")), "Houdini");
     }
 
     #[test]

@@ -166,6 +166,8 @@ pub const EMBEDDING_MIN_CONFIDENCE: f64 = 0.70;
 // AUDIO PROCESSING DEFAULTS
 pub const DEFAULT_NOISE_SUPPRESSION: NoiseSuppressionBackend = NoiseSuppressionBackend::None;
 pub const DEFAULT_GAIN_NORMALIZER: bool = false;
+// the recordings are made loud, a half sounds like a talk
+pub const DEFAULT_SOUND_VOLUME: u8 = 55;
 
 // VAD settings
 pub const VAD_ENERGY_THRESHOLD: f32 = 100.0;  // RMS threshold for energy-based VAD

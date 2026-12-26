@@ -30,6 +30,10 @@ pub struct Settings {
     pub noise_suppression: NoiseSuppressionBackend,
     pub gain_normalizer: bool,
 
+    // how loud the assistant speaks, percent
+    #[serde(default = "default_sound_volume")]
+    pub sound_volume: u8,
+
     #[serde(default = "default_language")]
     pub language: String,
 
@@ -39,6 +43,7 @@ pub struct Settings {
 fn default_intent_backend() -> String { config::DEFAULT_INTENT_BACKEND.to_string() }
 fn default_slots_backend() -> String { config::DEFAULT_SLOTS_BACKEND.to_string() }
 fn default_vad_backend() -> String { config::DEFAULT_VAD_BACKEND.to_string() }
+fn default_sound_volume() -> u8 { config::DEFAULT_SOUND_VOLUME }
 fn default_language() -> String { crate::i18n::detect_system_language().to_string() }
 
 // ### KEY-VALUE ACCESS
@@ -58,6 +63,7 @@ impl Settings {
             "speech_to_text_engine"     => Some(format!("{:?}", self.speech_to_text_engine)),
             "noise_suppression"         => Some(format!("{:?}", self.noise_suppression)),
             "gain_normalizer"           => Some(self.gain_normalizer.to_string()),
+            "sound_volume"              => Some(self.sound_volume.to_string()),
             "language"                  => Some(self.language.clone()),
             "api_key__picovoice"        => Some(self.api_keys.picovoice.clone()),
             "api_key__openai"           => Some(self.api_keys.openai.clone()),
@@ -114,6 +120,10 @@ impl Settings {
                     _ => return Err(format!("expected 'true' or 'false', got: '{}'", val)),
                 };
             }
+            "sound_volume" => {
+                self.sound_volume = val.parse::<u8>().ok().filter(|v| *v <= 100)
+                    .ok_or_else(|| format!("expected 0-100, got: '{}'", val))?;
+            }
             "language" => {
                 self.language = val.to_string();
                 if model_language(&self.vosk_model).is_some_and(|l| l != val) {
@@ -152,6 +162,7 @@ impl Settings {
             "speech_to_text_engine",
             "noise_suppression",
             "gain_normalizer",
+            "sound_volume",
             "language",
             "api_key__picovoice",
             "api_key__openai",
@@ -179,6 +190,7 @@ impl Default for Settings {
 
             noise_suppression: config::DEFAULT_NOISE_SUPPRESSION,
             gain_normalizer: config::DEFAULT_GAIN_NORMALIZER,
+            sound_volume: config::DEFAULT_SOUND_VOLUME,
 
             language: crate::i18n::detect_system_language().to_string(),
 
