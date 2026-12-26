@@ -85,6 +85,7 @@ fn run(id: &str, text: Option<&str>) -> Result<(), String> {
     if id == CMD_RESTART {
         return Ok(());
     }
+    crate::app::change_own_volume(id);
     let slots = text.map(|text| matcher::slots(text, cmd));
 
     info!("Running {} for the main program", id);

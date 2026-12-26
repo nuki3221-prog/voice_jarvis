@@ -547,6 +547,14 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
     outcome
 }
 
+pub fn change_own_volume(id: &str) {
+    match id {
+        CMD_QUIETER => crate::engine::change_volume(-15),
+        CMD_LOUDER => crate::engine::change_volume(15),
+        _ => {}
+    }
+}
+
 // the same command for the third time, the fifth and so on, with no more than a few minutes between them
 fn asked_again(id: &str) -> bool {
     static LAST: parking_lot::Mutex<Option<(String, u32, std::time::Instant)>> = parking_lot::Mutex::new(None);
@@ -576,11 +584,7 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
         Ok(chain) => {
             info!("Command executed successfully");
             // before the answer, so that it is heard already in the new way
-            match cmd.id.as_str() {
-                CMD_QUIETER => crate::engine::change_volume(-15),
-                CMD_LOUDER => crate::engine::change_volume(15),
-                _ => {}
-            }
+            change_own_volume(&cmd.id);
             let teased = with_sound && asked_again(&cmd.id) && voices::play_event("repeat").is_ok();
             if with_sound && !teased {
                 voices::play_for_command(&cmd.id, cmd.get_sounds(&i18n::get_language()).as_slice());
