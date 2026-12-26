@@ -20,7 +20,7 @@ id = "trash_empty"
 exact = true
 type = "ahk"
 exe_path = "ahk/Empty trash.ahk"
-sounds.ru = ["trash1", "trash2", "ok3"]
+sounds.ru = ["trash1", "trash2"]
 
 phrases.ru = [
     "очисти корзину",
@@ -34,7 +34,7 @@ id = "task_manager_open"
 means.ru = "что грузит компьютер, программа зависла"
 type = "ahk"
 exe_path = "ahk/Task manager open.ahk"
-sounds.ru = ["diagnostics", "diagnostics2", "diagnostics3", "ok1", "ok3"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 
 phrases.ru = [
     "запусти диспетчер задач",
@@ -48,7 +48,7 @@ id = "screenshot"
 means.ru = "сфоткать экран"
 type = "ahk"
 exe_path = "ahk/screenshot.ahk"
-sounds.ru = ["image1", "image2", "image3", "image4", "ok3"]
+sounds.ru = ["image1", "image2", "image3", "image4"]
 
 phrases.ru = [
     "сделай скриншот",
@@ -667,7 +667,7 @@ means.ru = "нажать туда, где сейчас курсор"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["{Click}"]
-sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+sounds.ru = ["ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "нажми левой кнопкой мыши",
     "кликни мышкой",
@@ -681,7 +681,7 @@ means.ru = "открыть меню под курсором"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["{Click right}"]
-sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+sounds.ru = ["ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "нажми правой кнопкой мыши",
     "правый клик",
@@ -694,7 +694,7 @@ means.ru = "открыть файл под курсором"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["{Click 2}"]
-sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+sounds.ru = ["ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "двойной клик",
     "кликни два раза",

@@ -7,7 +7,7 @@ id = "weather"
 means.ru = "что на улице, холодно ли, брать ли зонт"
 type = "ahk"
 exe_path = "ahk/Weather.ahk"
-sounds.ru = ["weather1", "weather2", "ok1", "ok3"]
+sounds.ru = ["weather1", "weather2"]
 sounds.en = ["ok1", "ok2", "ok3"]
 phrases.ru = [
     "какая погода",

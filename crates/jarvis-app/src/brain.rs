@@ -20,7 +20,7 @@ const PATIENCE: Duration = Duration::from_secs(6);
 const FIRST_READING: Duration = Duration::from_secs(300);
 const NONE: &str = "none";
 // typing needs the exact words. The microphone is turned on by its own phrase
-const NOT_OFFERED: &[&str] = &["type_text", "mic_on"];
+const NOT_OFFERED: &[&str] = &["type_text", "mic_on", "jarvis_got_it"];
 
 const RULES: &str = "Ты выбираешь команду для голосового помощника Джарвис на компьютере с Windows. Тебе дают фразу хозяина, распознанную с микрофона, в ней бывают ошибки распознавания. Выбери из списка команду, которая по смыслу лучше всего выполняет просьбу.
 

@@ -108,7 +108,7 @@ id = "edit_save"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^s"]
-sounds.ru = ["saved", "ok1", "ok3"]
+sounds.ru = ["ok1", "ok3"]
 phrases.ru = [
     "сохрани",
     "сохрани проект",

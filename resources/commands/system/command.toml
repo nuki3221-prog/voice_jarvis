@@ -170,7 +170,7 @@ id = "about_pc"
 type = "ahk"
 exe_path = "../windows/ahk/Open.ahk"
 exe_args = ["ms-settings:about"]
-sounds.ru = ["diagnostics", "diagnostics2", "diagnostics3", "ok1", "ok3"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
 phrases.ru = [
     "открой сведения о компьютере",
     "запусти сведения о компьютере",

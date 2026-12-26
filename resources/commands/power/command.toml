@@ -9,7 +9,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["shutdown"]
 
-sounds.ru = ["power_off", "shutdown1", "shutdown2", "ok3"]
+sounds.ru = ["power_off", "shutdown1", "shutdown2"]
 
 phrases.ru = [
     "выключи компьютер",
@@ -28,7 +28,7 @@ type = "ahk"
 exe_path = "ahk/Power.ahk"
 exe_args = ["restart"]
 
-sounds.ru = ["power_off2", "restart1", "restart2", "ok3"]
+sounds.ru = ["power_off2", "restart1", "restart2"]
 
 phrases.ru = [
     "перезапуск компьютера",

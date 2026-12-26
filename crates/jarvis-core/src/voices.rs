@@ -367,6 +367,11 @@ pub fn play_for_command(id: &str, sounds: &[String]) {
 
 // he may joke about this command being repeated
 pub fn may_tease(id: &str) -> bool {
+    // "thank you" and a talk are not requests, checks have their own report
+    const NOT_REQUESTS: [&str; 5] = ["talk_", "jarvis_", "check_", "mic_", "counter"];
+    if NOT_REQUESTS.iter().any(|start| id.starts_with(start)) {
+        return false;
+    }
     get_current_voice().is_some_and(|voice| !voice.voice.serious.iter().any(|start| id.starts_with(start.as_str())))
 }
 
