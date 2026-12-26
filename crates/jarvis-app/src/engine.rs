@@ -130,6 +130,11 @@ fn save(settings: &SettingsManager, values: &std::collections::HashMap<String, S
     }
     let pairs: Vec<(&str, &str)> = values.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
     settings.write_many(&pairs)?;
+    if let Some(index) = values.get("selected_microphone").and_then(|v| v.parse::<usize>().ok()) {
+        if let Some(name) = recorder::get_audio_devices().get(index) {
+            settings.write("microphone_name", name)?;
+        }
+    }
 
     if values.contains_key("sound_volume") {
         audio::volume_changed();
@@ -156,6 +161,7 @@ fn info(settings: &SettingsManager) -> Value {
         .filter_map(|key| Some((key.to_string(), settings.read(key)?.into())))
         .collect();
 
+    let (using, missing) = recorder::state();
     json!({
         // the program checks that this is the copy it has started
         "pid": std::process::id(),
@@ -168,6 +174,7 @@ fn info(settings: &SettingsManager) -> Value {
         // what the voice can say by itself
         "events": voices::list_events(),
         "microphones": recorder::get_audio_devices(),
+        "microphone": { "using": using, "missing": missing },
         "settings": values,
     })
 }

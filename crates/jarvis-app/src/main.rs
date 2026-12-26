@@ -101,7 +101,7 @@ fn main() -> Result<(), String> {
 
     // init recorder
     if !wait_for_device(recorder::init) {
-        app::close(1);
+        warn!("There is no microphone, starting without it.");
     }
 
     // init models registry (scans available AI models)

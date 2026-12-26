@@ -5,7 +5,7 @@ use crate::{config, APP_CONFIG_DIR};
 
 use log::info;
 use std::fs::File;
-use std::io::BufReader;
+use std::io::{BufReader, Write};
 use std::path::PathBuf;
 
 pub use manager::SettingsManager;
@@ -51,10 +51,13 @@ pub fn init() -> SettingsManager {
 pub fn save_settings(settings: &structs::Settings) -> Result<(), std::io::Error> {
     let db_file_path = get_db_file_path();
 
-    std::fs::write(
-        &db_file_path,
-        serde_json::to_string_pretty(&settings).unwrap(),
-    )?;
+    // through a second file: a crash in the middle must not leave half of the settings
+    let new = db_file_path.with_extension("db.new");
+    let mut file = File::create(&new)?;
+    file.write_all(serde_json::to_string_pretty(&settings).unwrap().as_bytes())?;
+    file.sync_all()?;
+    drop(file);
+    std::fs::rename(&new, &db_file_path)?;
 
     info!("Settings saved to: {:#}", db_file_path.display());
     Ok(())

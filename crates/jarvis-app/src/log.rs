@@ -11,10 +11,10 @@ pub fn init_logging() -> Result<(), String> {
             APP_LOG_DIR.get().unwrap().display(),
             config::LOG_FILE_NAME
         ))
-        .size(1 * 100)
-        .roll_count(10)
+        .size(10)
+        .roll_count(5)
         .time_format("%Y-%m-%d %H:%M:%S.%f")
-        .level("debug")?
+        .level("info")?
         .output_file()
         .output_console()
         .build();

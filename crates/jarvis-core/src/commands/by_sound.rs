@@ -18,6 +18,8 @@ pub struct Sounds {
 // (the worst likeness, how much worse the next command must be)
 const CLEAR: (f32, f32) = (-1.6, 0.3);
 const UNCLEAR: (f32, f32) = (-2.5, 0.6);
+// "закрой доту" must not close "Зона": closing the wrong program is worse than asking again
+const CLOSING: (f32, f32) = (-1.2, 0.3);
 // commands like shutdown
 const EXACT: (f32, f32) = (-0.4, 0.8);
 // a short phrase is a part of any talk
@@ -65,7 +67,8 @@ impl Sounds {
         let pack = &commands[phrase.pack];
         let cmd: &JCommand = &pack.commands[phrase.command];
         let passes = |(worst, lead): (f32, f32)| gap >= worst && gap - next >= lead;
-        let accepted = if cmd.exact { passes(EXACT) } else { passes(CLEAR) || passes(UNCLEAR) };
+        let closing = ["закрой", "выключи", "отключи", "удали", "очисти"].iter().any(|verb| phrase.text.starts_with(verb));
+        let accepted = if cmd.exact { passes(EXACT) } else if closing { passes(CLOSING) } else { passes(CLEAR) || passes(UNCLEAR) };
         info!("By sound: '{}' -> '{}' ({:.2}, next {:.2}, accepted: {})", heard, phrase.text, gap, next, accepted);
 
         accepted.then(|| Found { path: &pack.path, cmd, slots: Slots::new() })

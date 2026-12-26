@@ -1503,3 +1503,16 @@ heard.ru = [
     "запусти омон гас",
     "включи омон гас",
 ]
+
+[[commands]]
+id = "dota_close"
+means.ru = "закрыть игру Дота"
+type = "ahk"
+exe_path = "ahk/App.ahk"
+exe_args = ["quit", "dota2.exe"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "закрой доту",
+    "выключи доту",
+    "выйди из доты",
+]

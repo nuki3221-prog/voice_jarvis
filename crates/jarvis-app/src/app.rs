@@ -63,13 +63,9 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
     crate::engine::watch_timers();
     voices::play_greet();
 
-    match recorder::start_recording() {
-        Ok(_) => info!("Recording started. Microphone: {}", 
-            recorder::get_audio_device_name(recorder::get_selected_microphone_index())),
-        Err(_) => {
-            error!("Cannot start recording.");
-            return Err(());
-        }
+    // without a microphone he still obeys the phone, and starts to listen when one is connected
+    if recorder::start_recording().is_err() {
+        warn!("Cannot start recording, waiting for a microphone.");
     }
 
     ipc::send(IpcEvent::Idle);

@@ -1,9 +1,7 @@
-use once_cell::sync::OnceCell;
+use parking_lot::Mutex;
 use pv_recorder::{PvRecorder, PvRecorderBuilder};
-use std::sync::atomic::{AtomicBool, Ordering};
 
-static RECORDER: OnceCell<PvRecorder> = OnceCell::new();
-static IS_RECORDING: AtomicBool = AtomicBool::new(false);
+static RECORDER: Mutex<Option<PvRecorder>> = Mutex::new(None);
 
 // The crate looks for its library in the cargo build folder (path fixed at compile time).
 // Prefer the copy next to the program, so the program works without the sources.
@@ -20,101 +18,62 @@ fn builder(frame_length: i32) -> PvRecorderBuilder {
     }
 }
 
+// opens the microphone, instead of the one that was open before
 pub fn init_microphone(device_index: i32, frame_length: u32) -> bool {
-    if RECORDER.get().is_some() {
-        return true; // already initialized
-    }
-    
-    // initialize
-    let pv_recorder = builder(frame_length as i32)
-        .device_index(device_index)
-        // .frame_length(frame_length as i32)
-        .init();
+    let mut recorder = RECORDER.lock();
+    *recorder = None; // the old one has to let the device go first
 
-    match pv_recorder {
+    match builder(frame_length as i32).device_index(device_index).init() {
         Ok(pv) => {
-            // store
-            let _ = RECORDER.set(pv);
-
-            // success
+            *recorder = Some(pv);
             true
         }
         Err(msg) => {
             error!("Failed to initialize pvrecorder.\nError details: {:?}", msg);
-
-            // fail
             false
         }
     }
 }
 
-pub fn read_microphone(frame_buffer: &mut [i16]) {
-    // ensure microphone is initialized
-    if RECORDER.get().is_some() {
-        // read to frame buffer
-
-        let frame = RECORDER.get().unwrap().read();
-
-        match frame {
-            Ok(f) => {
-                frame_buffer.copy_from_slice(f.as_slice());
-            }
-            Err(msg) => {
-                // @TODO: Fix? PvRecorder always wait for PCM buffer size of 512.
-                error!("Failed to read audio frame. {:?}", msg);
-            }
+// false: the microphone is gone, it was unplugged or is out of charge
+pub fn read_microphone(frame_buffer: &mut [i16]) -> bool {
+    match RECORDER.lock().as_ref().map(|recorder| recorder.read()) {
+        Some(Ok(frame)) if frame.len() == frame_buffer.len() => {
+            frame_buffer.copy_from_slice(&frame);
+            true
         }
+        _ => false,
     }
 }
 
-pub fn start_recording(device_index: i32, frame_length: u32) -> Result<(), ()> {
-    // ensure microphone is initialized
-    init_microphone(device_index, frame_length);
-
-    // start recording
-    match RECORDER.get().unwrap().start() {
-        Ok(_) => {
+pub fn start_recording() -> Result<(), ()> {
+    match RECORDER.lock().as_ref().map(|recorder| recorder.start()) {
+        Some(Ok(_)) => {
             info!("START recording from microphone ...");
-
-            // change recording state
-            IS_RECORDING.store(true, Ordering::SeqCst);
-
-            // success
             Ok(())
         }
-        Err(msg) => {
+        Some(Err(msg)) => {
             error!("Failed to START audio recording: {}", msg);
-
-            // fail
             Err(())
         }
+        None => Err(()),
     }
+}
+
+// the device stops by itself, as when a headset is switched off
+#[cfg(test)]
+pub fn break_it() {
+    RECORDER.lock().as_ref().unwrap().stop().unwrap();
 }
 
 pub fn stop_recording() -> Result<(), ()> {
-    // ensure microphone is initialized & recording is in process
-    if RECORDER.get().is_some() && IS_RECORDING.load(Ordering::SeqCst) {
-        // stop recording
-        match RECORDER.get().unwrap().stop() {
-            Ok(_) => {
-                info!("STOP recording from microphone ...");
-
-                // change recording state
-                IS_RECORDING.store(false, Ordering::SeqCst);
-
-                // success
-                return Ok(());
-            }
-            Err(msg) => {
-                error!("Failed to STOP audio recording: {}", msg);
-
-                // fail
-                return Err(());
-            }
+    match RECORDER.lock().take().map(|recorder| recorder.stop()) {
+        Some(Err(msg)) => {
+            error!("Failed to STOP audio recording: {}", msg);
+            Err(())
         }
+        _ => Ok(()),
     }
-
-    Ok(()) // if already stopped or not yet initialized
 }
 
 pub fn list_audio_devices() -> Vec<String> {

@@ -9,6 +9,9 @@ use crate::models::vosk_models::model_language;
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Settings {
     pub microphone: i32,
+    // numbers change when devices come and go
+    #[serde(default)]
+    pub microphone_name: String,
     pub voice: String,
 
     pub wake_word_engine: WakeWordEngine,
@@ -53,6 +56,7 @@ impl Settings {
     pub fn get(&self, key: &str) -> Option<String> {
         match key {
             "selected_microphone"       => Some(self.microphone.to_string()),
+            "microphone_name"           => Some(self.microphone_name.clone()),
             "assistant_voice"           => Some(self.voice.clone()),
             "selected_wake_word_engine" => Some(format!("{:?}", self.wake_word_engine)),
             "intent_backend"            => Some(self.intent_backend.clone()),
@@ -77,6 +81,10 @@ impl Settings {
             "selected_microphone" => {
                 self.microphone = val.parse::<i32>()
                     .map_err(|_| format!("invalid integer: '{}'", val))?;
+                self.microphone_name.clear(); // of the previous one
+            }
+            "microphone_name" => {
+                self.microphone_name = val.to_string();
             }
             "assistant_voice" => {
                 self.voice = val.to_string();
@@ -152,6 +160,7 @@ impl Settings {
     pub fn keys() -> &'static [&'static str] {
         &[
             "selected_microphone",
+            "microphone_name",
             "assistant_voice",
             "selected_wake_word_engine",
             "intent_backend",
@@ -176,6 +185,7 @@ impl Default for Settings {
     fn default() -> Settings {
         Settings {
             microphone: -1,
+            microphone_name: String::new(),
             voice: String::from(""),
 
             wake_word_engine: config::DEFAULT_WAKE_WORD_ENGINE,

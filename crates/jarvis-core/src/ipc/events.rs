@@ -40,6 +40,9 @@ pub enum IpcEvent {
     // The microphone is ignored / heard again
     Muted { muted: bool },
 
+    // Which microphone is in use and which chosen one is not connected, both may be empty
+    Microphone { using: String, missing: String },
+
     // Answer to Find, null if there is no such command
     Found { request: u64, command: Option<serde_json::Value> },
 
