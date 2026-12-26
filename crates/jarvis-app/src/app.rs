@@ -578,7 +578,7 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
         info!("Slots: {:?}", slots);
     }
 
-    crate::engine::restart_if_asked(cmd);
+    crate::engine::restart_if_asked(cmd, with_sound);
 
     match commands::execute_command(path, cmd, Some(text), Some(&slots)) {
         Ok(chain) => {

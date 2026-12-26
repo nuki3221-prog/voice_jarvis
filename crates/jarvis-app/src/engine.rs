@@ -24,8 +24,13 @@ pub fn requested() -> bool {
 }
 
 // "Джарвис, перезагрузись"
-pub fn restart_if_asked(cmd: &JCommand) {
+pub fn restart_if_asked(cmd: &JCommand, with_sound: bool) {
     if requested() && cmd.id == CMD_RESTART {
+        if with_sound {
+            voices::play_for_command(&cmd.id, &cmd.get_sounds(&i18n::get_language()));
+            // to the last word
+            std::thread::sleep(audio::remaining().min(std::time::Duration::from_secs(10)));
+        }
         info!("Asking the main program for a restart.");
         std::process::exit(RESTART);
     }
