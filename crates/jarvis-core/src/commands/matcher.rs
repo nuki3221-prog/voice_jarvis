@@ -16,6 +16,9 @@ pub struct Found<'a> {
     pub path: &'a PathBuf,
     pub cmd: &'a JCommand,
     pub slots: Slots,
+    // how it was found and how sure that is, for the log
+    pub how: &'static str,
+    pub sure: f64,
 }
 
 // commands marked "exact" (shutdown and the like) need a nearly perfect match
@@ -69,7 +72,7 @@ pub fn find_similar<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Fou
     if short.is_empty() {
         return None;
     }
-    similar(&short, &lang, all).map(|(path, cmd)| Found { path, cmd, slots: Slots::new() })
+    similar(&short, &lang, all).map(|(path, cmd, score)| Found { path, cmd, slots: Slots::new(), how: "similar", sure: score / 100.0 })
 }
 
 pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<'a>> {
@@ -83,7 +86,7 @@ pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<
     let all = || commands.iter().flat_map(|pack| pack.commands.iter().map(move |cmd| (&pack.path, cmd)));
     // "закрой {text}" would take everything, it has its own search among the open programs
     let with_gap = |cmd: &JCommand| cmd.id != "close_by_name";
-    let plain = |(path, cmd)| Found { path, cmd, slots: Slots::new() };
+    let plain = |(path, cmd)| Found { path, cmd, slots: Slots::new(), how: "words", sure: 1.0 };
 
     for text in [&full, &short] {
         if text.is_empty() {
@@ -104,7 +107,7 @@ pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<
         }
 
         let best = all().filter(|(_, cmd)| with_gap(cmd))
-            .filter_map(|(path, cmd)| fill(text, cmd, &lang).map(|(score, slots)| (score, Found { path, cmd, slots })))
+            .filter_map(|(path, cmd)| fill(text, cmd, &lang).map(|(score, slots)| (score, Found { path, cmd, slots, how: "words", sure: 1.0 })))
             .max_by_key(|(score, _)| *score);
         if let Some((_, found)) = best {
             return Some(found);
@@ -112,6 +115,57 @@ pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<
     }
 
     contained(&brands::to_russian(&short), &lang, all()).map(plain)
+}
+
+// "полтора часа" -> "90 минут": the timers count in whole minutes and hours
+pub fn plain_time(text: &str) -> String {
+    const ABOUT_TIME: &[&str] = &["таймер", "напомн", "засек", "через", "будильник", "выключ"];
+    let clean = normalize(text);
+    let words: Vec<&str> = clean.split(' ').collect();
+    if !words.iter().any(|w| ABOUT_TIME.iter().any(|a| w.starts_with(a))) {
+        return text.to_string();
+    }
+    let hour = |w: Option<&&str>| w.is_some_and(|w| ["час", "часа", "часов"].contains(w));
+    let minute = |w: Option<&&str>| w.is_some_and(|w| w.starts_with("минут"));
+    for start in 0..words.len() {
+        let rest = &words[start..];
+        let (minutes, used) = if rest.starts_with(&["полтора", "часа"]) || rest.starts_with(&["полтора", "час"]) {
+            (90, 2)
+        } else if rest.starts_with(&["три", "четверти", "часа"]) {
+            (45, 3)
+        } else if rest.starts_with(&["четверть", "часа"]) {
+            (15, 2)
+        } else {
+            // "час", "два часа", "два с половиной часа"
+            let (hours, mut used) = match (1..=2).rev().find_map(|n| Some((numbers::parse(&rest.get(..n)?.join(" "))?, n))) {
+                Some(found) => found,
+                None if hour(rest.first()) => (1, 0),
+                None => continue,
+            };
+            let half = |at: usize| rest.get(at..at + 2) == Some(&["с", "половиной"][..]);
+            if half(used) && hour(rest.get(used + 2)) {
+                (hours * 60 + 30, used + 3)
+            } else if hour(rest.get(used)) {
+                used += 1;
+                if half(used) {
+                    (hours * 60 + 30, used + 2)
+                } else {
+                    let skip = usize::from(rest.get(used) == Some(&"и"));
+                    let after = &rest[(used + skip).min(rest.len())..];
+                    let Some((more, n)) = (1..=2).rev().find_map(|n| Some((numbers::parse(&after.get(..n)?.join(" "))?, n)))
+                        .filter(|(more, n)| (1..60).contains(more) && (*more >= 10 || minute(after.get(*n)))) else { continue };
+                    (hours * 60 + more, used + skip + n + usize::from(minute(after.get(n))))
+                }
+            } else {
+                continue;
+            }
+        };
+        let mut out: Vec<String> = words[..start].iter().map(|w| w.to_string()).collect();
+        out.push(format!("{} минут", minutes));
+        out.extend(rest[used..].iter().map(|w| w.to_string()));
+        return out.join(" ");
+    }
+    text.to_string()
 }
 
 // slots of a known command
@@ -248,7 +302,7 @@ fn similar<'a>(
     text: &str,
     lang: &str,
     all: impl Iterator<Item = (&'a PathBuf, &'a JCommand)>,
-) -> Option<(&'a PathBuf, &'a JCommand)> {
+) -> Option<(&'a PathBuf, &'a JCommand, f64)> {
     let mut best = None;
     let mut best_score = 0.0;
 
@@ -267,7 +321,7 @@ fn similar<'a>(
         Some((_, cmd)) => info!("Similar: '{}' -> '{}' ({:.0}%)", text, cmd.id, best_score),
         None => debug!("Nothing similar to '{}'", text),
     }
-    best
+    best.map(|(path, cmd)| (path, cmd, best_score))
 }
 
 // 0 when the phrases are about different things, however alike the letters are
@@ -328,7 +382,11 @@ fn contradict(text: &[&str], phrase: &[&str]) -> bool {
     };
     let negated = |words: &[&str]| words.contains(&"не");
 
+    // three outputs: "маленькие колонки" are not simply "колонки"
+    let small = |words: &[&str]| words.iter().any(|w| w.starts_with("маленьк"));
+
     negated(text) != negated(phrase)
+        || small(text) != small(phrase)
         || OPPOSITES.iter().any(|group| {
             matches!((side(text, group), side(phrase, group)), (Some(a), Some(b)) if a != b)
         })

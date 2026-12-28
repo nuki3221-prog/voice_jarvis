@@ -3378,6 +3378,7 @@ dependencies = [
  "serde_json",
  "simple-log",
  "tokio",
+ "toml 0.9.11+spec-1.1.0",
  "tray-icon",
  "winapi",
  "winit",
@@ -3433,6 +3434,7 @@ dependencies = [
  "toml 0.9.11+spec-1.1.0",
  "unic-langid",
  "vosk",
+ "windows 0.62.2",
  "winrt-notification",
 ]
 

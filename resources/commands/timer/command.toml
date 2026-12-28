@@ -242,6 +242,7 @@ phrases.ru = [
 
 [[commands]]
 id = "flip_coin"
+again.ru = ["монетку", "брось", "подбрось"]
 means.ru = "орёл или решка"
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
@@ -255,6 +256,7 @@ phrases.ru = [
 
 [[commands]]
 id = "roll_dice"
+again.ru = ["кубик", "брось"]
 type = "ahk"
 exe_path = "../windows/ahk/Info.ahk"
 exe_args = ["dice"]

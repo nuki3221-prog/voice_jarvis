@@ -91,5 +91,11 @@ pub enum IpcAction {
     PreviewVoice { voice: String },
 
     // Make a remark about an event, see [events] in voice.toml
-    Say { request: u64, event: String },
+    // `asked`: it is an answer, so it is heard over a film too. Otherwise "Busy" means "later"
+    Say {
+        request: u64,
+        event: String,
+        #[serde(default)]
+        asked: bool,
+    },
 }

@@ -38,6 +38,7 @@ heard.ru = [
 
 [[commands]]
 id = "edit_paste"
+again.ru = ["вставь", "вставить"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^v"]
@@ -70,6 +71,7 @@ heard.ru = [
 
 [[commands]]
 id = "edit_undo"
+again.ru = ["отмени", "отменить", "назад"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^z"]
@@ -78,10 +80,13 @@ phrases.ru = [
     "отмени действие",
     "отмени последнее действие",
     "шаг назад",
+    "отмени",
+    "отмени это",
 ]
 
 [[commands]]
 id = "edit_redo"
+again.ru = ["верни", "повтори"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^y"]
@@ -164,6 +169,7 @@ phrases.ru = [
 
 [[commands]]
 id = "key_enter"
+again.ru = ["нажми", "энтер"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Enter}"]
@@ -206,6 +212,7 @@ phrases.ru = [
 
 [[commands]]
 id = "key_tab"
+again.ru = ["нажми", "таб"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Tab}"]
@@ -219,6 +226,7 @@ heard.ru = [
 
 [[commands]]
 id = "key_backspace"
+again.ru = ["сотри", "удали", "слово"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["^{Backspace}"]
@@ -230,6 +238,7 @@ phrases.ru = [
 
 [[commands]]
 id = "scroll_down"
+again.ru = ["вниз", "ниже", "пролистай", "листай", "прокрути"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{PgDn}"]
@@ -247,6 +256,7 @@ heard.ru = [
 
 [[commands]]
 id = "scroll_up"
+again.ru = ["вверх", "выше", "пролистай", "листай", "прокрути"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{PgUp}"]
@@ -288,6 +298,7 @@ phrases.ru = [
 
 [[commands]]
 id = "zoom_in"
+again.ru = ["крупнее", "больше", "увеличь", "масштаб"]
 means.ru = "приблизить страницу, мелкий текст"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
@@ -301,6 +312,7 @@ phrases.ru = [
 
 [[commands]]
 id = "zoom_out"
+again.ru = ["мельче", "меньше", "уменьши", "масштаб"]
 means.ru = "отдалить страницу"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
@@ -322,4 +334,21 @@ phrases.ru = [
     "обычный масштаб",
     "верни масштаб",
     "сбрось масштаб",
+]
+
+[[commands]]
+id = "key_press"
+wait = true
+means.ru = "нажать названные клавиши: контрол шифт эс, эф пять, альт таб"
+type = "ahk"
+exe_path = "ahk/Press.ahk"
+exe_args = ["{text}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+again.ru = ["нажми"]
+phrases.ru = [
+    "нажми {text}",
+    "нажми клавишу {text}",
+    "нажми клавиши {text}",
+    "нажми сочетание {text}",
+    "зажми {text}",
 ]

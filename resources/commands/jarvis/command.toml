@@ -146,6 +146,7 @@ phrases.ru = [
 
 [[commands]]
 id = "jarvis_quieter"
+again.ru = ["тише", "потише", "говори", "себя"]
 means.ru = "голос самого Джарвиса тише, а не звук компьютера"
 type = "voice"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4"]
@@ -167,6 +168,7 @@ phrases.ru = [
 
 [[commands]]
 id = "jarvis_louder"
+again.ru = ["громче", "погромче", "говори", "себя"]
 means.ru = "голос самого Джарвиса громче, а не звук компьютера"
 type = "voice"
 sounds.ru = ["ok1", "ok2", "ok3", "ok4"]

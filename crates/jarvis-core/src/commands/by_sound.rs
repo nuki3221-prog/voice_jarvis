@@ -71,6 +71,6 @@ impl Sounds {
         let accepted = if cmd.exact { passes(EXACT) } else if closing { passes(CLOSING) } else { passes(CLEAR) || passes(UNCLEAR) };
         info!("By sound: '{}' -> '{}' ({:.2}, next {:.2}, accepted: {})", heard, phrase.text, gap, next, accepted);
 
-        accepted.then(|| Found { path: &pack.path, cmd, slots: Slots::new() })
+        accepted.then(|| Found { path: &pack.path, cmd, slots: Slots::new(), how: "sound", sure: f64::from(gap.min(0.0).exp()) })
     }
 }

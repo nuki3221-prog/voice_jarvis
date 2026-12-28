@@ -74,6 +74,14 @@ pub struct JCommand {
     #[serde(default)]
     pub means: HashMap<String, String>,
 
+    // "ещё" does the command again, and so does "ещё" with these words: "ещё тише"
+    #[serde(default)]
+    pub again: HashMap<String, Vec<String>>,
+
+    // The script says by its exit code whether it has worked
+    #[serde(default)]
+    pub wait: bool,
+
     // Dangerous command: only its own phrases run it, not the similar ones
     #[serde(default)]
     pub exact: bool,
@@ -117,6 +125,8 @@ impl Clone for JCommand {
             phrases: self.phrases.clone(),
             heard: self.heard.clone(),
             means: self.means.clone(),
+            again: self.again.clone(),
+            wait: self.wait,
             exact: self.exact,
 
             slots: self.slots.clone(),
@@ -149,6 +159,15 @@ impl JCommand {
     // cannot be run by a button: something has to be said, like the volume level
     pub fn needs_words(&self) -> bool {
         self.exe_args.iter().any(|arg| Self::placeholder(arg).is_some())
+    }
+
+    // may be done several times in a row
+    pub fn repeats(&self) -> bool {
+        self.again.contains_key("ru")
+    }
+
+    pub fn again_words(&self) -> &[String] {
+        self.again.get("ru").map(|w| w.as_slice()).unwrap_or(&[])
     }
 
     // misheard variants exist only for the language they were made for

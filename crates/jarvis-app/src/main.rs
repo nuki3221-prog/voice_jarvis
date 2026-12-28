@@ -8,7 +8,7 @@ use std::sync::mpsc;
 
 // include core
 use jarvis_core::{
-    audio, audio_processing, commands, config, db, listener, recorder, stt, intent,
+    audio, audio_processing, commands, config, db, listener, playback, recorder, stt, intent,
     ipc::{self, IpcAction},
     i18n, voices, models,
     APP_CONFIG_DIR, APP_LOG_DIR, COMMANDS_LIST, DB,
@@ -36,6 +36,8 @@ mod single_instance;
 mod engine;
 mod listen;
 mod brain;
+mod context;
+mod hotkey;
 mod programs;
 
 static SHOULD_STOP: AtomicBool = AtomicBool::new(false);
@@ -57,6 +59,15 @@ fn main() -> Result<(), String> {
     if let Some(name) = std::env::args().skip_while(|arg| arg != "--close").nth(1) {
         i18n::init("ru");
         return app::close_by_name(&name).map(|closed| println!("{}", closed));
+    }
+
+    // "--playback": what is making a sound now, for ten seconds
+    if std::env::args().any(|arg| arg == "--playback") {
+        for _ in 0..20 {
+            println!("{:?}", playback::sources()?);
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+        return Ok(());
     }
 
     // initialize directories
@@ -149,6 +160,9 @@ fn main() -> Result<(), String> {
         // @TODO. Allow continuing even without audio?
         app::close(1); // cannot continue without audio
     }
+
+    playback::start();
+    hotkey::start();
 
     // init wake-word engine
     if let Err(e) = listener::init() {

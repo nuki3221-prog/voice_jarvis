@@ -135,7 +135,8 @@ pub fn execute_command(cmd_path: &PathBuf, cmd_config: &JCommand, phrase: Option
         // (compiled .exe or .ahk source, see ahk.rs)
         "ahk" => {
             let args = fill_args(&cmd_config.exe_args, slots)?;
-            ahk::execute(cmd_path, &cmd_config.exe_path, &args).map(|_| true)
+            let script = ahk::execute(cmd_path, &cmd_config.exe_path, &args)?;
+            if cmd_config.wait { finished(script).map(|_| true) } else { Ok(true) }
         }
         
         // CLI command type
@@ -162,6 +163,22 @@ pub fn execute_command(cmd_path: &PathBuf, cmd_config: &JCommand, phrase: Option
             Err(format!("Command type unknown: {}", cmd_config.cmd_type).into())
         }
     }
+}
+
+// a script that tells whether it has worked. One that takes too long is left alone: it is doing something
+fn finished(mut script: Child) -> Result<(), String> {
+    const PATIENCE: Duration = Duration::from_secs(5);
+    let started = std::time::Instant::now();
+    while started.elapsed() < PATIENCE {
+        match script.try_wait() {
+            Ok(Some(status)) if status.success() => return Ok(()),
+            Ok(Some(status)) => return Err(format!("The script has failed: {}", status)),
+            Ok(None) => std::thread::sleep(Duration::from_millis(20)),
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    warn!("The script is still working");
+    Ok(())
 }
 
 // "{number}" in the arguments is what was said in place of {number} in the phrase

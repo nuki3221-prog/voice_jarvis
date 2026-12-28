@@ -48,8 +48,9 @@ pub fn handle(action: IpcAction, settings: &SettingsManager, rt: &Arc<tokio::run
     match action {
         IpcAction::GetInfo => ipc::send(IpcEvent::Info { info: info(settings) }),
         IpcAction::PreviewVoice { voice } => voices::play_preview(&voice),
-        IpcAction::Say { request, event } => {
-            let error = voices::play_event(&event).err().map(String::from);
+        IpcAction::Say { request, event, asked } => {
+            let said = if asked { voices::play_event(&event) } else { voices::announce(&event, crate::app::is_listening()) };
+            let error = said.err().map(String::from);
             ipc::send(IpcEvent::Finished { request, error });
         }
         IpcAction::SetSettings { request, values } => {
@@ -94,10 +95,10 @@ fn run(id: &str, text: Option<&str>) -> Result<(), String> {
         return crate::app::close_by_name(text.unwrap_or_default()).map(|_| ());
     }
     crate::app::change_own_volume(id);
-    let slots = text.map(|text| matcher::slots(text, cmd));
+    let slots = text.map(|text| matcher::slots(text, cmd)).unwrap_or_default();
 
     info!("Running {} for the main program", id);
-    commands::execute_command(path, cmd, text, slots.as_ref()).map(|_| ())
+    commands::execute_command(path, cmd, text, Some(&slots)).map(|_| ())
 }
 
 // "говори тише": his own voice, not the volume of Windows

@@ -1,0 +1,254 @@
+icon = "🧩"
+title.ru = "Ещё программы"
+title.en = "More programs"
+
+[[commands]]
+id = "unreal_open"
+means.ru = "движок для игр"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Unreal Engine"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой анриал",
+    "запусти анриал",
+    "включи анриал",
+    "открой унреал",
+    "запусти унреал",
+    "включи унреал",
+    "открой анрил",
+    "запусти анрил",
+    "включи анрил",
+    "открой анриал энджин",
+    "запусти анриал энджин",
+    "включи анриал энджин",
+    "открой унреал энджин",
+    "запусти унреал энджин",
+    "включи унреал энджин",
+]
+
+[[commands]]
+id = "unreal_close"
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["close", "UnrealEditor.exe"]
+sounds.ru = ["close1", "close2", "close3", "close4", "ok1", "ok3"]
+phrases.ru = [
+    "закрой анриал",
+    "закрой унреал",
+    "закрой анрил",
+    "закрой анриал энджин",
+]
+
+[[commands]]
+id = "blender_open"
+means.ru = "3D редактор"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Blender"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой блендер",
+    "запусти блендер",
+    "включи блендер",
+]
+
+[[commands]]
+id = "premiere_open"
+means.ru = "монтаж видео"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Adobe Premiere|Premiere Pro"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой премьер",
+    "запусти премьер",
+    "включи премьер",
+    "открой премьер про",
+    "запусти премьер про",
+    "включи премьер про",
+]
+
+[[commands]]
+id = "illustrator_open"
+means.ru = "векторная графика"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Illustrator"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой иллюстратор",
+    "запусти иллюстратор",
+    "включи иллюстратор",
+]
+
+[[commands]]
+id = "excel_open"
+means.ru = "таблицы"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Excel"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой эксель",
+    "запусти эксель",
+    "включи эксель",
+]
+
+[[commands]]
+id = "powerpoint_open"
+means.ru = "презентации"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "PowerPoint"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой пауэр поинт",
+    "запусти пауэр поинт",
+    "включи пауэр поинт",
+    "открой повер поинт",
+    "запусти повер поинт",
+    "включи повер поинт",
+]
+
+[[commands]]
+id = "substance_designer_open"
+means.ru = "процедурные материалы"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Substance 3D Designer"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой сабстенс дизайнер",
+    "запусти сабстенс дизайнер",
+    "включи сабстенс дизайнер",
+    "открой субстанс дизайнер",
+    "запусти субстанс дизайнер",
+    "включи субстанс дизайнер",
+]
+
+[[commands]]
+id = "wiztree_open"
+means.ru = "что занимает место на диске"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "WizTree"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой виз три",
+    "запусти виз три",
+    "включи виз три",
+    "открой визтри",
+    "запусти визтри",
+    "включи визтри",
+    "что занимает место",
+    "что занимает место на диске",
+]
+
+[[commands]]
+id = "opera_open"
+means.ru = "браузер опера"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Opera GX Browser|Opera"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой оперу",
+    "запусти оперу",
+    "включи оперу",
+]
+
+[[commands]]
+id = "edge_open"
+means.ru = "браузер от майкрософт"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Microsoft Edge"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой эдж",
+    "запусти эдж",
+    "включи эдж",
+]
+
+[[commands]]
+id = "gigabyte_open"
+means.ru = "управление материнской платой, подсветка"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "GIGABYTE Control Center"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой гигабайт",
+    "запусти гигабайт",
+    "включи гигабайт",
+    "открой гигабайт контроль",
+    "запусти гигабайт контроль",
+    "включи гигабайт контроль",
+]
+
+[[commands]]
+id = "macro_buttons_open"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Macro Buttons"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой макро кнопки",
+    "запусти макро кнопки",
+    "включи макро кнопки",
+]
+
+[[commands]]
+id = "wallpaper_open"
+means.ru = "живые обои"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Aura Wallpaper|Wallpaper Engine"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой живые обои",
+    "запусти живые обои",
+    "включи живые обои",
+]
+
+[[commands]]
+id = "git_bash_open"
+means.ru = "консоль гит"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Git Bash"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой гит баш",
+    "запусти гит баш",
+    "включи гит баш",
+]
+
+[[commands]]
+id = "realtek_open"
+means.ru = "настройки звуковой карты"
+wait = true
+type = "ahk"
+exe_path = "../apps/ahk/App.ahk"
+exe_args = ["open", "Realtek Audio Console"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой реалтек",
+    "запусти реалтек",
+    "включи реалтек",
+]

@@ -23,6 +23,12 @@ pub fn remaining() -> Duration {
         .unwrap_or_default()
 }
 
+pub fn stop() {
+    if let Some((mut sound, _)) = CURRENT.lock().ok().and_then(|mut current| current.take()) {
+        sound.stop(Tween::default());
+    }
+}
+
 pub fn set_volume(decibels: f32) {
     if let Some((sound, _)) = CURRENT.lock().ok().as_mut().and_then(|current| current.as_mut()) {
         sound.set_volume(Decibels(decibels), Tween::default());

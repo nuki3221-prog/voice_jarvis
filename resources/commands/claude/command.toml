@@ -1,0 +1,39 @@
+icon = "🤖"
+title.ru = "Claude"
+title.en = "Claude"
+
+[[commands]]
+id = "claude_task"
+means.ru = "большая работа, которую сделает Claude: собрать уровень или сцену в Unreal Engine, написать или починить код, скрипт, программу, сайт, разобраться в проекте"
+wait = true
+type = "ahk"
+exe_path = "ahk/Claude.ahk"
+exe_args = ["{text}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "клод {text}",
+    "поручи клоду {text}",
+    "передай клоду {text}",
+    "скажи клоду {text}",
+    "попроси клода {text}",
+    "задача для клода {text}",
+    "задание для клода {text}",
+    "дай задание клоду {text}",
+    "отправь клоду {text}",
+    "пусть клод {text}",
+    "спроси у клода {text}",
+    "спроси клода {text}",
+]
+heard.ru = [
+    "клот {text}",
+    "клоуд {text}",
+    "поручи клоуду {text}",
+    "поручи клоду задачу {text}",
+    "передай клоуду {text}",
+    "попроси клоуда {text}",
+    "claude {text}",
+    "поручи claude {text}",
+    "передай claude {text}",
+    "скажи claude {text}",
+    "попроси claude {text}",
+]

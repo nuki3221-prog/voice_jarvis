@@ -1,0 +1,392 @@
+icon = "⚡"
+title.ru = "Окна и файлы"
+title.en = "Windows and files"
+
+[[commands]]
+id = "new_folder"
+means.ru = "создать папку в проводнике"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^+n"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "создай папку",
+    "новая папка",
+    "создай новую папку",
+]
+
+[[commands]]
+id = "file_rename"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{F2}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "переименуй файл",
+    "переименуй",
+    "переименуй папку",
+]
+
+[[commands]]
+id = "file_properties"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["!{Enter}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "свойства файла",
+    "покажи свойства",
+]
+
+[[commands]]
+id = "key_delete"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["{Delete}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "нажми делит",
+    "удали выделенное",
+]
+
+[[commands]]
+id = "text_bold"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^b"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "сделай жирным",
+    "жирный текст",
+]
+
+[[commands]]
+id = "text_italic"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^i"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "сделай курсивом",
+    "курсив",
+]
+
+[[commands]]
+id = "text_link"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^k"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "вставь ссылку",
+]
+
+[[commands]]
+id = "live_captions"
+means.ru = "субтитры ко всему, что звучит на компьютере"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["^#l"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "включи живые субтитры",
+    "живые субтитры",
+    "выключи живые субтитры",
+]
+
+[[commands]]
+id = "game_bar"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["#g"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "игровая панель",
+    "открой игровую панель",
+]
+
+[[commands]]
+id = "save_clip"
+means.ru = "сохранить последние секунды игры"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["#!g"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "сохрани момент",
+    "запиши последний момент",
+    "сохрани клип",
+]
+
+[[commands]]
+id = "window_up"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["#{Up}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "окно вверх",
+]
+
+[[commands]]
+id = "window_other_monitor_left"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["#+{Left}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "окно на левый монитор",
+    "перенеси окно на левый монитор",
+]
+
+[[commands]]
+id = "snap_layouts"
+means.ru = "расставить окна по местам"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["#z"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "раскладка окон",
+    "расставь окна",
+]
+
+[[commands]]
+id = "taskbar_first"
+type = "ahk"
+exe_path = "../windows/ahk/Keys.ahk"
+exe_args = ["#1"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "первая программа на панели",
+]
+
+[[commands]]
+id = "tab_duplicate"
+wait = true
+type = "ahk"
+exe_path = "../browser/ahk/Browser keys.ahk"
+exe_args = ["^l!{Enter}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "продублируй вкладку",
+    "дублируй вкладку",
+    "копия вкладки",
+]
+
+[[commands]]
+id = "page_fullscreen"
+wait = true
+type = "ahk"
+exe_path = "../browser/ahk/Browser keys.ahk"
+exe_args = ["{F11}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "браузер на весь экран",
+]
+
+[[commands]]
+id = "page_save"
+wait = true
+type = "ahk"
+exe_path = "../browser/ahk/Browser keys.ahk"
+exe_args = ["^s"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "сохрани страницу",
+]
+
+[[commands]]
+id = "page_print"
+wait = true
+type = "ahk"
+exe_path = "../browser/ahk/Browser keys.ahk"
+exe_args = ["^p"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "распечатай страницу",
+]
+
+[[commands]]
+id = "browser_tools"
+wait = true
+type = "ahk"
+exe_path = "../browser/ahk/Browser keys.ahk"
+exe_args = ["{F12}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "инструменты разработчика",
+    "открой консоль разработчика",
+]
+
+[[commands]]
+id = "browser_new_window"
+wait = true
+type = "ahk"
+exe_path = "../browser/ahk/Browser keys.ahk"
+exe_args = ["^n"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "новое окно браузера",
+    "открой новое окно браузера",
+]
+
+[[commands]]
+id = "window_on_top"
+means.ru = "закрепить окно, чтобы его не закрывали другие"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["top"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "закрепи окно",
+    "окно поверх всех",
+    "открепи окно",
+    "держи окно сверху",
+]
+
+[[commands]]
+id = "windows_minimize_others"
+means.ru = "оставить только текущее окно"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["others"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "сверни остальные окна",
+    "сверни все кроме этого",
+    "оставь только это окно",
+]
+
+[[commands]]
+id = "window_center"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["center"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "окно по центру",
+    "окно в центр",
+]
+
+[[commands]]
+id = "clipboard_clear"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["clipboard"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "очисти буфер обмена",
+    "очисти буфер",
+]
+
+[[commands]]
+id = "explorer_restart"
+means.ru = "панель задач зависла или пропала"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["explorer"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "перезапусти проводник",
+    "перезапусти панель задач",
+    "панель задач зависла",
+]
+
+[[commands]]
+id = "downloads_last"
+means.ru = "показать последний скачанный файл"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["last"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "последний скачанный файл",
+    "покажи последнюю загрузку",
+    "что я скачал последним",
+    "покажи последний скачанный файл",
+]
+
+[[commands]]
+id = "brightness_up"
+means.ru = "экран тёмный, сделать светлее"
+again.ru = ["ярче", "поярче", "яркость", "светлее"]
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["brightness", "+20"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "сделай ярче",
+    "ярче",
+    "поярче",
+    "прибавь яркость",
+    "увеличь яркость",
+    "экран ярче",
+]
+
+[[commands]]
+id = "brightness_down"
+means.ru = "экран слепит, сделать темнее"
+again.ru = ["темнее", "потемнее", "яркость"]
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["brightness", "-20"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "сделай темнее",
+    "темнее",
+    "потемнее",
+    "убавь яркость",
+    "уменьши яркость",
+    "экран темнее",
+]
+
+[[commands]]
+id = "brightness_level"
+means.ru = "яркость экрана на названное число"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["brightness", "{number}"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "яркость {number}",
+    "яркость на {number}",
+    "поставь яркость {number}",
+    "поставь яркость на {number}",
+    "яркость {number} процентов",
+    "яркость на {number} процентов",
+]
+
+[[commands]]
+id = "brightness_max"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["brightness", "100"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "яркость на максимум",
+    "максимальная яркость",
+    "полная яркость",
+]
+
+[[commands]]
+id = "brightness_min"
+wait = true
+type = "ahk"
+exe_path = "ahk/Tools.ahk"
+exe_args = ["brightness", "10"]
+sounds.ru = ["ok1", "ok2", "ok3", "ok4", "ok5", "ok6", "ok7", "ok8", "ok9", "ok10", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16", "ok17", "ok18", "ok19", "ok20", "ok21", "ok22", "ok23", "ok24", "ok25", "ok26", "ok27", "ok28", "ok29", "ok30"]
+phrases.ru = [
+    "яркость на минимум",
+    "минимальная яркость",
+]

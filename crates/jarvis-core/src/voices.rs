@@ -1,11 +1,12 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use rand::prelude::*;
 use once_cell::sync::OnceCell;
 use parking_lot::{Mutex, RwLock};
 // use chrono::Timelike;
 
-use crate::{DB, SOUND_DIR, audio, config, time};
+use crate::{DB, SOUND_DIR, audio, config, playback, time};
 
 mod structs;
 pub use structs::*;
@@ -159,8 +160,8 @@ struct Pool([Vec<PathBuf>; 3]);
 // how often the assistant is sarcastic and how often it is dark, percent
 const SARCASTIC: u32 = 20;
 const DARK: u32 = 8;
-// every second time a command with its own lines answers with them
-const OWN_LINES: u32 = 2;
+// how often the answer to his name is a short one, percent
+const SHORT_REPLIES: u32 = 85;
 
 fn files_in(dir: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = fs::read_dir(dir).into_iter().flatten().flatten()
@@ -261,6 +262,7 @@ fn play_random_path(pools: &[Pool], serious: bool) {
     let mut recent = RECENT.lock();
     if let Some(path) = choose(pools, serious, &recent) {
         debug!("Playing: {:?}", path);
+        ANNOUNCING.store(false, Ordering::SeqCst);
         audio::play_sound(&path);
         recent.push(path);
         if recent.len() > REMEMBER {
@@ -279,6 +281,7 @@ pub fn play(reaction: structs::Reaction) {
     };
     
     let lang = get_current_language();
+    let short = rand::thread_rng().gen_range(0..100) < SHORT_REPLIES;
     
     let sounds = reaction_sounds(voice, &lang, |reactions| match reaction {
         structs::Reaction::Greet => {
@@ -296,6 +299,7 @@ pub fn play(reaction: structs::Reaction) {
                 time_specific
             }
         }
+        structs::Reaction::Reply if short && !reactions.reply_short.is_empty() => &reactions.reply_short,
         structs::Reaction::Reply => &reactions.reply,
         structs::Reaction::Ok => &reactions.ok,
         structs::Reaction::NotFound => &reactions.not_found,
@@ -341,8 +345,7 @@ pub fn play_for_command(id: &str, sounds: &[String]) {
     for lang in [lang.as_str(), FALLBACK_LANGUAGE] {
         let Some(name) = voice.commands.get(lang).and_then(|c| c.get(id)) else { continue };
         let own = pool(voice, lang, &fill(name, chrono::Local::now().naive_local()));
-        // the time is an answer, not a decoration
-        if let Some(own) = own.filter(|_| name.contains('{') || rand::thread_rng().gen_range(0..OWN_LINES) == 0) {
+        if let Some(own) = own {
             return play_random_path(&[own], false);
         }
     }
@@ -375,6 +378,28 @@ pub fn may_tease(id: &str) -> bool {
     get_current_voice().is_some_and(|voice| !voice.voice.serious.iter().any(|start| id.starts_with(start.as_str())))
 }
 
+const EVENT_HOUR: &str = "hour";
+// what is being said now was not asked for
+static ANNOUNCING: AtomicBool = AtomicBool::new(false);
+
+// Something he says by himself. It never talks over a film, music or a command being given
+pub fn announce(event: &str, listening: bool) -> Result<(), &'static str> {
+    if listening || playback::quiet_for() < playback::QUIET {
+        return Err("Busy");
+    }
+    play_event(event)?;
+    ANNOUNCING.store(true, Ordering::SeqCst);
+    Ok(())
+}
+
+// he was called: what he was telling by himself can wait
+pub fn stop_announcement() {
+    if ANNOUNCING.swap(false, Ordering::SeqCst) && !audio::remaining().is_zero() {
+        info!("Called by name, the announcement is cut short");
+        audio::stop();
+    }
+}
+
 // a remark about something that has happened on the computer.
 pub fn play_event(event: &str) -> Result<(), &'static str> {
     const NOTHING: &str = "Nothing to say";
@@ -385,9 +410,13 @@ pub fn play_event(event: &str) -> Result<(), &'static str> {
     let lang = get_current_language();
 
     let pools = [lang.as_str(), FALLBACK_LANGUAGE].into_iter()
-        .filter_map(|lang| Some(existing_sounds(voice, lang, voice.events.get(lang)?.get(event)?)))
+        .filter_map(|lang| {
+            let names: Vec<String> = voice.events.get(lang)?.get(event)?.iter().map(|name| fill(name, chrono::Local::now().naive_local())).collect();
+            Some(existing_sounds(voice, lang, &names))
+        })
         .find(|pools| !pools.is_empty());
-    play_random_path(&pools.ok_or(NOTHING)?, false);
+    // a joke about the time is good once, not every hour
+    play_random_path(&pools.ok_or(NOTHING)?, event == EVENT_HOUR);
     Ok(())
 }
 

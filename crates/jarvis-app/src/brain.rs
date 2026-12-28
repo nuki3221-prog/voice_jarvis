@@ -8,35 +8,49 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use jarvis_core::{commands::{self, matcher::{self, Found}, names, JCommand, JCommandsList}, i18n, APP_DIR};
+use jarvis_core::{commands::{self, matcher::{self, Found}, names, JCommand, JCommandsList, SlotValue}, i18n, APP_DIR};
 use once_cell::sync::{Lazy, OnceCell};
 use parking_lot::Mutex;
 use serde_json::{json, Value};
 
+use crate::context;
+
 const SERVER: &str = "llama/llama-server.exe";
-// a phrase takes half a second, a busy computer needs more
-const PATIENCE: Duration = Duration::from_secs(6);
+// a phrase takes less than a second. An answer later than this is of no use
+const PATIENCE: Duration = Duration::from_secs(2);
 // the list of commands is read once, at the start
 const FIRST_READING: Duration = Duration::from_secs(300);
 const NONE: &str = "none";
+// tokens: the list of commands takes most of it
+const CONTEXT: &str = "16384";
 // typing needs the exact words. The microphone is turned on by its own phrase
 const NOT_OFFERED: &[&str] = &["type_text", "mic_on", "jarvis_got_it"];
 
-const RULES: &str = "Ты выбираешь команду для голосового помощника Джарвис на компьютере с Windows. Тебе дают фразу хозяина, распознанную с микрофона, в ней бывают ошибки распознавания. Выбери из списка команду, которая по смыслу лучше всего выполняет просьбу.
+// "once more", offered only when something was done a moment ago
+const AGAIN: &str = "again";
 
-Правила:
-- Хозяин говорит своими словами, синонимами, сленгом и намёками. Ищи, чего он хочет, а не похожие слова.
-- Если точной команды нет, но есть близкая, которая поможет, выбери её.
-- Действие важно: открыть и закрыть, включить и выключить, громче и тише это разные команды.
-- Если просят найти что-то или задают вопрос о мире, это поиск: на ютубе search_youtube, место или адрес search_maps, остальное search_google.
-- Команды с {text} и {number} требуют значения. Напиши его после команды через пробел, словами хозяина.
-- Если хозяин ничего не просит у компьютера, а просто говорит с Джарвисом, выбери подходящую команду talk.
-- Если это обрывок чужого разговора, ответь none.
+// The constant instructions, read at every start. What changes from phrase to phrase never gets into them:
+// it stands next to the phrase itself, see `question`
+const INSTRUCTIONS: &str = "instructions.ru.txt";
+const BUILT_IN: &str = include_str!("../../../resources/commands/instructions.ru.txt");
 
-Ответь только командой.
+fn instructions() -> String {
+    let file = APP_DIR.join(jarvis_core::config::COMMANDS_PATH).join(INSTRUCTIONS);
+    std::fs::read_to_string(&file).ok().map(|text| text.trim_start_matches('\u{feff}').replace("\r\n", "\n"))
+        .filter(|text| !text.trim().is_empty())
+        .unwrap_or_else(|| {
+            warn!("No {}, the built-in instructions are used", file.display());
+            BUILT_IN.to_string()
+        })
+}
 
-Команды:
-";
+// the changing part: the context, if there is one, and the phrase
+fn question(text: &str, context: Option<&str>) -> String {
+    match context {
+        Some(done) => format!("Недавно выполнено: {}\nФраза: {}", done, text),
+        None => format!("Фраза: {}", text),
+    }
+}
 
 struct Brain {
     client: reqwest::blocking::Client,
@@ -45,6 +59,8 @@ struct Brain {
     // around the phrase
     prompt: (String, String),
     grammar: String,
+    // the same with "again"
+    grammar_again: String,
 }
 
 #[derive(Clone, Debug)]
@@ -86,7 +102,8 @@ fn run(model: &Path, list: &[JCommandsList]) -> Result<(), String> {
         url: format!("http://127.0.0.1:{}", port),
         key,
         prompt: Default::default(),
-        grammar: grammar(list),
+        grammar: grammar(list, false),
+        grammar_again: grammar(list, true),
     };
     loop {
         if let Ok(Some(status)) = server.try_wait() {
@@ -102,7 +119,7 @@ fn run(model: &Path, list: &[JCommandsList]) -> Result<(), String> {
         std::thread::sleep(Duration::from_millis(300));
     }
 
-    let made = brain.prepare(list).and_then(|_| brain.ask("привет", FIRST_READING));
+    let made = brain.prepare(list).and_then(|_| brain.read_beginning()).and_then(|_| brain.ask(&question("привет", None), FIRST_READING));
     if let Err(e) = made {
         let _ = server.kill();
         return Err(e);
@@ -120,7 +137,9 @@ fn spawn(model: &Path, port: u16, key: &str) -> Result<Child, String> {
     let threads = std::thread::available_parallelism().map_or(4, |n| (n.get() / 2).clamp(2, 8));
     let mut command: Command = commands::console(&program.to_string_lossy());
     command.arg("-m").arg(model)
-        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "-c", "16384", "-np", "1", "--jinja"])
+        .args(["--host", "127.0.0.1", "--port", &port.to_string(), "-c", CONTEXT, "-np", "1", "--jinja"])
+        // no copies of old talks in memory: there is one talk, and its beginning never changes
+        .args(["-cram", "0", "-ub", "256"])
         // the video card is left to games and renders
         .args(["--device", "none", "-ngl", "0", "-t", &threads.to_string()])
         .env("LLAMA_API_KEY", key)
@@ -167,10 +186,11 @@ fn describe(cmd: &JCommand) -> String {
     }
 }
 
-fn grammar(list: &[JCommandsList]) -> String {
+fn grammar(list: &[JCommandsList], again: bool) -> String {
     let ids = |with_value: bool| offered(list).filter(|cmd| cmd.needs_words() == with_value)
         .map(|cmd| format!("\"{}\"", cmd.id)).collect::<Vec<_>>().join(" | ");
-    format!("root ::= id | slot \" \" text\nid ::= {} | \"{}\"\nslot ::= {}\ntext ::= [^\\n]{{1,80}}", ids(false), NONE, ids(true))
+    let again = if again { format!(" | \"{}\"", AGAIN) } else { String::new() };
+    format!("root ::= id | slot \" \" text\nid ::= {} | \"{}\"{}\nslot ::= {}\ntext ::= [^\\n]{{1,80}}", ids(false), NONE, again, ids(true))
 }
 
 impl Brain {
@@ -181,14 +201,20 @@ impl Brain {
 
     fn prepare(&mut self, list: &[JCommandsList]) -> Result<(), String> {
         const HERE: &str = "@@PHRASE@@";
-        let system = format!("{}{}", RULES, offered(list).map(describe).collect::<Vec<_>>().join("\n"));
+        let system = format!("{}\n{}", instructions().trim_end(), offered(list).map(describe).collect::<Vec<_>>().join("\n"));
         let answer = self.post("/apply-template", &json!({
-            "messages": [{ "role": "system", "content": system }, { "role": "user", "content": format!("Фраза: {}", HERE) }],
+            "messages": [{ "role": "system", "content": system }, { "role": "user", "content": HERE }],
             "chat_template_kwargs": { "enable_thinking": false },
         }), Duration::from_secs(20))?;
         let (before, after) = answer["prompt"].as_str().and_then(|p| p.split_once(HERE)).ok_or("no prompt")?;
         self.prompt = (before.to_string(), after.to_string());
         Ok(())
+    }
+
+    // A hybrid model cannot go back to the middle of what it has read, only to a point it has stopped at.
+    // So it stops once at the end of the constant part, otherwise every phrase costs several seconds
+    fn read_beginning(&self) -> Result<(), String> {
+        self.post("/completion", &json!({ "prompt": self.prompt.0, "n_predict": 0, "cache_prompt": true }), FIRST_READING).map(|_| ())
     }
 
     fn ask(&self, text: &str, patience: Duration) -> Result<Guess, String> {
@@ -219,18 +245,21 @@ fn parse(answer: &Value) -> Option<Guess> {
     Some(Guess { id: id.to_string(), value: value.trim().to_string(), sure: sure.exp() })
 }
 
-fn guess(text: &str) -> Option<Guess> {
+fn guess(text: &str, list: &[JCommandsList]) -> Option<Guess> {
     let brain = BRAIN.get()?;
+    let context = context::describe(list);
+    let question = question(text, context.as_deref());
     let mut last = LAST.lock();
-    if let Some((_, known)) = last.as_ref().filter(|(asked, _)| asked == text) {
+    if let Some((_, known)) = last.as_ref().filter(|(asked, _)| *asked == question) {
         return known.clone();
     }
     let start = Instant::now();
-    let found = brain.ask(text, PATIENCE).map_err(|e| warn!("Meaning of '{}': {}", text, e)).ok();
+    let grammar = if context.is_some() { &brain.grammar_again } else { &brain.grammar };
+    let found = brain.ask_with(&question, grammar, PATIENCE).map_err(|e| warn!("Meaning of '{}': {}", text, e)).ok();
     if let Some(g) = &found {
         info!("Meaning: '{}' -> {} {} ({:.2}, {} ms)", text, g.id, g.value, g.sure, start.elapsed().as_millis());
     }
-    *last = Some((text.to_string(), found.clone()));
+    *last = Some((question, found.clone()));
     found
 }
 
@@ -252,14 +281,19 @@ pub fn choose_open(text: &str, programs: &[String]) -> Option<usize> {
 
 // `addressed`: said to him for sure. Without the name it may be any talk in the room
 pub fn find<'a>(text: &str, addressed: bool, list: &'a [JCommandsList]) -> Option<Found<'a>> {
-    let guess = guess(text)?;
+    let guess = guess(text, list)?;
     if guess.id == NONE {
         return None;
     }
+    if guess.id == AGAIN {
+        return context::last_again(addressed, list).filter(|_| guess.sure >= SURE_AGAIN)
+            .map(|found| Found { how: "meaning+context", sure: guess.sure, ..found });
+    }
     let (path, cmd) = commands::get_command_by_id(list, &guess.id)?;
     // a wrong answer in a talk does no harm, but he does not join a talk uninvited
-    let wanted = if cmd.cmd_type == "voice" { if addressed { 0.2 } else { return None } } else { enough(text, addressed) };
+    let wanted = if cmd.cmd_type == "voice" { if addressed { 0.2 } else { return None } } else { enough(text, addressed).max(least(&cmd.id)) };
     if guess.sure < wanted {
+        info!("Not sure enough: {} ({:.2} of {:.2})", cmd.id, guess.sure, wanted);
         return None;
     }
     if cmd.exact {
@@ -269,8 +303,21 @@ pub fn find<'a>(text: &str, addressed: bool, list: &'a [JCommandsList]) -> Optio
     if cmd.id == "search_google" && !is_question(text) {
         return None;
     }
-    let slots = matcher::slots_from(&guess.value, cmd)?;
-    Some(Found { path, cmd, slots })
+    let slots = if cmd.id == "claude_task" {
+        // not a retelling: the task goes on as it was said
+        matcher::Slots::from([("text".to_string(), SlotValue::Text(text.to_string()))])
+    } else {
+        matcher::slots_from(&guess.value, cmd)?
+    };
+    Some(Found { path, cmd, slots, how: "meaning", sure: guess.sure })
+}
+
+const SURE_AGAIN: f64 = 0.8;
+
+// what cannot be undone by the next phrase is not guessed
+fn least(id: &str) -> f64 {
+    const LOSES: &[&str] = &["trash_empty", "edit_cut", "key_delete", "key_press", "explorer_restart", "key_backspace", "key_enter", "vpn_disconnect"];
+    if id.ends_with("_close") || id == "close_by_name" || LOSES.contains(&id) { 0.8 } else if id == "claude_task" { 0.7 } else { 0.0 }
 }
 
 fn enough(text: &str, addressed: bool) -> f64 {
@@ -295,7 +342,7 @@ fn is_question(text: &str) -> bool {
 // "найди {text}" takes everything: "найди видосик с котами" is not for Google
 pub fn better_search<'a>(text: &str, list: &'a [JCommandsList]) -> Option<Found<'a>> {
     const NAMED: &[&str] = &["гугл", "интернет", "инет"];
-    if text.split_whitespace().any(|w| NAMED.iter().any(|n| w.contains(n))) || guess(text)?.sure < 0.9 {
+    if text.split_whitespace().any(|w| NAMED.iter().any(|n| w.contains(n))) || guess(text, list)?.sure < 0.9 {
         return None;
     }
     find(text, true, list).filter(|found| found.cmd.id != "search_google" && (found.cmd.id.starts_with("search_") || found.cmd.id.ends_with("_open")))
@@ -347,6 +394,20 @@ mod tests {
             { "token": "search", "logprob": 0.0 }, { "token": "_maps", "logprob": -0.1 }, { "token": " жаб", "logprob": -5.0 }, { "token": "ка", "logprob": 0.0 }]})).unwrap();
         assert_eq!((g.id.as_str(), g.value.as_str()), ("search_maps", "жабка"));
         assert!((g.sure - 0.905).abs() < 0.01);
+    }
+
+    #[test]
+    fn context_stays_out_of_the_instructions() {
+        assert_eq!(question("тише", None), "Фраза: тише");
+        assert_eq!(question("ещё", Some("volume_down")), "Недавно выполнено: volume_down\nФраза: ещё");
+        assert!(BUILT_IN.trim_end().ends_with("Команды:"));
+        assert!(BUILT_IN.contains(AGAIN) && BUILT_IN.contains(NONE));
+    }
+
+    #[test]
+    fn closing_is_not_guessed() {
+        assert!(least("tab_close") > enough("убери это отсюда", true));
+        assert_eq!(least("volume_down"), 0.0);
     }
 
     #[test]

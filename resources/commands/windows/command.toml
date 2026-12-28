@@ -418,6 +418,7 @@ phrases.ru = [
 
 [[commands]]
 id = "desktop_right"
+again.ru = ["вправо", "стол", "рабочий"]
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["^#{Right}"]
@@ -429,6 +430,7 @@ phrases.ru = [
 
 [[commands]]
 id = "desktop_left"
+again.ru = ["влево", "стол", "рабочий"]
 type = "ahk"
 exe_path = "ahk/Keys.ahk"
 exe_args = ["^#{Left}"]
@@ -599,6 +601,7 @@ phrases.ru = [
 
 [[commands]]
 id = "magnifier_on"
+again.ru = ["больше", "крупнее", "увеличь"]
 means.ru = "экранная лупа, увеличить кусок экрана"
 type = "ahk"
 exe_path = "ahk/Keys.ahk"

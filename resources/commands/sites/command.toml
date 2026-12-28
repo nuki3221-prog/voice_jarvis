@@ -1,0 +1,443 @@
+icon = "🔗"
+title.ru = "Сайты"
+title.en = "Sites"
+
+[[commands]]
+id = "artstation_site"
+means.ru = "работы художников, референсы"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.artstation.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой артстейшен",
+    "зайди на артстейшен",
+    "открой артстейшн",
+    "зайди на артстейшн",
+    "открой арт стейшен",
+    "зайди на арт стейшен",
+]
+
+[[commands]]
+id = "behance_site"
+means.ru = "портфолио дизайнеров"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.behance.net"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой биханс",
+    "зайди на биханс",
+    "открой беханс",
+    "зайди на беханс",
+]
+
+[[commands]]
+id = "sketchfab_site"
+means.ru = "готовые 3D модели"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://sketchfab.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой скетчфаб",
+    "зайди на скетчфаб",
+    "открой скеч фаб",
+    "зайди на скеч фаб",
+]
+
+[[commands]]
+id = "fab_site"
+means.ru = "магазин ассетов для Unreal, маркетплейс"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.fab.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой магазин ассетов",
+    "зайди на магазин ассетов",
+    "открой маркетплейс анриал",
+    "зайди на маркетплейс анриал",
+    "открой сайт фаб",
+    "зайди на сайт фаб",
+]
+
+[[commands]]
+id = "polyhaven_site"
+means.ru = "бесплатные HDRI и текстуры"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://polyhaven.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой поли хейвен",
+    "зайди на поли хейвен",
+    "открой полихейвен",
+    "зайди на полихейвен",
+]
+
+[[commands]]
+id = "mixamo_site"
+means.ru = "анимации персонажей"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.mixamo.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой миксамо",
+    "зайди на миксамо",
+]
+
+[[commands]]
+id = "unreal_docs_site"
+means.ru = "справка по Unreal Engine"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://dev.epicgames.com/documentation/unreal-engine"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой документацию анриал",
+    "зайди на документацию анриал",
+    "открой справку анриал",
+    "зайди на справку анриал",
+    "открой документацию унреал",
+    "зайди на документацию унреал",
+]
+
+[[commands]]
+id = "houdini_docs_site"
+means.ru = "справка по Houdini"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.sidefx.com/docs/"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой документацию гудини",
+    "зайди на документацию гудини",
+    "открой справку гудини",
+    "зайди на справку гудини",
+]
+
+[[commands]]
+id = "dribbble_site"
+means.ru = "идеи для дизайна интерфейсов"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://dribbble.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой дрибл",
+    "зайди на дрибл",
+    "открой дриббл",
+    "зайди на дриббл",
+]
+
+[[commands]]
+id = "figma_site"
+means.ru = "макеты интерфейсов"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.figma.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой фигму",
+    "зайди на фигму",
+    "открой фигма",
+    "зайди на фигма",
+]
+
+[[commands]]
+id = "canva_site"
+means.ru = "быстрый дизайн, картинки, презентации"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.canva.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой канву",
+    "зайди на канву",
+    "открой канва",
+    "зайди на канва",
+]
+
+[[commands]]
+id = "notion_site"
+means.ru = "заметки и задачи"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.notion.so"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой ноушен",
+    "зайди на ноушен",
+    "открой ноушн",
+    "зайди на ноушн",
+]
+
+[[commands]]
+id = "google_docs_site"
+means.ru = "текстовый документ в интернете"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://docs.google.com/document"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой гугл документы",
+    "зайди на гугл документы",
+    "открой гугл докс",
+    "зайди на гугл докс",
+]
+
+[[commands]]
+id = "google_sheets_site"
+means.ru = "таблица"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://docs.google.com/spreadsheets"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой гугл таблицы",
+    "зайди на гугл таблицы",
+    "открой таблицы",
+    "зайди на таблицы",
+]
+
+[[commands]]
+id = "google_slides_site"
+means.ru = "презентация"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://docs.google.com/presentation"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой гугл презентации",
+    "зайди на гугл презентации",
+    "открой презентации",
+    "зайди на презентации",
+]
+
+[[commands]]
+id = "google_photos_site"
+means.ru = "фото с телефона"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://photos.google.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой гугл фото",
+    "зайди на гугл фото",
+]
+
+[[commands]]
+id = "google_fonts_site"
+means.ru = "шрифты"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://fonts.google.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой гугл шрифты",
+    "зайди на гугл шрифты",
+]
+
+[[commands]]
+id = "elevenlabs_site"
+means.ru = "озвучка, генерация голоса"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://elevenlabs.io/app"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой элевен лабс",
+    "зайди на элевен лабс",
+    "открой илевен лабс",
+    "зайди на илевен лабс",
+    "открой одиннадцать лабс",
+    "зайди на одиннадцать лабс",
+]
+
+[[commands]]
+id = "huggingface_site"
+means.ru = "модели нейросетей"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://huggingface.co"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой хаггинг фейс",
+    "зайди на хаггинг фейс",
+    "открой хагин фейс",
+    "зайди на хагин фейс",
+]
+
+[[commands]]
+id = "midjourney_site"
+means.ru = "генерация картинок"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.midjourney.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой миджорни",
+    "зайди на миджорни",
+    "открой мид джорни",
+    "зайди на мид джорни",
+]
+
+[[commands]]
+id = "reddit_site"
+means.ru = "форум"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.reddit.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой реддит",
+    "зайди на реддит",
+]
+
+[[commands]]
+id = "twitter_site"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://x.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой твиттер",
+    "зайди на твиттер",
+    "открой икс твиттер",
+    "зайди на икс твиттер",
+]
+
+[[commands]]
+id = "facebook_site"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.facebook.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой фейсбук",
+    "зайди на фейсбук",
+]
+
+[[commands]]
+id = "whatsapp_site"
+means.ru = "переписка"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://web.whatsapp.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой ватсап",
+    "зайди на ватсап",
+    "открой вотсап",
+    "зайди на вотсап",
+]
+
+[[commands]]
+id = "linkedin_site"
+means.ru = "поиск работы"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.linkedin.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой линкедин",
+    "зайди на линкедин",
+]
+
+[[commands]]
+id = "netflix_site"
+means.ru = "сериалы"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.netflix.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой нетфликс",
+    "зайди на нетфликс",
+]
+
+[[commands]]
+id = "imdb_site"
+means.ru = "рейтинг фильмов"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.imdb.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой имдб",
+    "зайди на имдб",
+    "открой ай эм ди би",
+    "зайди на ай эм ди би",
+]
+
+[[commands]]
+id = "stackoverflow_site"
+means.ru = "ответы программистов"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://stackoverflow.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой стаковерфлоу",
+    "зайди на стаковерфлоу",
+    "открой стек оверфлоу",
+    "зайди на стек оверфлоу",
+]
+
+[[commands]]
+id = "speedtest_site"
+means.ru = "проверить скорость интернета"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://www.speedtest.net"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой спидтест",
+    "зайди на спидтест",
+    "открой проверку скорости",
+    "зайди на проверку скорости",
+    "проверь скорость интернета",
+    "какая скорость интернета",
+]
+
+[[commands]]
+id = "aliexpress_site"
+means.ru = "дешёвые товары из Китая"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://aliexpress.ru"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой алиэкспресс",
+    "зайди на алиэкспресс",
+    "открой али экспресс",
+    "зайди на али экспресс",
+]
+
+[[commands]]
+id = "steamdb_site"
+means.ru = "цены и онлайн игр"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://steamdb.info"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой стим дб",
+    "зайди на стим дб",
+    "открой стим база",
+    "зайди на стим база",
+]
+
+[[commands]]
+id = "downdetector_site"
+means.ru = "узнать, у всех ли не работает сайт"
+type = "ahk"
+exe_path = "../browser/ahk/Run website.ahk"
+exe_args = ["https://downdetector.com"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой даун детектор",
+    "зайди на даун детектор",
+]

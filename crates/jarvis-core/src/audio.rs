@@ -83,6 +83,12 @@ pub fn volume_changed() {
     }
 }
 
+pub fn stop() {
+    if let Some(AudioType::Kira) = AUDIO_TYPE.get() {
+        kira::stop();
+    }
+}
+
 // how long the assistant will still be talking
 pub fn remaining() -> std::time::Duration {
     match AUDIO_TYPE.get() {

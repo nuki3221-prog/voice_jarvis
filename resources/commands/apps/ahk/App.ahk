@@ -27,11 +27,13 @@ if (action = "open")
     if (target = "")
     {
         StringSplit, name, names, |
-        Notify("Программа не найдена: " name1)
-        ExitApp
+        NotifyLater("Программа не найдена: " name1)
+        ExitApp, 2
     }
+    if (DryRun("open " target))
+        ExitApp
     Run, %target%,, UseErrorLevel
-    ExitApp
+    ExitApp, % ErrorLevel ? 1 : 0
 }
 
 Loop, Parse, names, |

@@ -2,15 +2,17 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, SystemTime};
 
-use jarvis_core::{audio, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::MicPhrase, commands::{self, brands, by_sound::Sounds, names, matcher::{self, Found}, JCommandsList, SlotValue}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
+use jarvis_core::{audio, playback, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::MicPhrase, commands::{self, brands, by_sound::Sounds, names, matcher::{self, Found}, JCommandsList, SlotValue}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
 use once_cell::sync::OnceCell;
 
-use crate::{brain, programs, should_stop};
+use crate::{brain, context::{self, Next}, hotkey, programs, should_stop};
 
 // what was said and whether other words may stand before the command
 type Said = (Sound, bool);
 
 static MUTED: AtomicBool = AtomicBool::new(false);
+// a command is being given
+static LISTENING: AtomicBool = AtomicBool::new(false);
 
 const CMD_MIC_OFF: &str = "mic_off";
 const CMD_MIC_ON: &str = "mic_on";
@@ -22,11 +24,17 @@ const CMD_SEARCH: &str = "search_google";
 pub const CMD_CLOSE: &str = "close_by_name";
 // they close whatever is in front, and he has named something else
 const NOT_BY_NAME: &[&str] = &["window_close", "tab_close"];
+// a task for Claude, to the last word
+const CMD_CLAUDE: &str = "claude_task";
 // an answer to any words
 const CMD_TALK: &str = "talk_other";
 
 pub fn is_muted() -> bool {
     MUTED.load(Ordering::SeqCst)
+}
+
+pub fn is_listening() -> bool {
+    LISTENING.load(Ordering::SeqCst)
 }
 
 pub fn set_muted(muted: bool) {
@@ -65,7 +73,9 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
     let silence_threshold: u32 = ((1.5 * sample_rate as f32) / frame_length as f32) as u32;
     
     crate::engine::watch_timers();
-    voices::play_greet();
+    if !playback::playing() {
+        voices::play_greet();
+    }
 
     // without a microphone he still obeys the phone, and starts to listen when one is connected
     if recorder::start_recording().is_err() {
@@ -113,6 +123,20 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
         }
         was_muted = false;
 
+        if hotkey::pressed() {
+            info!("Called by the hotkey");
+            voices::stop_announcement();
+            ipc::send(IpcEvent::WakeWordDetected);
+            stt::reset_wake_recognizer();
+            stt::reset_speech_recognizer();
+            audio_processing::reset();
+            listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, false);
+            vad_state = VadState::WaitingForVoice;
+            silence_frames = 0;
+            audio_buffer.clear();
+            continue 'wake_word;
+        }
+
         let processed = audio_processing::process(&frame_buffer);
         
         match vad_state {
@@ -141,6 +165,7 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
                 if let Some(_keyword_index) = listener::data_callback(&frame_buffer) {
                     // WAKE WORD DETECTED!
                     info!("Wake word activated!");
+                    voices::stop_announcement();
                     ipc::send(IpcEvent::WakeWordDetected);
                     
                     stt::reset_wake_recognizer();
@@ -154,17 +179,12 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
                         stt::recognize(&frame_buffer, false);
                     }
 
-                    ipc::send(IpcEvent::Listening);
-                    recognize_command(&mut frame_buffer, &rt, frame_length, sample_rate, true);
+                    listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, true);
 
                     // reset state after command
                     vad_state = VadState::WaitingForVoice;
                     silence_frames = 0;
                     audio_buffer.clear();
-                    stt::reset_wake_recognizer();
-                    stt::reset_speech_recognizer(); // NOW reset, after command is done
-                    audio_processing::reset();
-                    ipc::send(IpcEvent::Idle);
                     
                     continue 'wake_word;
                 }
@@ -208,6 +228,17 @@ fn skip_own_voice(frame_buffer: &mut [i16]) {
 
 // unknown phrases in a row before the assistant goes back to sleep
 const MAX_MISSES: u32 = 2;
+
+fn listen_for_command(frame_buffer: &mut [i16], rt: &tokio::runtime::Runtime, frame_length: usize, sample_rate: usize, prefed_audio: bool) {
+    LISTENING.store(true, Ordering::SeqCst);
+    ipc::send(IpcEvent::Listening);
+    recognize_command(frame_buffer, rt, frame_length, sample_rate, prefed_audio);
+    stt::reset_wake_recognizer();
+    stt::reset_speech_recognizer(); // NOW reset, after command is done
+    audio_processing::reset();
+    LISTENING.store(false, Ordering::SeqCst);
+    ipc::send(IpcEvent::Idle);
+}
 
 // Voice recognition for command after wake word
 fn recognize_command(
@@ -312,8 +343,12 @@ fn recognize_command(
                     first_recognition = false;
 
                     if only_called {
-                        info!("Called by name, waiting for a command");
-                        voices::play_reply();
+                        // over a film the lit reactor is enough of an answer
+                        let silent = playback::playing();
+                        info!("Called by name, waiting for a command{}", if silent { ", without a word: something is playing" } else { "" });
+                        if !silent {
+                            voices::play_reply();
+                        }
                         stt::reset_speech_recognizer();
                         ipc::send(IpcEvent::Listening);
 
@@ -423,6 +458,7 @@ pub fn find_command<'a>(
         let (sound, any_start) = said?;
         SOUNDS.get_or_init(|| Sounds::new(commands_list)).find(sound, *any_start, commands_list)
     };
+    let text = &matcher::plain_time(text);
     // before the guesses: "закрой ворд" with Word open is not "закрой зону"
     let found = matcher::find_sure(text, commands_list)
         .or_else(|| open_program(text, commands_list))
@@ -438,7 +474,7 @@ pub fn find_command<'a>(
     let trusted = matcher::plausible(text, cmd) && !cmd.needs_words();
     info!("Intent: {} (confidence: {:.2}, accepted: {})", intent_id, confidence, trusted);
 
-    trusted.then(|| Found { path, cmd, slots: matcher::slots(text, cmd) })
+    trusted.then(|| Found { path, cmd, slots: matcher::slots(text, cmd), how: "classifier", sure: confidence as f64 })
 }
 
 // The same, but the meaning counts too: "открой искусственный интеллект"
@@ -491,7 +527,7 @@ fn close_command<'a>(closing: &names::Closing, list: &'a [JCommandsList]) -> Opt
     if name.is_empty() {
         return None;
     }
-    Some(Found { path, cmd, slots: matcher::Slots::from([("text".to_string(), SlotValue::Text(name))]) })
+    Some(Found { path, cmd, slots: matcher::Slots::from([("text".to_string(), SlotValue::Text(name))]), how: "open programs", sure: 1.0 })
 }
 
 // "закрой блендер" -> what was closed. The error is for the person
@@ -525,7 +561,7 @@ enum Outcome {
 }
 
 fn is_known_command(text: &str, said: Option<&Said>, rt: &tokio::runtime::Runtime) -> bool {
-    COMMANDS_LIST.get().is_some_and(|list| understand(text, said, false, list, rt.handle()).is_some())
+    COMMANDS_LIST.get().is_some_and(|list| matches!(context::continues(text, false, list), Next::Repeat(_)) || understand(text, said, false, list, rt.handle()).is_some())
 }
 
 // What was said after the name. None if the name was not said
@@ -562,19 +598,35 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
         return Outcome::Done;
     };
 
+    let text = matcher::plain_time(text);
+    let (text, again) = match context::continues(&text, called, commands_list) {
+        Next::Repeat(found) => (text, Some(vec![(String::new(), found)])),
+        Next::Plain(rest) => (rest, None),
+        Next::New => (text, None),
+        // a phrase of its own: "еще анекдот"
+        Next::Unclear(question) => match matcher::find_sure(&text, commands_list) {
+            Some(_) => (text, None),
+            None => return ask_back(question, &text, called, commands_list),
+        },
+    };
+    let text = text.as_str();
+
     // several commands in one phrase: "сверни окна и сделай тише"
-    let found = matcher::split_by(text, |part| matcher::find_sure(part, commands_list)
+    let task = || matcher::find_sure(text, commands_list).filter(|f| f.cmd.id == CMD_CLAUDE).map(|f| vec![(text.to_string(), f)]);
+    let found = again.or_else(task).or_else(|| matcher::split_by(text, |part| matcher::find_sure(part, commands_list)
             .or_else(|| open_program(part, commands_list))
-            .or_else(|| matcher::find_similar(part, commands_list)))
+            .or_else(|| matcher::find_similar(part, commands_list))))
         .or_else(|| understand(text, said, called, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]))
         .filter(|found| called || !found.iter().any(|(_, f)| is_talk(f.cmd)));
 
     let Some(found) = found else {
-        info!("No command found for: {}", text);
         if !called {
+            // the words were not for him, so they are not written down
+            decide("", None, "not addressed, ignored");
             ipc::send(IpcEvent::Idle);
             return Outcome::NotFound;
         }
+        decide(text, None, if brain::ready() { "no command" } else { "no command, the model is not running" });
         // the model has read it and there is nothing to do: just an answer to his words
         match commands::get_command_by_id(commands_list, CMD_TALK) {
             Some((_, talk)) if brain::ready() => voices::play_for_command(&talk.id, &talk.get_sounds(&i18n::get_language())),
@@ -605,6 +657,33 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
     outcome
 }
 
+// one line about every decision: what was heard, what was chosen, on what ground and what came of it
+fn decide(heard: &str, chosen: Option<(&str, f64, &str)>, result: &str) {
+    let (intent, sure, basis) = chosen.unwrap_or(("-", 0.0, "-"));
+    // the text being dictated is nobody's business
+    let heard = if intent == "type_text" { "..." } else { heard };
+    info!("Decision: heard='{}' intent={} sure={:.2} basis={} result={}", heard, intent, sure, basis, result);
+}
+
+// it is not clear what to repeat or to close: he asks, and nothing is done
+fn ask_back(question: &str, text: &str, called: bool, list: &[JCommandsList]) -> Outcome {
+    if !called {
+        decide("", None, "not addressed, ignored");
+        ipc::send(IpcEvent::Idle);
+        return Outcome::NotFound;
+    }
+    decide(text, None, &format!("asked back: {}", question));
+    if let Some((path, cmd)) = commands::get_command_by_id(list, CMD_CLOSE) {
+        show(path, cmd, question);
+    }
+    if voices::play_event("unclear").is_err() {
+        voices::play_not_found();
+    }
+    ipc::send(IpcEvent::Error { message: question.to_string() });
+    ipc::send(IpcEvent::Idle);
+    Outcome::NotFound
+}
+
 pub fn change_own_volume(id: &str) {
     match id {
         CMD_QUIETER => crate::engine::change_volume(-15),
@@ -633,7 +712,7 @@ fn show(path: &std::path::PathBuf, cmd: &commands::JCommand, message: &str) {
 }
 
 fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
-    let Found { path, cmd, mut slots } = found;
+    let Found { path, cmd, mut slots, how, sure } = found;
     info!("Command found: {} ({:?})", cmd.id, path);
 
     if slots.is_empty() && !cmd.slots.is_empty() {
@@ -651,7 +730,8 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
     } else { commands::execute_command(path, cmd, Some(text), Some(&slots)) };
     match done {
         Ok(chain) => {
-            info!("Command executed successfully");
+            decide(text, Some((&cmd.id, sure, how)), "done");
+            context::remember(cmd, &slots);
             // before the answer, so that it is heard already in the new way
             change_own_volume(&cmd.id);
             let teased = with_sound && asked_again(&cmd.id) && voices::play_event("repeat").is_ok();
@@ -660,7 +740,10 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
             }
             ipc::send(IpcEvent::CommandExecuted { id: cmd.id.clone(), success: true });
             match cmd.id.as_str() {
-                CMD_MIC_OFF => set_muted(true),
+                CMD_MIC_OFF => {
+                    context::forget();
+                    set_muted(true)
+                }
                 CMD_MIC_ON => set_muted(false),
                 _ => {}
             }
@@ -668,6 +751,7 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
         }
         Err(msg) => {
             error!("Error executing command: {}", msg);
+            decide(text, Some((&cmd.id, sure, how)), &format!("failed: {}", msg));
             // there is no recorded answer that fits, so it is written on the screen
             if cmd.id == CMD_CLOSE {
                 show(path, cmd, &msg);

@@ -212,3 +212,60 @@ fn values_from_the_model() {
     assert_eq!(slots("remind_hours", "2 часа"), None);
     assert_eq!(slots("youtube_open", "").unwrap(), "None None");
 }
+
+#[test]
+fn three_outputs() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    let id = |text| super::matcher::find(text, &packs).map(|f| f.cmd.id.clone()).unwrap_or_default();
+
+    for (text, wanted) in [
+        ("переключи на наушники", "sound_headphones"), ("звук в наушники", "sound_headphones"),
+        ("переключи на колонки", "sound_speakers"), ("переключи на большие колонки", "sound_speakers"), ("включи большие динамики", "sound_speakers"),
+        ("переключи на маленькие колонки", "sound_small"), ("переключи звук на маленькие колонки пожалуйста", "sound_small"), ("включи маленькие динамики", "sound_small"),
+    ] {
+        assert_eq!(id(text), wanted, "{}", text);
+    }
+}
+
+#[test]
+fn time_in_words() {
+    use super::matcher::plain_time;
+    for (text, plain) in [
+        ("поставь таймер на полтора часа", "поставь таймер на 90 минут"),
+        ("таймер на час тридцать", "таймер на 90 минут"),
+        ("таймер на час и пятнадцать минут", "таймер на 75 минут"),
+        ("засеки четверть часа", "засеки 15 минут"),
+        ("напомни через два с половиной часа выключить плиту", "напомни через 150 минут выключить плиту"),
+        ("напомни через два часа двадцать пять минут позвонить", "напомни через 145 минут позвонить"),
+        // nothing to change
+        ("таймер на полчаса", "таймер на полчаса"), ("таймер на два часа", "таймер на два часа"), ("полтора часа едем", "полтора часа едем"),
+        ("напомни через час пять раз отжаться", "напомни через час пять раз отжаться"),
+    ] {
+        assert_eq!(plain_time(text), plain);
+    }
+}
+
+#[test]
+fn old_and_new_commands() {
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    let id = |text| super::matcher::find(&super::matcher::plain_time(text), &packs).map(|f| f.cmd.id.clone()).unwrap_or_default();
+
+    for (text, wanted) in [
+        ("сделай тише", "volume_down"), ("закрой вкладку", "tab_close"), ("закрой страницу", "tab_close"), ("открой гудини", "houdini_open"), ("открой майю", "maya_open"),
+        ("выключи компьютер", "pc_shutdown"), ("поставь таймер на полтора часа", "timer_minutes"), ("нажми энтер", "key_enter"), ("нажми контрол шифт эс", "key_press"),
+        ("открой анриал", "unreal_open"), ("клод собери уровень в анриале", "claude_task"), ("поручи клоду починить скрипт", "claude_task"), ("открой клод", "claude_open"),
+        ("яркость пятьдесят", "brightness_level"), ("закрой браузер", "browser_close"), ("какая погода", "weather"),
+    ] {
+        assert_eq!(id(text), wanted, "{}", text);
+    }
+}
+
+#[test]
+fn a_script_tells_how_it_went() {
+    let run = |code: &str| super::finished(std::process::Command::new(if cfg!(windows) { "cmd" } else { "sh" })
+        .args([if cfg!(windows) { "/C" } else { "-c" }, code]).spawn().unwrap());
+    assert!(run("exit 0").is_ok());
+    assert!(run("exit 2").is_err());
+}

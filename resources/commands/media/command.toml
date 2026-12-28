@@ -23,6 +23,7 @@ phrases.ru = [
 
 [[commands]]
 id = "media_next"
+again.ru = ["следующий", "следующую", "дальше", "песню", "трек", "переключи"]
 means.ru = "другая песня, эта надоела"
 type = "ahk"
 exe_path = "ahk/Media.ahk"
@@ -45,6 +46,7 @@ phrases.ru = [
 
 [[commands]]
 id = "media_prev"
+again.ru = ["предыдущий", "предыдущую", "назад", "песню", "трек", "переключи"]
 type = "ahk"
 exe_path = "ahk/Media.ahk"
 exe_args = ["prev"]
@@ -121,6 +123,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_next"
+again.ru = ["следующее", "видео", "дальше"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["+n"]
@@ -133,6 +136,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_forward"
+again.ru = ["вперед", "перемотай", "дальше", "промотай"]
 means.ru = "перемотать видео дальше, пропустить рекламу"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
@@ -147,6 +151,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_back"
+again.ru = ["назад", "перемотай", "промотай"]
 means.ru = "перемотать видео назад, повторить момент"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
@@ -161,6 +166,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_forward_far"
+again.ru = ["вперед", "перемотай", "дальше", "промотай"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Right 12}"]
@@ -172,6 +178,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_back_far"
+again.ru = ["назад", "перемотай", "промотай"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["{Left 12}"]
@@ -208,6 +215,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_faster"
+again.ru = ["быстрее", "побыстрее", "ускорь"]
 means.ru = "видео быстрее"
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
@@ -220,6 +228,7 @@ phrases.ru = [
 
 [[commands]]
 id = "video_slower"
+again.ru = ["медленнее", "помедленнее", "замедли"]
 type = "ahk"
 exe_path = "../windows/ahk/Keys.ahk"
 exe_args = ["+,"]

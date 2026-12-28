@@ -64,6 +64,9 @@ pub struct VoiceReactions {
     // wake word detected
     #[serde(default)]
     pub reply: Vec<String>,
+    // the short ones of them, heard most of the time
+    #[serde(default)]
+    pub reply_short: Vec<String>,
 
     // command executed
     #[serde(default)]

@@ -51,3 +51,21 @@ Notify(text) {
     Sleep, 4500
     Gui, Notify:Destroy
 }
+
+; the same from a script that must end at once: the assistant waits for its exit code
+NotifyLater(text) {
+    if (DryRun("notify " text))
+        return
+    script := RegExReplace(A_LineFile, "[^\\]+$") "App.ahk"
+    text := StrReplace(text, """", "'")
+    Run, "%A_AhkPath%" "%script%" say "%text%",, UseErrorLevel
+}
+
+; JARVIS_DRY_RUN = a file: the action is written there instead of being done. For the checks
+DryRun(action) {
+    EnvGet, log, JARVIS_DRY_RUN
+    if (log = "")
+        return false
+    FileAppend, %action%`n, %log%, UTF-8-RAW
+    return true
+}

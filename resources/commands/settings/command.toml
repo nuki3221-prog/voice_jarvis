@@ -1,0 +1,366 @@
+icon = "🛠️"
+title.ru = "Настройки и папки"
+title.en = "Settings and folders"
+
+[[commands]]
+id = "mixer_settings"
+means.ru = "громкость каждой программы отдельно"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:apps-volume"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой микшер громкости",
+    "микшер громкости",
+    "громкость программ",
+]
+
+[[commands]]
+id = "power_settings"
+means.ru = "через сколько засыпает компьютер"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:powersleep"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой настройки питания",
+    "настройки питания",
+    "настройки сна",
+]
+
+[[commands]]
+id = "night_light_settings"
+means.ru = "тёплый экран, чтобы не уставали глаза"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:nightlight"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой ночной свет",
+    "ночной свет",
+    "настройки ночного света",
+]
+
+[[commands]]
+id = "startup_settings"
+means.ru = "что запускается вместе с Windows"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:startupapps"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "настройки автозагрузки",
+    "открой настройки автозагрузки",
+]
+
+[[commands]]
+id = "default_apps_settings"
+means.ru = "чем открываются файлы"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:defaultapps"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "программы по умолчанию",
+    "открой программы по умолчанию",
+]
+
+[[commands]]
+id = "taskbar_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:taskbar"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "настройки панели задач",
+    "открой настройки панели задач",
+]
+
+[[commands]]
+id = "wallpaper_settings"
+means.ru = "сменить обои"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:personalization-background"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "смени обои",
+    "поменяй обои",
+    "настройки обоев",
+]
+
+[[commands]]
+id = "printers_settings"
+means.ru = "принтер"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:printers"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой принтеры",
+    "настройки принтера",
+]
+
+[[commands]]
+id = "language_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:regionlanguage"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "настройки языка",
+    "открой настройки языка",
+]
+
+[[commands]]
+id = "date_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:dateandtime"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "настройки времени",
+    "настройки даты и времени",
+]
+
+[[commands]]
+id = "camera_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:privacy-webcam"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "настройки камеры",
+    "открой настройки камеры",
+]
+
+[[commands]]
+id = "gaming_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:gaming-gamemode"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "настройки игрового режима",
+]
+
+[[commands]]
+id = "notification_settings"
+means.ru = "не мешать"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:notifications"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "настройки уведомлений",
+    "открой настройки уведомлений",
+]
+
+[[commands]]
+id = "recovery_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:recovery"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "восстановление системы",
+    "открой восстановление системы",
+]
+
+[[commands]]
+id = "security_open"
+means.ru = "вирусы, антивирус, защитник"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["windowsdefender:"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой защитник",
+    "открой антивирус",
+    "безопасность виндовс",
+    "открой безопасность виндовс",
+]
+
+[[commands]]
+id = "troubleshoot_settings"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["ms-settings:troubleshoot"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "устранение неполадок",
+    "открой устранение неполадок",
+]
+
+[[commands]]
+id = "fonts_folder_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:Fonts"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой шрифты",
+    "открой папку шрифты",
+]
+
+[[commands]]
+id = "this_pc_open"
+means.ru = "диски компьютера"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:MyComputerFolder"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой этот компьютер",
+    "покажи диски",
+]
+
+[[commands]]
+id = "user_folder_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:Profile"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой мою папку",
+    "открой папку пользователя",
+]
+
+[[commands]]
+id = "appdata_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:AppData"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой аппдата",
+    "открой папку аппдата",
+]
+
+[[commands]]
+id = "temp_open"
+means.ru = "временные файлы"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["shell:Local AppData\\Temp"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой временные файлы",
+    "открой папку временных файлов",
+]
+
+[[commands]]
+id = "disk_c_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["C:\\"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой диск це",
+    "открой диск си",
+    "открой диск ц",
+]
+
+[[commands]]
+id = "disk_d_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["D:\\"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой диск де",
+    "открой диск ди",
+    "открой диск д",
+]
+
+[[commands]]
+id = "disk_e_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["E:\\"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой диск е",
+    "открой диск и",
+]
+
+[[commands]]
+id = "disk_f_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["F:\\"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "открой диск эф",
+    "открой диск ф",
+]
+
+[[commands]]
+id = "disk_cleanup_open"
+means.ru = "освободить место"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["cleanmgr.exe"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "очистка диска",
+    "открой очистку диска",
+    "почисти диск",
+]
+
+[[commands]]
+id = "optimize_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["dfrgui.exe"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "дефрагментация",
+    "открой дефрагментацию",
+    "оптимизация дисков",
+]
+
+[[commands]]
+id = "event_viewer_open"
+means.ru = "почему упала программа или Windows"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["eventvwr.msc"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "журнал событий",
+    "открой журнал событий",
+]
+
+[[commands]]
+id = "system_info_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["msinfo32.exe"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "сведения о системе",
+    "открой сведения о системе",
+]
+
+[[commands]]
+id = "char_map_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["charmap.exe"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "таблица символов",
+    "открой таблицу символов",
+]
+
+[[commands]]
+id = "environment_open"
+type = "ahk"
+exe_path = "../windows/ahk/Open.ahk"
+exe_args = ["SystemPropertiesAdvanced.exe"]
+sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
+phrases.ru = [
+    "дополнительные параметры системы",
+    "переменные среды",
+]

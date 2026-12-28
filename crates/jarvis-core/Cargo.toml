@@ -51,6 +51,7 @@ regex = { workspace = true, optional = true }
 
 [target.'cfg(windows)'.dependencies]
 winrt-notification = { workspace = true, optional = true }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com", "Win32_System_Threading"] }
 
 [features]
 default = ["jarvis_app"]
