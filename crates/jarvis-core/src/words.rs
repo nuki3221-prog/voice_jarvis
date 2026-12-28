@@ -8,14 +8,22 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 const MOST_WORDS: usize = 24;
-// how long two pieces overlap, seconds
-const FADE: f32 = 0.012;
+// silence between two pieces and where the text has a comma, seconds
+const PAUSE: f32 = 0.06;
+const COMMA: f32 = 0.28;
+// a piece begins and ends smoothly, seconds
+const FADE_IN: f32 = 0.008;
+const FADE_OUT: f32 = 0.03;
+// a word cut out of the middle of flowing speech sounds torn: any other recording of it is better
+const TORN: f32 = 1.5;
 
 #[derive(Debug, Clone, PartialEq)]
 struct Word {
     text: String,
     from: usize,
     to: usize,
+    // is there silence before and after it in the recording
+    whole: (bool, bool),
 }
 
 struct Archive {
@@ -24,8 +32,25 @@ struct Archive {
     places: HashMap<String, Vec<(usize, usize)>>,
 }
 
-pub fn plain(text: &str) -> Vec<String> {
-    text.to_lowercase().replace('ё', "е").split(|c: char| !c.is_alphanumeric() && c != '-').filter(|w| !w.is_empty()).map(String::from).collect()
+// words, and is there a pause after each
+pub fn plain(text: &str) -> Vec<(String, bool)> {
+    let mut words: Vec<(String, bool)> = Vec::new();
+    let mut inside = false;
+    for c in text.to_lowercase().replace('ё', "е").chars() {
+        if c.is_alphanumeric() || (c == '-' && inside) {
+            if !inside {
+                words.push((String::new(), false));
+                inside = true;
+            }
+            words.last_mut().unwrap().0.push(c);
+        } else {
+            inside = false;
+            if let (Some(last), true) = (words.last_mut(), ",.;:!?—–".contains(c)) {
+                last.1 = true;
+            }
+        }
+    }
+    words
 }
 
 impl Archive {
@@ -33,7 +58,8 @@ impl Archive {
         let word = |cell: &str| {
             let mut parts = cell.split('|');
             let (text, from, to) = (parts.next()?, parts.next()?.trim().parse().ok()?, parts.next()?.trim().parse().ok()?);
-            (from < to).then(|| Word { text: text.to_string(), from, to })
+            let whole = parts.next().map_or((true, true), |edges| (edges.starts_with('1'), edges.trim_end().ends_with('1')));
+            (from < to).then(|| Word { text: text.to_string(), from, to, whole })
         };
         let phrases: Vec<Vec<Word>> = table.lines().filter_map(|line| line.split('\t').map(word).collect()).collect();
         let mut places: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
@@ -45,9 +71,9 @@ impl Archive {
         Self { phrases, places }
     }
 
-    // pieces of words.wav, or the first word that was never recorded
-    fn pieces(&self, words: &[String]) -> Result<Vec<(usize, usize)>, String> {
-        if let Some(missing) = words.iter().find(|w| !self.places.contains_key(*w)) {
+    // pieces of words.wav and the last word of each, or the first word that was never recorded
+    fn pieces(&self, words: &[(String, bool)]) -> Result<Vec<(usize, usize, usize)>, String> {
+        if let Some((missing, _)) = words.iter().find(|(w, _)| !self.places.contains_key(w)) {
             return Err(missing.clone());
         }
         // the cheapest way to every place: its price, where it came from, the piece
@@ -55,14 +81,16 @@ impl Archive {
         best[0] = Some((0.0, 0, (0, 0)));
         for i in 0..words.len() {
             let Some((price, ..)) = best[i] else { continue };
-            for &(p, start) in &self.places[&words[i]] {
+            for &(p, start) in &self.places[&words[i].0] {
                 let phrase = &self.phrases[p];
-                let same = phrase[start..].iter().zip(&words[i..]).take_while(|(a, b)| a.text == **b).count();
+                let same = phrase[start..].iter().zip(&words[i..]).take_while(|(a, b)| a.text == b.0).count();
                 for n in 1..=same {
                     let (end, to) = (start + n, i + n);
+                    let closed = to == words.len() || words[to - 1].1;
+                    let torn = [phrase[start].whole.0, phrase[end - 1].whole.1].into_iter().filter(|whole| !whole).count();
                     // the voice falls at the end of a phrase and starts anew at its beginning
-                    let price = price + 1.0
-                        + if (to == words.len()) != (end == phrase.len()) { 0.5 } else { 0.0 }
+                    let price = price + 1.0 + TORN * torn as f32
+                        + if closed != (end == phrase.len()) { 0.5 } else { 0.0 }
                         + if (i == 0) != (start == 0) { 0.3 } else { 0.0 };
                     if best[to].as_ref().is_none_or(|(old, ..)| price < *old) {
                         best[to] = Some((price, i, (phrase[start].from, phrase[end - 1].to)));
@@ -72,8 +100,8 @@ impl Archive {
         }
         let (mut at, mut result) = (words.len(), Vec::new());
         while at > 0 {
-            let (_, before, piece) = best[at].ok_or("?")?;
-            result.push(piece);
+            let (_, before, (from, to)) = best[at].ok_or("?")?;
+            result.push((from, to, at - 1));
             at = before;
         }
         result.reverse();
@@ -81,20 +109,22 @@ impl Archive {
     }
 }
 
-fn join(sound: &[i16], pieces: &[(usize, usize)], rate: u32) -> Vec<i16> {
-    let fade = ((rate as f32 * FADE) as usize).max(2);
-    let mut out: Vec<f32> = Vec::new();
-    for &(from, to) in pieces {
-        let part = &sound[from.saturating_sub(fade / 2).min(sound.len())..(to + fade / 2).min(sound.len())];
-        let edge = fade.min(part.len() / 2).max(1);
-        let start = out.len().saturating_sub(edge);
-        out.resize(start + part.len(), 0.0);
-        for (i, &sample) in part.iter().enumerate() {
-            let volume = (i as f32 / edge as f32).min((part.len() - 1 - i) as f32 / edge as f32).min(1.0);
-            out[start + i] += sample as f32 * volume;
+// every piece fades in and out, then comes the silence after it, seconds
+fn join(pieces: &[(Vec<i16>, f32)], rate: u32) -> Vec<i16> {
+    let samples = |seconds: f32| (rate as f32 * seconds) as usize;
+    let mut out = Vec::new();
+    for (index, (part, pause)) in pieces.iter().enumerate() {
+        let (up, down) = (samples(FADE_IN).clamp(1, part.len() / 2 + 1), samples(FADE_OUT).clamp(1, part.len() / 2 + 1));
+        // half a cosine: no clicks and no sudden end
+        let smooth = |x: f32| 0.5 - 0.5 * (x.min(1.0) * std::f32::consts::PI).cos();
+        out.extend(part.iter().enumerate().map(|(i, &s)| {
+            (s as f32 * smooth(i as f32 / up as f32) * smooth((part.len() - 1 - i) as f32 / down as f32)) as i16
+        }));
+        if index + 1 < pieces.len() {
+            out.resize(out.len() + samples(*pause), 0);
         }
     }
-    out.into_iter().map(|s| s.clamp(i16::MIN as f32, i16::MAX as f32) as i16).collect()
+    out
 }
 
 // makes the phrase from the archive in `folder` and returns the file with it
@@ -111,25 +141,23 @@ pub fn make(folder: &Path, text: &str) -> Result<PathBuf, String> {
     if spec.channels != 1 || spec.bits_per_sample != 16 {
         return Err("words.wav must be 16 bit mono".into());
     }
-    // the archive is half an hour long: only the pieces are read, with a margin for the joins
-    let (margin, length) = (spec.sample_rate as usize / 10, reader.duration() as usize);
-    let (mut sound, mut near) = (Vec::<i16>::new(), Vec::new());
-    for (from, to) in pieces {
-        let (start, end) = (from.saturating_sub(margin).min(length), (to + margin).min(length));
-        reader.seek(start as u32).map_err(|e| e.to_string())?;
-        near.push((sound.len() + from.min(length) - start, sound.len() + to.min(length) - start));
-        for sample in reader.samples::<i16>().take(end - start) {
-            sound.push(sample.map_err(|e| e.to_string())?);
-        }
+    // the archive is half an hour long: only the pieces are read
+    let length = reader.duration() as usize;
+    let mut parts = Vec::new();
+    for (from, to, last) in pieces {
+        let (from, to) = (from.min(length), to.min(length));
+        reader.seek(from as u32).map_err(|e| e.to_string())?;
+        let part = reader.samples::<i16>().take(to - from).collect::<Result<Vec<_>, _>>().map_err(|e| e.to_string())?;
+        parts.push((part, if words[last].1 { COMMA } else { PAUSE }));
     }
 
     let path = std::env::temp_dir().join("jarvis-phrase.wav");
     let mut writer = hound::WavWriter::create(&path, spec).map_err(|e| e.to_string())?;
-    for sample in join(&sound, &near, spec.sample_rate) {
+    for sample in join(&parts, spec.sample_rate) {
         writer.write_sample(sample).map_err(|e| e.to_string())?;
     }
     writer.finalize().map_err(|e| e.to_string())?;
-    info!("A phrase of {} words from {} pieces", words.len(), near.len());
+    info!("A phrase of {} words from {} pieces", words.len(), parts.len());
     Ok(path)
 }
 
@@ -142,7 +170,27 @@ mod tests {
                          семь|800|900\nвосемь|900|1000\n";
 
     fn pieces(text: &str) -> Result<Vec<(usize, usize)>, String> {
-        Archive::parse(TABLE).pieces(&plain(text))
+        pieces_of(TABLE, text)
+    }
+
+    fn pieces_of(table: &str, text: &str) -> Result<Vec<(usize, usize)>, String> {
+        Ok(Archive::parse(table).pieces(&plain(text))?.into_iter().map(|(from, to, _)| (from, to)).collect())
+    }
+
+    #[test]
+    fn a_whole_word_is_better_than_a_torn_one() {
+        let table = "семь|0|100|10\tградусов|100|200|01\nпроцентов|200|300|11\nсемь|300|400|11\n";
+        assert_eq!(pieces_of(table, "семь процентов"), Ok(vec![(300, 400), (200, 300)]));
+        assert_eq!(pieces_of(table, "семь градусов"), Ok(vec![(0, 200)]));
+    }
+
+    #[test]
+    fn a_pause_after_a_comma() {
+        assert_eq!(plain("Сорок градусов, что-то ещё."), [("сорок", false), ("градусов", true), ("что-то", false), ("еще", true)].map(|(w, p)| (w.to_string(), p)));
+        let parts = [(vec![1000i16; 1000], COMMA), (vec![1000i16; 1000], PAUSE)];
+        let sound = join(&parts, 10000);
+        assert_eq!(sound.len(), 1000 + 2800 + 1000);
+        assert!(sound[0] == 0 && sound[999] == 0 && sound[500] == 1000);
     }
 
     #[test]
@@ -171,8 +219,8 @@ mod tests {
 
         let made = make(dir.path(), "температура процессора шестьдесят семь градусов").unwrap();
         let length = hound::WavReader::open(made).unwrap().duration();
-        // two pieces, 200 and 300 samples, and one overlap
-        assert!((480..=900).contains(&length), "{}", length);
+        // two pieces, 200 and 300 samples, and the silence between them
+        assert_eq!(length, 200 + 1440 + 300);
         assert!(make(dir.path(), "").is_err());
     }
 }

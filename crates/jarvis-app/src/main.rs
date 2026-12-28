@@ -56,6 +56,18 @@ fn main() -> Result<(), String> {
         return brain::ask_file(&file);
     }
 
+    // "--join <folder with words.wav> <file with phrases> <folder>": phrases out of recorded words, to listen to
+    let join: Vec<String> = std::env::args().skip_while(|arg| arg != "--join").skip(1).collect();
+    if let [archive, phrases, out] = join.as_slice() {
+        for (i, line) in std::fs::read_to_string(phrases).map_err(|e| e.to_string())?.lines().enumerate() {
+            match jarvis_core::words::make(std::path::Path::new(archive), line) {
+                Ok(file) => { std::fs::copy(file, std::path::Path::new(out).join(format!("{:03}.wav", i))).map_err(|e| e.to_string())?; }
+                Err(e) => println!("{}: {}", line, e),
+            }
+        }
+        return Ok(());
+    }
+
     // "--programs": what can be closed by name now. "--close блендер" closes it
     if std::env::args().any(|arg| arg == "--programs") {
         programs::open().iter().for_each(|program| println!("{:?}", program));

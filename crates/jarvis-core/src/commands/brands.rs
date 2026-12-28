@@ -9,7 +9,7 @@ const BRANDS: &[(&str, &str)] = &[
     ("substance", "сабстанс"), ("houdini", "гудини"), ("cinema", "синема"), ("maya", "майя"), ("topaz", "топаз"), ("acrobat", "акробат"),
     ("obs", "обс"), ("word", "ворд"), ("chrome", "хром"), ("epic games", "эпик геймс"), ("epic", "эпик"),
     ("xbox", "иксбокс"), ("playstation", "плейстейшен"), ("among us", "амонг ас"), ("twitch", "твич"),
-    ("tiktok", "тикток"), ("tik tok", "тикток"), ("wildberries", "вайлдберриз"), ("instagram", "инстаграм"),
+    ("tiktok", "тикток"), ("tik tok", "тикток"), ("instagram", "инстаграм"),
     ("pinterest", "пинтерест"), ("gmail", "гмейл"), ("logitech", "логитек"), ("nvidia", "нвидиа"),
     ("powershell", "пауэр шелл"), ("power shell", "пауэр шелл"), ("visual studio", "вижуал студио"),
     ("pureref", "пьюр реф"), ("pure ref", "пьюр реф"), ("sharex", "шарикс"), ("voicemeeter", "войс митер"),

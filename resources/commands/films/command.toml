@@ -6,32 +6,6 @@ title.en = "Films"
 # https://github.com/Vasasago/commands-for-jarvis (voice_film_searcher)
 
 [[commands]]
-id = "lordfilm_open"
-type = "ahk"
-exe_path = "../browser/ahk/Run website.ahk"
-exe_args = ["https://hd.ixfilm.org"]
-sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
-phrases.ru = [
-    "открой лордфильм",
-    "запусти лордфильм",
-    "открой лорд фильм",
-    "запусти лорд фильм",
-]
-
-[[commands]]
-id = "ivi_open"
-type = "ahk"
-exe_path = "../browser/ahk/Run website.ahk"
-exe_args = ["https://www.ivi.ru"]
-sounds.ru = ["open1", "open2", "open3", "open4", "ok2", "ok1", "ok3", "ok4", "ok11", "ok12", "ok13", "ok14", "ok15", "ok16"]
-phrases.ru = [
-    "открой иви",
-    "запусти иви",
-    "открой и ви",
-    "запусти и ви",
-]
-
-[[commands]]
 id = "hdrezka_open"
 means.ru = "смотреть кино, фильмы и сериалы"
 type = "ahk"
