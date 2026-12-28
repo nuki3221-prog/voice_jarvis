@@ -129,7 +129,9 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
                 if voiced * 2 > GOES_ON {
                     listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, Call::MicPhrase(heard));
                 } else {
-                    voices::play_reply();
+                    if voices::play_event("mic_on").is_err() {
+                        voices::play_reply();
+                    }
                     listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, Call::Ready);
                 }
             }

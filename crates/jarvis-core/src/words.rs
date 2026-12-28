@@ -111,15 +111,25 @@ pub fn make(folder: &Path, text: &str) -> Result<PathBuf, String> {
     if spec.channels != 1 || spec.bits_per_sample != 16 {
         return Err("words.wav must be 16 bit mono".into());
     }
-    let sound: Vec<i16> = reader.samples::<i16>().collect::<Result<_, _>>().map_err(|e| e.to_string())?;
+    // the archive is half an hour long: only the pieces are read, with a margin for the joins
+    let (margin, length) = (spec.sample_rate as usize / 10, reader.duration() as usize);
+    let (mut sound, mut near) = (Vec::<i16>::new(), Vec::new());
+    for (from, to) in pieces {
+        let (start, end) = (from.saturating_sub(margin).min(length), (to + margin).min(length));
+        reader.seek(start as u32).map_err(|e| e.to_string())?;
+        near.push((sound.len() + from.min(length) - start, sound.len() + to.min(length) - start));
+        for sample in reader.samples::<i16>().take(end - start) {
+            sound.push(sample.map_err(|e| e.to_string())?);
+        }
+    }
 
     let path = std::env::temp_dir().join("jarvis-phrase.wav");
     let mut writer = hound::WavWriter::create(&path, spec).map_err(|e| e.to_string())?;
-    for sample in join(&sound, &pieces, spec.sample_rate) {
+    for sample in join(&sound, &near, spec.sample_rate) {
         writer.write_sample(sample).map_err(|e| e.to_string())?;
     }
     writer.finalize().map_err(|e| e.to_string())?;
-    info!("A phrase of {} words from {} pieces", words.len(), pieces.len());
+    info!("A phrase of {} words from {} pieces", words.len(), near.len());
     Ok(path)
 }
 
