@@ -249,12 +249,17 @@ const ECHO_FRAMES: u32 = 5;
 const FRAME: Duration = Duration::from_millis(32);
 
 // In headphones he does not hear himself, and what is said over his answer is the next command.
-// Nobody knows what he is played through, so he finds out: that many answers in a row have to be
-// without a voice in the microphone
+// Nobody knows what he is played through, so he finds out: two answers in a row, or the first second
+// of this one, have to be without a voice in the microphone
 const NO_ECHO: u32 = 2;
+const NO_ECHO_FRAMES: usize = 38;
 static WITHOUT_ECHO: AtomicU32 = AtomicU32::new(0);
+// frames with a voice: a word, not a click
+const SOME_VOICE: usize = 5;
+const INTERRUPTS: usize = 10;
 
-// Until he has finished talking. Returns what the user has said meanwhile, if it can be told from his own voice.
+// Until he has finished talking, or has been interrupted. Returns what the user has said meanwhile,
+// if it can be told from his own voice.
 // `read`: when the microphone was read last, the frames after it have been waiting
 fn hear_out(frame_buffer: &mut [i16], read: Instant) -> Vec<Vec<i16>> {
     // said before he began to answer, so it cannot be his
@@ -263,29 +268,37 @@ fn hear_out(frame_buffer: &mut [i16], read: Instant) -> Vec<Vec<i16>> {
 
     let mut frames: Vec<(Vec<i16>, bool)> = Vec::new();
     let mut echo = 0;
+    let mut over = 0;
+    let mut no_echo = WITHOUT_ECHO.load(Ordering::SeqCst) >= NO_ECHO;
     while (!audio::remaining().is_zero() || echo < ECHO_FRAMES) && !should_stop() {
         echo = if audio::remaining().is_zero() { echo + 1 } else { 0 };
         recorder::read_microphone(frame_buffer);
         let voiced = audio_processing::process(frame_buffer).is_voice;
         frames.push((frame_buffer.to_vec(), voiced));
+        if frames.len() <= before {
+            continue;
+        }
+        over += usize::from(voiced);
+        no_echo = no_echo || (over == 0 && frames.len() - before >= NO_ECHO_FRAMES);
+        let interrupted = no_echo && over >= INTERRUPTS;
+        if (interrupted || hotkey::pressed()) && !audio::remaining().is_zero() {
+            info!("Interrupted, listening");
+            audio::stop();
+            break;
+        }
     }
 
     let before = before.min(frames.len());
-    let over = frames.split_off(before);
-    let voiced = |frames: &[(Vec<i16>, bool)]| frames.iter().filter(|(_, voiced)| *voiced).count();
-    let no_echo = WITHOUT_ECHO.load(Ordering::SeqCst) >= NO_ECHO;
-    if voiced(&over) < SOME_VOICE {
-        // half a second tells nothing about an echo
-        if over.len() > 30 {
-            WITHOUT_ECHO.fetch_add(1, Ordering::SeqCst);
-        }
-    } else if !no_echo {
+    // half a second tells nothing about an echo
+    if over < SOME_VOICE && frames.len() - before > 30 {
+        WITHOUT_ECHO.fetch_add(1, Ordering::SeqCst);
+    } else if over >= SOME_VOICE && !no_echo {
         WITHOUT_ECHO.store(0, Ordering::SeqCst);
     }
-    if voiced(&over) >= SOME_VOICE && no_echo {
-        frames.extend(over);
+    if !no_echo {
+        frames.truncate(before);
     }
-    if voiced(&frames) < SOME_VOICE {
+    if frames.iter().filter(|(_, voiced)| *voiced).count() < SOME_VOICE {
         return Vec::new();
     }
     // the beginning of a word is quiet
@@ -295,18 +308,22 @@ fn hear_out(frame_buffer: &mut [i16], read: Instant) -> Vec<Vec<i16>> {
     frames.into_iter().map(|(frame, _)| frame).collect()
 }
 
-// frames
-const SOME_VOICE: usize = 5;
-
 // his own words from the speakers: it was not headphones after all
 fn is_own_line(text: &str) -> bool {
-    let letters = |text: &str| matcher::normalize(&text.replace(" (фильм)", "")).chars().collect::<Vec<_>>();
-    let said = voices::last_line();
-    if said.is_empty() || seqdiff::ratio(&letters(&said), &letters(text)) < 65.0 {
+    if !says_the_same(text, &voices::last_line()) {
         return false;
     }
     WITHOUT_ECHO.store(0, Ordering::SeqCst);
     true
+}
+
+// most of what was heard is in the line
+fn says_the_same(heard: &str, line: &str) -> bool {
+    let words = |text: &str| matcher::normalize(&brands::to_russian(&matcher::normalize(text))).split(' ').map(String::from).collect::<Vec<_>>();
+    let (heard, line) = (words(heard), words(line));
+    let near = |a: &str, b: &str| seqdiff::ratio(&a.chars().collect::<Vec<_>>(), &b.chars().collect::<Vec<_>>()) >= 80.0;
+    let known = heard.iter().filter(|word| line.iter().any(|w| near(w, word))).count();
+    heard.len() > 1 && known * 10 >= heard.len() * 7
 }
 
 // How long the next command needs no name, JARVIS_DIALOG seconds. Zero: the name before every command
@@ -1009,5 +1026,15 @@ mod tests {
         assert!(clear("tab_close", "words", 1.0));
         assert!(!clear("tab_close", "meaning", 0.99));
         assert!(!clear("talk_how", "words", 1.0));
+    }
+
+    #[test]
+    fn his_own_words_are_not_a_command() {
+        let line = "Запускаю Telegram. Надеюсь, на этот раз там что-нибудь важнее очередного…";
+        assert!(says_the_same("запускаю телеграм надеюсь", line));
+        assert!(says_the_same("громкость увеличена", "Громкость увеличена"));
+        for text in ["открой телеграм", "сделай тише", "закрой вкладку", "громче"] {
+            assert!(!says_the_same(text, line) && !says_the_same(text, "Громкость увеличена"), "{}", text);
+        }
     }
 }
