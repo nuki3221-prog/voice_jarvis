@@ -123,7 +123,9 @@ pub fn describe(list: &[JCommandsList]) -> Option<String> {
 const AGAIN: &[&str] = &["еще", "тоже", "также", "снова", "опять", "повтори", "повторно"];
 // words that do not say what to repeat
 const EMPTY: &[&str] = &["раз", "разок", "разочек", "один", "одну", "одно", "эту", "этот", "это", "эти", "и", "немного", "немножко", "чуть", "чуточку",
-    "чутка", "капельку", "то", "же", "самое", "сделай", "пусть", "столько", "теперь", "вот"];
+    "чутка", "капельку", "то", "же", "самое", "сделай", "пусть", "столько", "теперь", "вот", "давай", "ну"];
+// other ways to say "ещё", only after his name: in a talk they mean anything
+const AS_AGAIN: &[&str] = &["в том же духе", "туда же", "столько же", "так же", "мало убавил", "мало прибавил", "мало добавил", "мало уменьшил", "мало увеличил", "этого мало", "маловато"];
 const CLOSING: &[&str] = &["закрой", "закрывай", "закрой-ка", "убери", "закрыть"];
 
 fn closes(id: &str) -> bool {
@@ -132,6 +134,13 @@ fn closes(id: &str) -> bool {
 
 fn resolve<'a>(text: &str, called: bool, history: &[Action], now: u64, list: &'a [JCommandsList]) -> Next<'a> {
     let text = matcher::clean(text);
+    if let Some(said) = AS_AGAIN.iter().find(|said| called && format!(" {} ", text).contains(&format!(" {} ", said))) {
+        // not a continuation of anything known: the phrase stays as it was
+        return match resolve(&text.replacen(said, "еще", 1), called, history, now, list) {
+            Next::Plain(_) => Next::New,
+            next => next,
+        };
+    }
     let words: Vec<&str> = text.split_whitespace().collect();
     // "и эту"
     let pointed = words.iter().all(|w| EMPTY.contains(w)) && words.iter().any(|w| ["эту", "этот", "эти"].contains(w));
@@ -219,6 +228,17 @@ mod tests {
         assert_eq!(next("и эту", true, &["tab_close"], 5), "tab_close");
         assert_eq!(next("ещё одну вкладку", true, &["tab_new"], 5), "tab_new");
         assert_eq!(next("ещё одну вкладку", true, &["tab_new", "tab_close"], 5), "tab_close");
+    }
+
+    #[test]
+    fn once_more_in_other_words() {
+        assert_eq!(next("давай ещё", true, &["volume_down"], 5), "volume_down");
+        assert_eq!(next("давай в том же духе", true, &["volume_down"], 5), "volume_down");
+        assert_eq!(next("мало убавил", true, &["volume_down_by:20"], 5), "volume_down_by:20");
+        assert_eq!(next("добавь столько же", true, &["volume_up_by:15"], 5), "volume_up_by:15");
+        assert_eq!(next("и следующую туда же", true, &["tab_close"], 5), "tab_close");
+        assert_eq!(next("в том же духе", false, &["volume_down"], 5), "new");
+        assert_eq!(next("закинь файл туда же", true, &["volume_down"], 5), "new");
     }
 
     #[test]
