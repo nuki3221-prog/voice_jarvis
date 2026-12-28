@@ -612,7 +612,14 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
     let text = text.as_str();
 
     // several commands in one phrase: "сверни окна и сделай тише"
-    let task = || matcher::find_sure(text, commands_list).filter(|f| f.cmd.id == CMD_CLAUDE).map(|f| vec![(text.to_string(), f)]);
+    let task = || matcher::find_sure(text, commands_list).filter(|f| f.cmd.id == CMD_CLAUDE).map(|mut f| {
+        // "собери уровень с рекой" is a task as a whole, "поручи Клоду …" is one without the first words
+        let named = text.split_whitespace().any(|w| w.starts_with("кло") || w == "claude");
+        if !named {
+            f.slots.insert("text".into(), SlotValue::Text(text.to_string()));
+        }
+        vec![(text.to_string(), f)]
+    });
     let found = again.or_else(task).or_else(|| matcher::split_by(text, |part| matcher::find_sure(part, commands_list)
             .or_else(|| open_program(part, commands_list))
             .or_else(|| matcher::find_similar(part, commands_list))))
