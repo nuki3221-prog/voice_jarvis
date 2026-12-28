@@ -72,6 +72,10 @@ pub fn init() -> broadcast::Sender<IpcEvent> {
 
 // Send event to all connected clients
 pub fn send(event: IpcEvent) {
+    // the state of the indicator, for a rehearsal
+    if matches!(event, IpcEvent::Listening | IpcEvent::Processing | IpcEvent::Waiting | IpcEvent::Idle) {
+        info!("State: {:?}", event);
+    }
     if let Some(tx) = BROADCAST_TX.get() {
         match tx.send(event.clone()) {
             Ok(n) => {

@@ -16,6 +16,12 @@ use kira::{
 static MANAGER: OnceCell<Mutex<AudioManager>> = OnceCell::new();
 // the sound being played and when it ends
 static CURRENT: Mutex<Option<(StaticSoundHandle, Instant)>> = Mutex::new(None);
+static STARTED: Mutex<Option<Instant>> = Mutex::new(None);
+
+// when the last sound began
+pub fn started() -> Option<Instant> {
+    STARTED.lock().ok().and_then(|at| *at)
+}
 
 pub fn remaining() -> Duration {
     CURRENT.lock().ok()
@@ -70,6 +76,9 @@ pub fn play_sound(filename: &PathBuf, decibels: f32) {
                 if let Ok(mut audio_manager) = manager.lock() {
                     match audio_manager.play(sound_data.volume(Decibels(decibels))) {
                         Ok(handle) => {
+                            if let Ok(mut at) = STARTED.lock() {
+                                *at = Some(Instant::now());
+                            }
                             // a new line interrupts the old one, two voices at once are a mess
                             let old = CURRENT.lock().ok().and_then(|mut c| c.replace((handle, end)));
                             if let Some((mut old, _)) = old {

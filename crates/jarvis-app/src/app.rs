@@ -1,8 +1,9 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::Receiver;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant};
 
-use jarvis_core::{audio, playback, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::MicPhrase, commands::{self, brands, by_sound::Sounds, names, matcher::{self, Found}, JCommandsList, SlotValue}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
+use jarvis_core::{audio, playback, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::{self, MicPhrase}, commands::{self, brands, by_sound::Sounds, names, matcher::{self, Found}, JCommandsList, SlotValue}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
 use once_cell::sync::OnceCell;
 
 use crate::{brain, context::{self, Next}, hotkey, programs, should_stop};
@@ -115,8 +116,22 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
             if audio::remaining().is_zero() && mic_phrase.hear(&frame_buffer) {
                 info!("The phrase that turns the microphone on");
                 set_muted(false);
-                voices::play_reply();
-                skip_own_voice(&mut frame_buffer);
+                // he goes on at once: "запусти аудиоканал спутник, открой ютуб"
+                let mut heard = mic_phrase.heard();
+                audio_processing::reset();
+                let mut voiced = 0;
+                for _ in 0..GOES_ON {
+                    recorder::read_microphone(&mut frame_buffer);
+                    voiced += u32::from(audio_processing::process(&frame_buffer).is_voice);
+                    heard.push(frame_buffer.clone());
+                }
+                stt::reset_speech_recognizer();
+                if voiced * 2 > GOES_ON {
+                    listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, Call::MicPhrase(heard));
+                } else {
+                    voices::play_reply();
+                    listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, Call::Ready);
+                }
             }
             if vad_state == VadState::VoiceActive {
                 stt::reset_wake_recognizer();
@@ -135,7 +150,7 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
             stt::reset_wake_recognizer();
             stt::reset_speech_recognizer();
             audio_processing::reset();
-            listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, false);
+            listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, Call::Ready);
             vad_state = VadState::WaitingForVoice;
             silence_frames = 0;
             audio_buffer.clear();
@@ -184,7 +199,7 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
                         stt::recognize(&frame_buffer, false);
                     }
 
-                    listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, true);
+                    listen_for_command(&mut frame_buffer, &rt, frame_length, sample_rate, Call::Name);
 
                     // reset state after command
                     vad_state = VadState::WaitingForVoice;
@@ -219,25 +234,94 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
 }
 
 
+// how he was called
+enum Call {
+    Name,                       // the recognizer has heard the name already, and maybe a command after it
+    Ready,                      // the keys, or the phrase of the microphone: the command is still to come
+    MicPhrase(Vec<Vec<i16>>),   // the phrase of the microphone with a command after it
+}
+
+// about a third of a second: does he go on talking?
+const GOES_ON: u32 = 10;
+
 // the sound leaves the speakers a bit later than it is played
 const ECHO_FRAMES: u32 = 5;
+const FRAME: Duration = Duration::from_millis(32);
 
-fn skip_own_voice(frame_buffer: &mut [i16]) {
-    while !audio::remaining().is_zero() && !should_stop() {
+// In headphones he does not hear himself, and what is said over his answer is the next command.
+// Nobody knows what he is played through, so he finds out: that many answers in a row have to be
+// without a voice in the microphone
+const NO_ECHO: u32 = 2;
+static WITHOUT_ECHO: AtomicU32 = AtomicU32::new(0);
+
+// Until he has finished talking. Returns what the user has said meanwhile, if it can be told from his own voice.
+// `read`: when the microphone was read last, the frames after it have been waiting
+fn hear_out(frame_buffer: &mut [i16], read: Instant) -> Vec<Vec<i16>> {
+    // said before he began to answer, so it cannot be his
+    let waiting = audio::started().map_or(Duration::ZERO, |at| at.saturating_duration_since(read)).min(recorder::KEPT);
+    let before = (waiting.as_millis() / FRAME.as_millis()) as usize;
+
+    let mut frames: Vec<(Vec<i16>, bool)> = Vec::new();
+    let mut echo = 0;
+    while (!audio::remaining().is_zero() || echo < ECHO_FRAMES) && !should_stop() {
+        echo = if audio::remaining().is_zero() { echo + 1 } else { 0 };
         recorder::read_microphone(frame_buffer);
+        let voiced = audio_processing::process(frame_buffer).is_voice;
+        frames.push((frame_buffer.to_vec(), voiced));
     }
-    for _ in 0..ECHO_FRAMES {
-        recorder::read_microphone(frame_buffer);
+
+    let before = before.min(frames.len());
+    let over = frames.split_off(before);
+    let voiced = |frames: &[(Vec<i16>, bool)]| frames.iter().filter(|(_, voiced)| *voiced).count();
+    let no_echo = WITHOUT_ECHO.load(Ordering::SeqCst) >= NO_ECHO;
+    if voiced(&over) < SOME_VOICE {
+        // half a second tells nothing about an echo
+        if over.len() > 30 {
+            WITHOUT_ECHO.fetch_add(1, Ordering::SeqCst);
+        }
+    } else if !no_echo {
+        WITHOUT_ECHO.store(0, Ordering::SeqCst);
     }
+    if voiced(&over) >= SOME_VOICE && no_echo {
+        frames.extend(over);
+    }
+    if voiced(&frames) < SOME_VOICE {
+        return Vec::new();
+    }
+    // the beginning of a word is quiet
+    let first = frames.iter().position(|(_, voiced)| *voiced).unwrap_or(0).saturating_sub(10);
+    info!("The next phrase has begun during the answer");
+    frames.drain(..first);
+    frames.into_iter().map(|(frame, _)| frame).collect()
+}
+
+// frames
+const SOME_VOICE: usize = 5;
+
+// his own words from the speakers: it was not headphones after all
+fn is_own_line(text: &str) -> bool {
+    let letters = |text: &str| matcher::normalize(&text.replace(" (фильм)", "")).chars().collect::<Vec<_>>();
+    let said = voices::last_line();
+    if said.is_empty() || seqdiff::ratio(&letters(&said), &letters(text)) < 65.0 {
+        return false;
+    }
+    WITHOUT_ECHO.store(0, Ordering::SeqCst);
+    true
+}
+
+// How long the next command needs no name, JARVIS_DIALOG seconds. Zero: the name before every command
+fn dialog() -> Duration {
+    static DIALOG: OnceCell<Duration> = OnceCell::new();
+    *DIALOG.get_or_init(|| Duration::from_secs(std::env::var("JARVIS_DIALOG").ok().and_then(|s| s.trim().parse().ok()).unwrap_or(config::DIALOG_SECONDS).min(60)))
 }
 
 // unknown phrases in a row before the assistant goes back to sleep
 const MAX_MISSES: u32 = 2;
 
-fn listen_for_command(frame_buffer: &mut [i16], rt: &tokio::runtime::Runtime, frame_length: usize, sample_rate: usize, prefed_audio: bool) {
+fn listen_for_command(frame_buffer: &mut [i16], rt: &tokio::runtime::Runtime, frame_length: usize, sample_rate: usize, call: Call) {
     LISTENING.store(true, Ordering::SeqCst);
-    ipc::send(IpcEvent::Listening);
-    recognize_command(frame_buffer, rt, frame_length, sample_rate, prefed_audio);
+    recognize_command(frame_buffer, rt, frame_length, sample_rate, call);
+    voices::be_brief(false);
     stt::reset_wake_recognizer();
     stt::reset_speech_recognizer(); // NOW reset, after command is done
     audio_processing::reset();
@@ -253,24 +337,34 @@ fn recognize_command(
     rt: &tokio::runtime::Runtime,
     frame_length: usize,
     sample_rate: usize,
-    prefed_audio: bool
+    call: Call
 ) {
     let mut audio_buffer = AudioRingBuffer::new(2.0, frame_length, sample_rate);
+    let prefed_audio = matches!(call, Call::Name);
+    let mut after_mic_phrase = matches!(call, Call::MicPhrase(_));
+    // what was said while he was talking, it is heard before the microphone
+    let mut waiting: VecDeque<Vec<i16>> = match call {
+        Call::MicPhrase(frames) => frames.into(),
+        _ => VecDeque::new(),
+    };
     let mut vad_state = if prefed_audio {
         VadState::VoiceActive
     } else {
         VadState::WaitingForVoice
     };
     let mut silence_frames: u32 = 0;
-    let mut start = SystemTime::now();
+    let mut start = Instant::now();
+    let mut read = Instant::now();
+    // a command is done, and the next one may follow without the name
+    let mut dialog_goes_on = false;
+    let mut told: Option<bool> = None;
     let mut first_recognition = prefed_audio;
     // the words are meant for him
     let mut called = true;
     let mut misses = 0;
     
     // longer silence threshold for commands (user might pause to think)
-    // 5 seconds
-    let silence_threshold: u32 = ((5.0 * sample_rate as f32) / frame_length as f32) as u32;
+    let frames_in = |time: Duration| (time.as_secs_f32() * sample_rate as f32 / frame_length as f32) as u32;
     
     loop {
         if crate::should_stop() || is_muted() {
@@ -279,17 +373,31 @@ fn recognize_command(
         
         // he hears himself through the microphone and takes his own words for a command
         if !audio::remaining().is_zero() {
-            skip_own_voice(frame_buffer);
+            waiting.extend(hear_out(frame_buffer, read));
+            read = Instant::now();
             stt::reset_speech_recognizer();
             audio_processing::reset();
             audio_buffer.clear();
             vad_state = VadState::WaitingForVoice;
             silence_frames = 0;
-            start = SystemTime::now();
+            start = Instant::now();
             continue;
         }
 
-        recorder::read_microphone(frame_buffer);
+        // he is all ears only now, not while he was talking
+        if told != Some(dialog_goes_on) {
+            told = Some(dialog_goes_on);
+            ipc::send(if dialog_goes_on { IpcEvent::Waiting } else { IpcEvent::Listening });
+        }
+        let silence_threshold = frames_in(if dialog_goes_on { dialog() } else { config::COMMAND_SILENCE });
+
+        match waiting.pop_front() {
+            Some(frame) => frame_buffer.copy_from_slice(&frame),
+            None => {
+                recorder::read_microphone(frame_buffer);
+                read = Instant::now();
+            }
+        }
         let processed = audio_processing::process(frame_buffer);
         
         match vad_state {
@@ -316,24 +424,29 @@ fn recognize_command(
             VadState::VoiceActive => {
                 // feed to STT
                 if let Some(mut recognized_voice) = stt::recognize(frame_buffer, false) {
+                    if !recognized_voice.is_empty() {
+                        ipc::send(IpcEvent::Processing);
+                        told = None;
+                    }
                     let sound = stt::listen_again();
                     if let Some(sound) = &sound {
-                        info!("Vosk heard: {}", recognized_voice);
                         recognized_voice = sound.text.clone();
                     }
-                    info!("Recognized voice: {}", recognized_voice);
-                    
-                    if !recognized_voice.is_empty() {
-                        ipc::send(IpcEvent::SpeechRecognized {
-                            text: recognized_voice.clone(),
-                        });
+                    // a talk in the room is not written down
+                    if called {
+                        info!("Recognized voice: {}", recognized_voice);
                     }
-                    
+                    if is_own_line(&recognized_voice) {
+                        info!("It was his own voice");
+                        continue;
+                    }
+
                     recognized_voice = recognized_voice.to_lowercase();
                     
                     // check if wake word repeated (reactivate)
                     let wake_phrases = config::get_wake_phrases(&i18n::get_language());
-                    let addressed = after_wake_word(&recognized_voice, wake_phrases);
+                    let after_phrase = std::mem::take(&mut after_mic_phrase).then(|| mic_phrase::after(&recognized_voice)).flatten();
+                    let addressed = after_wake_word(&recognized_voice, wake_phrases).or(after_phrase);
 
                     // the first phrase is the call itself: it may hold words said before
                     // the name, or the name misheard. Nothing useful in it = just a call
@@ -357,11 +470,11 @@ fn recognize_command(
                             voices::play_reply();
                         }
                         stt::reset_speech_recognizer();
-                        ipc::send(IpcEvent::Listening);
+                        dialog_goes_on = false;
 
                         vad_state = VadState::WaitingForVoice;
                         silence_frames = 0;
-                        start = SystemTime::now();
+                        start = Instant::now();
                         audio_buffer.clear();
                         continue;
                     }
@@ -384,25 +497,37 @@ fn recognize_command(
                     
                     // execute command and check if we should chain
                     let outcome = execute_command(&recognized_voice, said.as_ref(), called, rt);
+
+                    if outcome == Outcome::NotFound && !called {
+                        // somebody talks in the room. It neither ends the dialog nor makes it longer
+                        stt::reset_speech_recognizer();
+                        vad_state = VadState::WaitingForVoice;
+                        audio_buffer.clear();
+                        continue;
+                    }
                     // after a command he hears other people too, so only a clear command counts
-                    called = outcome == Outcome::NotFound && called;
+                    called = outcome == Outcome::NotFound;
 
                     // misheard once: let the user repeat without calling again
                     if outcome == Outcome::NotFound {
                         misses += 1;
                     }
-                    let keep_listening = outcome == Outcome::Chain
+                    let keep_listening = (outcome == Outcome::Chain && !dialog().is_zero())
                         || (outcome == Outcome::NotFound && misses < MAX_MISSES);
                     
                     if keep_listening {
                         // chain: reset and continue listening
-                        info!("Chaining enabled, continuing to listen...");
+                        if outcome == Outcome::Chain {
+                            info!("Waiting for the next command, no name needed");
+                            dialog_goes_on = true;
+                            misses = 0;
+                            voices::be_brief(true);
+                        }
                         stt::reset_speech_recognizer();
                         vad_state = VadState::WaitingForVoice;
                         silence_frames = 0;
-                        start = SystemTime::now();
+                        start = Instant::now();
                         audio_buffer.clear();
-                        ipc::send(IpcEvent::Listening);
                         continue;
                     } else {
                         // no chain: return to wake word
@@ -426,11 +551,9 @@ fn recognize_command(
         }
         
         // timeout
-        if let Ok(elapsed) = start.elapsed() {
-            if elapsed > config::CMS_WAIT_DELAY {
-                info!("Command timeout, returning to wake word mode.");
-                return;
-            }
+        if waiting.is_empty() && start.elapsed() > config::CMS_WAIT_DELAY.max(if dialog_goes_on { dialog() } else { Duration::ZERO }) {
+            info!("Command timeout, returning to wake word mode.");
+            return;
         }
     }
 }
@@ -438,8 +561,6 @@ fn recognize_command(
 
 fn process_text_command(text: &str, rt: &tokio::runtime::Runtime) {
     info!("Processing text command: {}", text);
-    
-    ipc::send(IpcEvent::SpeechRecognized { text: text.to_string() });
     
     let filtered = text.trim();
     
@@ -450,6 +571,7 @@ fn process_text_command(text: &str, rt: &tokio::runtime::Runtime) {
     
     // text commands never chain
     execute_command(filtered, None, true, rt);
+    ipc::send(IpcEvent::Idle);
 }
 
 
@@ -560,6 +682,21 @@ fn is_talk(cmd: &commands::JCommand) -> bool {
     cmd.id.starts_with("talk_")
 }
 
+// Said without the name: it may be any talk in the room, so a likeness is not enough.
+// "асо крутя заблокируеть на экран" once locked the computer
+fn is_clear(found: &Found) -> bool {
+    const LOSES: &[&str] = &["pc_", "jarvis_restart", "jarvis_terminate", "mic_", "trash_", "window_close", "tab_close", "close_", "explorer_restart"];
+    let sure = match found.how {
+        "sound" => found.sure >= 0.5,
+        "similar" => found.sure >= 0.9,
+        "classifier" => false,
+        _ => true,
+    };
+    // these are done only for the very words
+    let exact = found.how == "words" || found.how == "context" || found.how == "open programs";
+    sure && !is_talk(found.cmd) && (exact || !LOSES.iter().any(|start| found.cmd.id.starts_with(start)))
+}
+
 #[derive(PartialEq, Debug)]
 enum Outcome {
     Chain,      // done, keep listening for the next command
@@ -568,7 +705,7 @@ enum Outcome {
 }
 
 fn is_known_command(text: &str, said: Option<&Said>, rt: &tokio::runtime::Runtime) -> bool {
-    COMMANDS_LIST.get().is_some_and(|list| matches!(context::continues(text, false, list), Next::Repeat(_)) || understand(text, said, false, list, rt.handle()).is_some())
+    COMMANDS_LIST.get().is_some_and(|list| matches!(context::continues(text, false, list), Next::Repeat(_)) || understand(text, said, false, list, rt.handle()).is_some_and(|found| is_talk(found.cmd) || is_clear(&found)))
 }
 
 // What was said after the name. None if the name was not said
@@ -615,7 +752,6 @@ pub fn values(text: &str, cmd: &commands::JCommand) -> matcher::Slots {
 fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::runtime::Runtime) -> Outcome {
     let Some(commands_list) = COMMANDS_LIST.get() else {
         ipc::send(IpcEvent::Error { message: "Commands not loaded".to_string() });
-        ipc::send(IpcEvent::Idle);
         return Outcome::Done;
     };
 
@@ -641,15 +777,15 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
             .or_else(|| open_program(part, commands_list))
             .or_else(|| matcher::find_similar(part, commands_list))))
         .or_else(|| understand(text, said, called, commands_list, rt.handle()).map(|f| vec![(text.to_string(), f)]))
-        .filter(|found| called || !found.iter().any(|(_, f)| is_talk(f.cmd)));
+        .filter(|found| called || found.iter().all(|(_, f)| is_clear(f)));
 
     let Some(found) = found else {
         if !called {
             // the words were not for him, so they are not written down
             decide("", None, "not addressed, ignored");
-            ipc::send(IpcEvent::Idle);
             return Outcome::NotFound;
         }
+        ipc::send(IpcEvent::SpeechRecognized { text: text.to_string() });
         decide(text, None, if brain::ready() { "no command" } else { "no command, the model is not running" });
         // the model has read it and there is nothing to do: just an answer to his words
         match commands::get_command_by_id(commands_list, CMD_TALK) {
@@ -657,10 +793,10 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
             _ => voices::play_not_found(),
         }
         ipc::send(IpcEvent::Error { message: format!("Command not found: {}", text) });
-        ipc::send(IpcEvent::Idle);
         return Outcome::NotFound;
     };
 
+    ipc::send(IpcEvent::SpeechRecognized { text: text.to_string() });
     let mut outcome = Outcome::Done;
     let count = found.len();
     for (index, (part, found)) in found.into_iter().enumerate() {
@@ -674,7 +810,6 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
         }
     }
 
-    ipc::send(IpcEvent::Idle);
     if outcome == Outcome::Chain && audio::remaining() > LONG_SOUND {
         return Outcome::Done;
     }
@@ -693,9 +828,9 @@ fn decide(heard: &str, chosen: Option<(&str, f64, &str)>, result: &str) {
 fn ask_back(question: &str, text: &str, called: bool, list: &[JCommandsList]) -> Outcome {
     if !called {
         decide("", None, "not addressed, ignored");
-        ipc::send(IpcEvent::Idle);
         return Outcome::NotFound;
     }
+    ipc::send(IpcEvent::SpeechRecognized { text: text.to_string() });
     decide(text, None, &format!("asked back: {}", question));
     if let Some((path, cmd)) = commands::get_command_by_id(list, CMD_CLOSE) {
         show(path, cmd, question);
@@ -704,11 +839,13 @@ fn ask_back(question: &str, text: &str, called: bool, list: &[JCommandsList]) ->
         voices::play_not_found();
     }
     ipc::send(IpcEvent::Error { message: question.to_string() });
-    ipc::send(IpcEvent::Idle);
     Outcome::NotFound
 }
 
 pub fn change_own_volume(id: &str) {
+    if commands::rehearsing() {
+        return;
+    }
     match id {
         CMD_QUIETER => crate::engine::change_volume(-15),
         CMD_LOUDER => crate::engine::change_volume(15),
@@ -748,7 +885,7 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
 
     crate::engine::restart_if_asked(cmd, with_sound);
 
-    let done = if cmd.id == CMD_CLOSE {
+    let done = if cmd.id == CMD_CLOSE && !commands::rehearsing() {
         // the words may be "убери блендер", the name is already found in them
         close_by_name(&said_name(&slots).map_or(text.to_string(), |name| format!("закрой {}", name))).map(|_| true)
     } else { commands::execute_command(path, cmd, Some(text), Some(&slots)) };
@@ -758,6 +895,10 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
             context::remember(cmd, &slots);
             // before the answer, so that it is heard already in the new way
             change_own_volume(&cmd.id);
+            // other speakers: he may hear himself in them
+            if cmd.id.starts_with("sound_") {
+                WITHOUT_ECHO.store(0, Ordering::SeqCst);
+            }
             let teased = with_sound && asked_again(&cmd.id) && voices::play_event("repeat").is_ok();
             if with_sound && !teased {
                 voices::play_for_command(&cmd.id, cmd.get_sounds(&i18n::get_language()).as_slice());
@@ -851,5 +992,22 @@ mod tests {
             }
         }
         assert!(checked > 100);
+    }
+
+    #[test]
+    fn a_talk_in_the_room_is_not_a_command() {
+        let command = |id: &str| -> commands::JCommand { toml::from_str(&format!("id = '{}'\ntype = 'ahk'", id)).unwrap() };
+        let path = std::path::PathBuf::new();
+        let clear = |id: &str, how: &'static str, sure: f64| is_clear(&Found { path: &path, cmd: &command(id), slots: matcher::Slots::new(), how, sure });
+        // what really happened
+        assert!(!clear("pc_lock", "sound", 0.32));
+        assert!(!clear("weather", "sound", 0.37));
+        assert!(!clear("edit_paste", "sound", 0.22));
+        // and what was meant for him
+        assert!(clear("unreal_open", "sound", 0.57));
+        assert!(clear("sound_headphones", "sound", 0.61));
+        assert!(clear("tab_close", "words", 1.0));
+        assert!(!clear("tab_close", "meaning", 0.99));
+        assert!(!clear("talk_how", "words", 1.0));
     }
 }

@@ -25,6 +25,9 @@ pub fn requested() -> bool {
 
 // "Джарвис, перезагрузись"
 pub fn restart_if_asked(cmd: &JCommand, with_sound: bool) {
+    if commands::rehearsing() {
+        return;
+    }
     if requested() && cmd.id == CMD_RESTART {
         if with_sound {
             voices::play_for_command(&cmd.id, &cmd.get_sounds(&i18n::get_language()));
@@ -123,6 +126,9 @@ pub fn change_volume(by: i16) {
 
 // the timer is a separate script, it leaves a file when the time is up
 pub fn watch_timers() {
+    if commands::rehearsing() {
+        return;
+    }
     std::thread::spawn(|| {
         let mark = std::env::temp_dir().join("jarvis-timer.done");
         let _ = std::fs::remove_file(&mark);

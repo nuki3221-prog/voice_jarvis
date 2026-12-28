@@ -62,7 +62,36 @@ pub fn init() -> Result<(), ()> {
     Ok(())
 }
 
+// how much of what was said the microphone keeps while nobody reads it
+pub const KEPT: Duration = Duration::from_secs(8);
+
+// a recording in place of the microphone, for a rehearsal: (samples, how many are read, when it began)
+static INSTEAD: OnceCell<(Vec<i16>, Mutex<usize>, Instant)> = OnceCell::new();
+
+pub fn read_from(samples: Vec<i16>) {
+    let _ = RECORDER_TYPE.set(config::DEFAULT_RECORDER_TYPE);
+    let _ = INSTEAD.set((samples, Mutex::new(0), Instant::now()));
+}
+
+// at the speed of a real microphone. After the end there is silence
+fn read_recording((samples, at, began): &(Vec<i16>, Mutex<usize>, Instant), frame_buffer: &mut [i16]) {
+    let mut at = at.lock();
+    let due = *began + FRAME * (*at / frame_buffer.len()) as u32 + FRAME;
+    std::thread::sleep(due.saturating_duration_since(Instant::now()));
+    for (i, sample) in frame_buffer.iter_mut().enumerate() {
+        *sample = samples.get(*at + i).copied().unwrap_or(0);
+    }
+    *at += frame_buffer.len();
+}
+
+pub fn recording_is_over() -> bool {
+    INSTEAD.get().is_some_and(|(samples, at, _)| *at.lock() >= samples.len())
+}
+
 pub fn read_microphone(frame_buffer: &mut [i16]) {
+    if let Some(recording) = INSTEAD.get() {
+        return read_recording(recording, frame_buffer);
+    }
     match RECORDER_TYPE.get().unwrap() {
         RecorderType::PvRecorder => {
             if !pvrecorder::read_microphone(frame_buffer) {
@@ -85,6 +114,9 @@ pub fn read_microphone(frame_buffer: &mut [i16]) {
 }
 
 pub fn start_recording() -> Result<(), ()> {
+    if INSTEAD.get().is_some() {
+        return Ok(());
+    }
     match RECORDER_TYPE.get().unwrap() {
         RecorderType::PvRecorder => {
             return pvrecorder::start_recording();

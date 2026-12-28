@@ -297,7 +297,8 @@ pub fn find<'a>(text: &str, addressed: bool, list: &'a [JCommandsList]) -> Optio
     }
     let (path, cmd) = commands::get_command_by_id(list, &guess.id)?;
     // a wrong answer in a talk does no harm, but he does not join a talk uninvited
-    let wanted = if cmd.cmd_type == "voice" { if addressed { 0.2 } else { return None } } else { enough(text, addressed).max(least(&cmd.id)) };
+    // one without sounds is a question to the main program: the weather, a check of the computer
+    let wanted = if cmd.cmd_type == "voice" && !cmd.get_sounds("ru").is_empty() { if addressed { 0.2 } else { return None } } else { enough(text, addressed).max(least(&cmd.id)) };
     if guess.sure < wanted {
         info!("Not sure enough: {} ({:.2} of {:.2})", cmd.id, guess.sure, wanted);
         return None;

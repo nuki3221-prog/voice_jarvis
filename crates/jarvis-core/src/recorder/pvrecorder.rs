@@ -2,6 +2,8 @@ use parking_lot::Mutex;
 use pv_recorder::{PvRecorder, PvRecorderBuilder};
 
 static RECORDER: Mutex<Option<PvRecorder>> = Mutex::new(None);
+// about 8 seconds
+pub const BUFFERED_FRAMES: i32 = 250;
 
 // The crate looks for its library in the cargo build folder (path fixed at compile time).
 // Prefer the copy next to the program, so the program works without the sources.
@@ -50,7 +52,8 @@ pub fn init_microphone(device_index: i32, frame_length: u32) -> bool {
     let mut recorder = RECORDER.lock();
     *recorder = None; // the old one has to let the device go first
 
-    match builder(frame_length as i32).device_index(device_index).init() {
+    // he works out a phrase and starts a program in the same thread: what is said meanwhile waits here
+    match builder(frame_length as i32).device_index(device_index).buffered_frames_count(BUFFERED_FRAMES).init() {
         Ok(pv) => {
             *recorder = Some(pv);
             true

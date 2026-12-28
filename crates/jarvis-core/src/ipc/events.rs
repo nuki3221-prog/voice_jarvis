@@ -9,6 +9,12 @@ pub enum IpcEvent {
     
     // Actively listening for command
     Listening,
+
+    // A phrase has ended, he works out what it means, does it and answers
+    Processing,
+
+    // The command is done, the next one needs no name
+    Waiting,
     
     // Speech recognized
     SpeechRecognized { text: String },

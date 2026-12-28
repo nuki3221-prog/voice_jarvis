@@ -43,6 +43,9 @@ pub enum Next<'a> {
 static HISTORY: Lazy<Mutex<Vec<Action>>> = Lazy::new(|| Mutex::new(file().map(|f| load(&f, now())).unwrap_or_default()));
 
 fn file() -> Option<PathBuf> {
+    if commands::rehearsing() {
+        return None;
+    }
     APP_CONFIG_DIR.get().map(|dir| dir.join("context.json"))
 }
 

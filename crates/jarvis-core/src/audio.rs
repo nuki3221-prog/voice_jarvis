@@ -52,6 +52,11 @@ pub fn init() -> Result<(), ()> {
 }
 
 pub fn play_sound(filename: &PathBuf) {
+    play_lower(filename, 0.0);
+}
+
+// quieter than usual by that many decibels. Ten of them sound like a half of the loudness
+pub fn play_lower(filename: &PathBuf, lower: f32) {
     let audio_type = match AUDIO_TYPE.get() {
         Some(t) => t,
         None => {
@@ -66,14 +71,21 @@ pub fn play_sound(filename: &PathBuf) {
         AudioType::Rodio => {
             rodio::play_sound(filename, true);
         }
-        AudioType::Kira => kira::play_sound(filename, decibels()),
+        AudioType::Kira => kira::play_sound(filename, decibels() - lower),
     }
+}
+
+// a rehearsal: he is silent, but takes as long as he would talk
+static SILENT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn be_silent() {
+    SILENT.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
 // 0-100, from the settings. The ear hears a half of the scale as about a half of the loudness
 fn decibels() -> f32 {
     let percent = DB.get().map_or(config::DEFAULT_SOUND_VOLUME, |db| db.read().sound_volume);
-    if percent == 0 { -60.0 } else { 40.0 * (f32::from(percent) / 100.0).log10() }
+    if percent == 0 || SILENT.load(std::sync::atomic::Ordering::SeqCst) { -60.0 } else { 40.0 * (f32::from(percent) / 100.0).log10() }
 }
 
 // the volume is changed while he is speaking
@@ -94,6 +106,14 @@ pub fn remaining() -> std::time::Duration {
     match AUDIO_TYPE.get() {
         Some(AudioType::Kira) => kira::remaining(),
         _ => std::time::Duration::ZERO, // rodio waits for the end itself
+    }
+}
+
+// when he began to say the last line
+pub fn started() -> Option<std::time::Instant> {
+    match AUDIO_TYPE.get() {
+        Some(AudioType::Kira) => kira::started(),
+        _ => None,
     }
 }
 

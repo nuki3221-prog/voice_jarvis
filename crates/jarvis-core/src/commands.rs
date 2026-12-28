@@ -118,7 +118,23 @@ pub fn execute_cli(cmd: &str, args: &[String]) -> std::io::Result<Child> {
     }
 }
 
+// commands are named, not done
+static REHEARSAL: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn rehearsing() -> bool {
+    REHEARSAL.load(std::sync::atomic::Ordering::SeqCst)
+}
+
+pub fn rehearse() {
+    REHEARSAL.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
 pub fn execute_command(cmd_path: &PathBuf, cmd_config: &JCommand, phrase: Option<&str>, slots: Option<&HashMap<String, SlotValue>>) -> Result<bool, String> {
+    if rehearsing() {
+        info!("REHEARSAL: {} {:?}", cmd_config.id, fill_args(&cmd_config.exe_args, slots)?);
+        return Ok(cmd_config.cmd_type != "stop_chaining");
+    }
+
     // execute command by the type
     match cmd_config.cmd_type.as_str() {
 

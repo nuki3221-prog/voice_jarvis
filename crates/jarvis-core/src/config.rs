@@ -188,6 +188,10 @@ pub const DEFAULT_LUA_TIMEOUT: u64 = 10000; // ms
 
 // ETC
 pub const CMD_RATIO_THRESHOLD: f64 = 75f64;
+// silence after the name before he stops waiting for a command
+pub const COMMAND_SILENCE: std::time::Duration = std::time::Duration::from_secs(5);
+// silence after a command, while the next one needs no name. JARVIS_DIALOG changes it
+pub const DIALOG_SECONDS: u64 = 8;
 pub const CMS_WAIT_DELAY: std::time::Duration = std::time::Duration::from_secs(15);
 
 // pub const ASSISTANT_GREET_PHRASES: [&str; 3] = ["greet1", "greet2", "greet3"];

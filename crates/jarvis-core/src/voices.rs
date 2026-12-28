@@ -258,12 +258,43 @@ fn reaction_sounds(
 static RECENT: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
 const REMEMBER: usize = 40;
 
+// commands go one after another: a long line would only hold the next one up
+static BRIEF: AtomicBool = AtomicBool::new(false);
+const BRIEF_LINE: f32 = 2.5; // seconds
+
+pub fn be_brief(brief: bool) {
+    BRIEF.store(brief, Ordering::SeqCst);
+}
+
+fn is_brief(file: &Path) -> bool {
+    hound::WavReader::open(file).is_ok_and(|wav| wav.duration() as f32 / wav.spec().sample_rate as f32 <= BRIEF_LINE)
+}
+
+// the short lines, or all of them if there is no short one
+fn brief_lines(pools: &[Pool]) -> Vec<Pool> {
+    let short: Vec<Pool> = pools.iter()
+        .map(|pool| Pool(pool.0.clone().map(|files| files.into_iter().filter(|file| is_brief(file)).collect())))
+        .filter(|pool| pool.0.iter().any(|files| !files.is_empty()))
+        .collect();
+    if short.is_empty() { pools.to_vec() } else { short }
+}
+
+// the words of the last line: files are named after what is said in them
+pub fn last_line() -> String {
+    RECENT.lock().last().and_then(|path| path.file_stem()).map(|name| name.to_string_lossy().into_owned()).unwrap_or_default()
+}
+
 fn play_random_path(pools: &[Pool], serious: bool) {
+    play_random_lower(pools, serious, 0.0);
+}
+
+fn play_random_lower(pools: &[Pool], serious: bool, lower: f32) {
+    let short = BRIEF.load(Ordering::SeqCst).then(|| brief_lines(pools));
     let mut recent = RECENT.lock();
-    if let Some(path) = choose(pools, serious, &recent) {
+    if let Some(path) = choose(short.as_deref().unwrap_or(pools), serious, &recent) {
         debug!("Playing: {:?}", path);
         ANNOUNCING.store(false, Ordering::SeqCst);
-        audio::play_sound(&path);
+        audio::play_lower(&path, lower);
         recent.push(path);
         if recent.len() > REMEMBER {
             recent.remove(0);
@@ -379,6 +410,12 @@ pub fn may_tease(id: &str) -> bool {
 }
 
 const EVENT_HOUR: &str = "hour";
+// the hour is told quieter in the evening and at night, decibels
+const LATE_LOWER: f32 = 10.0;
+
+fn is_late(hour: u32) -> bool {
+    !(8..20).contains(&hour)
+}
 // what is being said now was not asked for
 static ANNOUNCING: AtomicBool = AtomicBool::new(false);
 
@@ -416,7 +453,9 @@ pub fn play_event(event: &str) -> Result<(), &'static str> {
         })
         .find(|pools| !pools.is_empty());
     // a joke about the time is good once, not every hour
-    play_random_path(&pools.ok_or(NOTHING)?, event == EVENT_HOUR);
+    let hour = event == EVENT_HOUR;
+    let lower = if hour && is_late(chrono::Timelike::hour(&chrono::Local::now())) { LATE_LOWER } else { 0.0 };
+    play_random_lower(&pools.ok_or(NOTHING)?, hour, lower);
     Ok(())
 }
 
@@ -437,8 +476,14 @@ pub fn speak(text: &str) -> Result<(), String> {
 // events the current voice has words for
 pub fn list_events() -> Vec<String> {
     get_current_voice()
-        .and_then(|v| v.events.get(&get_current_language()).or(v.events.get(FALLBACK_LANGUAGE)))
-        .map(|events| events.keys().cloned().collect())
+        .and_then(|v| {
+            let lang = Some(get_current_language()).filter(|lang| v.events.contains_key(lang)).unwrap_or(FALLBACK_LANGUAGE.to_string());
+            Some((v, v.events.get(&lang)?, lang))
+        })
+        // a line may be described before it is recorded
+        .map(|(v, events, lang)| events.iter()
+            .filter(|(_, names)| names.iter().any(|name| name.contains('{') || pool(v, &lang, name).is_some()))
+            .map(|(event, _)| event.clone()).collect())
         .unwrap_or_default()
 }
 
@@ -541,6 +586,31 @@ mod tests {
             part.sort();
             assert_eq!(part, names);
         }
+    }
+
+    #[test]
+    fn the_hour_is_quieter_from_eight_to_eight() {
+        assert!([20, 21, 23, 0, 7].into_iter().all(is_late));
+        assert!(![8, 12, 19].into_iter().any(is_late));
+    }
+
+    #[test]
+    fn short_lines_between_commands() {
+        let dir = std::env::temp_dir().join(format!("jarvis-brief-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let spec = hound::WavSpec { channels: 1, sample_rate: 8000, bits_per_sample: 16, sample_format: hound::SampleFormat::Int };
+        let line = |name: &str, seconds: u32| {
+            let mut wav = hound::WavWriter::create(dir.join(name), spec).unwrap();
+            (0..8000 * seconds).for_each(|_| wav.write_sample(0i16).unwrap());
+            wav.finalize().unwrap();
+            dir.join(name)
+        };
+        let (short, long) = (line("short.wav", 1), line("long.wav", 5));
+        let both = Pool([vec![short.clone(), long.clone()], vec![long.clone()], vec![]]);
+        assert_eq!(brief_lines(&[both])[0].0, [vec![short], vec![], vec![]]);
+        // "Houdini" has one long line: it is still better than silence
+        assert_eq!(brief_lines(&[Pool([vec![long.clone()], vec![], vec![]])])[0].0[0], [long]);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

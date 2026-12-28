@@ -39,12 +39,17 @@ mod brain;
 mod context;
 mod hotkey;
 mod programs;
+mod rehearse;
 
 static SHOULD_STOP: AtomicBool = AtomicBool::new(false);
 
 fn main() -> Result<(), String> {
     if let Some(folder) = listen::requested() {
         return listen::recognize_files(&folder);
+    }
+
+    if let Some(file) = rehearse::requested() {
+        return rehearse::dialog(&file);
     }
 
     if let Some(file) = std::env::args().skip_while(|arg| arg != "--ask").nth(1) {

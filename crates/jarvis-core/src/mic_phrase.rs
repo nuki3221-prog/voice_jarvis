@@ -32,6 +32,11 @@ impl MicPhrase {
         Self { recent: AudioRingBuffer::new(KEEP_SECONDS, FRAME, RATE), since_guess: None }
     }
 
+    // the sound of the phrase, and of what came after it
+    pub fn heard(&mut self) -> Vec<Vec<i16>> {
+        self.recent.drain_all()
+    }
+
     pub fn reset(&mut self) {
         self.recent.clear();
         self.since_guess = None;
@@ -58,7 +63,8 @@ impl MicPhrase {
         }
         let last = *frames == CHECK_EVERY * CHECKS;
         if gigaam::listen(&self.recent.samples()).is_some_and(|sound| is_phrase(&sound)) {
-            self.reset();
+            self.since_guess = None;
+            stt::reset_mic_phrase();
             return true;
         }
         if last {
@@ -73,6 +79,19 @@ impl Default for MicPhrase {
     fn default() -> Self {
         Self::new()
     }
+}
+
+// "запусти аудиоканал спутник открой ютуб" -> "открой ютуб". None: there is no such phrase
+pub fn after(text: &str) -> Option<&str> {
+    let mut pos = 0;
+    for word in text.split_whitespace() {
+        pos += text[pos..].find(word)? + word.len();
+        let letters = |text: &str| normalize(text).chars().collect::<Vec<_>>();
+        if typos(&letters(LAST_WORD), &letters(word)) <= 1 && is_text(&text[..pos]) {
+            return Some(text[pos..].trim());
+        }
+    }
+    None
 }
 
 fn is_phrase(sound: &Sound) -> bool {
@@ -118,5 +137,12 @@ mod tests {
         for text in ["", "спутник", "аудиоканал спутник", "запусти аудиоканал", "запусти аудиоканал альфа", "запусти аудиоканал бета", "запусти канал спутник", "включи микрофон", "джарвис", "запусти музыку на канале"] {
             assert!(!is_text(text), "{}", text);
         }
+    }
+
+    #[test]
+    fn a_command_after_the_phrase() {
+        assert_eq!(after("запусти аудиоканал спутник открой ютуб"), Some("открой ютуб"));
+        assert_eq!(after("джарвис запусти аудио канал спутник"), Some(""));
+        assert_eq!(after("открой спутник"), None);
     }
 }

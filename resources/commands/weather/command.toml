@@ -2,30 +2,63 @@ icon = "⛅"
 title.ru = "Погода"
 title.en = "Weather"
 
+# the main program answers it itself: the temperature, the sky and an advice (Jarvis\jarvis\services\weather.py)
 [[commands]]
 id = "weather"
-means.ru = "что на улице, холодно ли, брать ли зонт"
-type = "ahk"
-exe_path = "ahk/Weather.ahk"
-sounds.ru = ["weather1", "weather2"]
-sounds.en = ["ok1", "ok2", "ok3"]
+means.ru = "какая сейчас погода, холодно ли на улице, нужен ли зонт, что надеть"
+type = "voice"
 phrases.ru = [
     "какая погода",
+    "нужен ли зонт",
+    "холодно ли на улице",
     "погода",
     "какая сегодня погода",
     "какая сейчас погода",
     "что с погодой",
     "что там с погодой",
     "скажи погоду",
-    "покажи погоду",
-    "открой погоду",
-    "запусти погоду",
-    "включи погоду",
+    "расскажи погоду",
+    "узнай погоду",
+    "проверь погоду",
     "прогноз погоды",
     "какая погода на улице",
     "погода на улице",
+    "что на улице",
+    "как там на улице",
+    "сколько градусов на улице",
+    "какая температура на улице",
+    "тепло ли на улице",
+    "будет ли дождь",
+    "будет дождь",
+    "идёт ли дождь",
+    "есть ли дождь",
+    "брать ли зонт",
+    "взять зонт",
+    "мне нужен зонт",
+    "что надеть",
+    "как одеться",
 ]
 phrases.en = ["what's the weather", "weather"]
+
+# the page from the settings, or weather.com
+[[commands]]
+id = "weather_page"
+means.ru = "открыть страницу с погодой в браузере"
+type = "ahk"
+exe_path = "ahk/Weather.ahk"
+sounds.ru = ["weather1", "weather2"]
+sounds.en = ["ok1", "ok2", "ok3"]
+phrases.ru = [
+    "открой погоду",
+    "покажи погоду",
+    "запусти погоду",
+    "включи погоду",
+    "открой страницу погоды",
+    "открой прогноз погоды",
+    "покажи прогноз погоды",
+    "погода на экран",
+]
+phrases.en = ["open the weather"]
 
 [[commands]]
 id = "weather_city"
