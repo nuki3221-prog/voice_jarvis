@@ -53,6 +53,10 @@ pub fn handle(action: IpcAction, settings: &SettingsManager, rt: &Arc<tokio::run
             let error = said.err().map(String::from);
             ipc::send(IpcEvent::Finished { request, error });
         }
+        IpcAction::Speak { request, text } => {
+            // the archive is read from the disk, the others must not wait for it
+            std::thread::spawn(move || ipc::send(IpcEvent::Finished { request, error: voices::speak(&text).err() }));
+        }
         IpcAction::SetSettings { request, values } => {
             let error = save(settings, &values).err();
             ipc::send(IpcEvent::Finished { request, error });

@@ -411,6 +411,24 @@ mod tests {
     }
 
     #[test]
+    fn a_late_answer_is_dropped() {
+        // a server that takes the question and never answers
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let brain = Brain {
+            client: reqwest::blocking::Client::builder().no_proxy().build().unwrap(),
+            url: format!("http://{}", silent.local_addr().unwrap()),
+            key: String::new(), prompt: Default::default(), grammar: String::new(), grammar_again: String::new(),
+        };
+        let start = Instant::now();
+        assert!(brain.ask("открой браузер", PATIENCE).is_err());
+        assert!(start.elapsed() >= Duration::from_millis(1900) && start.elapsed() < Duration::from_millis(2600), "{:?}", start.elapsed());
+
+        // and one that is not there at all
+        drop(silent);
+        assert!(brain.ask("открой браузер", PATIENCE).is_err());
+    }
+
+    #[test]
     fn a_search_has_to_be_asked_for() {
         for text in ["сколько стоит биткоин", "в интернете год выпуска apple watch", "почему небо голубое", "а кто такой тесла", "узнай курс доллара"] {
             assert!(is_question(text), "{}", text);

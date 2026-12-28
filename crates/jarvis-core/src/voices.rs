@@ -6,7 +6,7 @@ use once_cell::sync::OnceCell;
 use parking_lot::{Mutex, RwLock};
 // use chrono::Timelike;
 
-use crate::{DB, SOUND_DIR, audio, config, playback, time};
+use crate::{DB, SOUND_DIR, audio, config, playback, time, words};
 
 mod structs;
 pub use structs::*;
@@ -420,6 +420,20 @@ pub fn play_event(event: &str) -> Result<(), &'static str> {
     Ok(())
 }
 
+// any text, if the voice has an archive with all of its words
+pub fn speak(text: &str) -> Result<(), String> {
+    let voice = get_current_voice().ok_or("Nothing to say")?;
+    let folder = [get_current_language().as_str(), FALLBACK_LANGUAGE].into_iter()
+        .map(|lang| voice.path.join(lang)).find(|dir| dir.join("words.tsv").is_file()).ok_or("Nothing to say")?;
+    let phrase = words::make(&folder, text)?;
+    if !audio::remaining().is_zero() {
+        return Err("Busy".into());
+    }
+    ANNOUNCING.store(false, Ordering::SeqCst);
+    audio::play_sound(&phrase);
+    Ok(())
+}
+
 // events the current voice has words for
 pub fn list_events() -> Vec<String> {
     get_current_voice()
@@ -500,6 +514,18 @@ mod tests {
         }
         assert_eq!(fill("День недели/{weekday}", at("2026-12-26 23:45")), "День недели/Суббота");
         assert_eq!(fill("Houdini", at("2026-12-26 23:45")), "Houdini");
+    }
+
+    #[test]
+    fn silent_over_a_film_but_not_to_a_request() {
+        // there is no voice in a test, so what is let through ends with "Nothing to say"
+        std::env::set_var("JARVIS_PLAYBACK", "on");
+        assert_eq!(announce("hour", false), Err("Busy"));
+        assert_eq!(play_event("check_start"), Err("Nothing to say"));
+        std::env::set_var("JARVIS_PLAYBACK", "off");
+        assert_eq!(announce("hour", false), Err("Nothing to say"));
+        assert_eq!(announce("hour", true), Err("Busy"));
+        std::env::remove_var("JARVIS_PLAYBACK");
     }
 
     #[test]

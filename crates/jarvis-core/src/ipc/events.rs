@@ -98,4 +98,7 @@ pub enum IpcAction {
         #[serde(default)]
         asked: bool,
     },
+
+    // An answer made of recorded words, see words.rs. An error if some word was never recorded
+    Speak { request: u64, text: String },
 }

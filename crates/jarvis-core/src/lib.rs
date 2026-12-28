@@ -43,6 +43,7 @@ pub mod audio_processing;
 pub mod ipc;
 
 pub mod voices;
+pub mod words;
 
 pub mod audio_buffer;
 pub mod mic_phrase;
