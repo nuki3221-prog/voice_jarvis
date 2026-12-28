@@ -1,7 +1,7 @@
 // What was done a moment ago: "ещё", "ещё тише", "закрой ещё", "эту тоже".
 //
 // Only successful commands get here, never the words heard in the room. Kept: the id of the command,
-// its number and the time. A name or a text said in a command is not kept.
+// its number, the keys it pressed and the time. A name or a text said in a command is not kept.
 // Lives in memory and in context.json next to the settings, so a restart does not lose the thread.
 // An action is forgotten by itself in minutes, all of them when the microphone is turned off
 
@@ -24,6 +24,8 @@ const KEEP: usize = 8;
 pub struct Action {
     pub id: String,
     pub number: Option<f64>,
+    // "контрол шифт эс", only for key_press
+    pub keys: Option<String>,
     pub at: u64,
 }
 
@@ -51,7 +53,7 @@ pub fn now() -> u64 {
 fn load(file: &Path, now: u64) -> Vec<Action> {
     let Some(Value::Array(saved)) = std::fs::read_to_string(file).ok().and_then(|text| serde_json::from_str(&text).ok()) else { return Vec::new() };
     let mut actions: Vec<Action> = saved.iter()
-        .filter_map(|a| Some(Action { id: a["id"].as_str()?.to_string(), number: a["number"].as_f64(), at: a["at"].as_u64()? }))
+        .filter_map(|a| Some(Action { id: a["id"].as_str()?.to_string(), number: a["number"].as_f64(), keys: a["keys"].as_str().map(String::from), at: a["at"].as_u64()? }))
         .filter(|a| fresh(a, now, FRESH))
         .collect();
     actions.drain(..actions.len().saturating_sub(KEEP));
@@ -59,7 +61,7 @@ fn load(file: &Path, now: u64) -> Vec<Action> {
 }
 
 fn save(file: &Path, actions: &[Action]) -> std::io::Result<()> {
-    let list: Vec<Value> = actions.iter().map(|a| json!({ "id": a.id, "number": a.number, "at": a.at })).collect();
+    let list: Vec<Value> = actions.iter().map(|a| json!({ "id": a.id, "number": a.number, "keys": a.keys, "at": a.at })).collect();
     let part = file.with_extension("json.part");
     std::fs::write(&part, Value::Array(list).to_string())?;
     std::fs::rename(part, file)
@@ -71,16 +73,20 @@ fn fresh(action: &Action, now: u64, limit: u64) -> bool {
 }
 
 pub fn remember(cmd: &JCommand, slots: &Slots) {
-    // a talk between two "тише" changes nothing
-    if cmd.cmd_type == "voice" || cmd.cmd_type == "stop_chaining" {
+    // a talk between two "тише" changes nothing, but "говори тише" can be continued
+    if (cmd.cmd_type == "voice" && !cmd.repeats()) || cmd.cmd_type == "stop_chaining" {
         return;
     }
     let number = match slots.get("number") {
         Some(SlotValue::Number(number)) => Some(*number),
         _ => None,
     };
+    let keys = match slots.get("text") {
+        Some(SlotValue::Text(keys)) if cmd.id == "key_press" => Some(keys.clone()),
+        _ => None,
+    };
     let mut history = HISTORY.lock();
-    history.push(Action { id: cmd.id.clone(), number, at: now() });
+    history.push(Action { id: cmd.id.clone(), number, keys, at: now() });
     let extra = history.len().saturating_sub(KEEP);
     history.drain(..extra);
     store(&history);
@@ -157,9 +163,13 @@ fn resolve<'a>(text: &str, called: bool, history: &[Action], now: u64, list: &'a
         .collect();
     let again = |(action, path, cmd): &(&Action, &'a PathBuf, &'a JCommand)| Next::Repeat(Found {
         path, cmd,
-        slots: action.number.map(|n| ("number".to_string(), SlotValue::Number(n))).into_iter().collect(),
+        slots: action.number.map(|n| ("number".to_string(), SlotValue::Number(n))).into_iter()
+            .chain(action.keys.clone().map(|keys| ("text".to_string(), SlotValue::Text(keys)))).collect(),
         how: "context", sure: 1.0,
     });
+
+    // without his name a bare "ещё" may be about tea: it closes nothing. "закрой ещё" says it clearly
+    let allowed = |cmd: &JCommand| cmd.repeats() && (called || !closes(&cmd.id));
 
     // "закрой ещё": only a thing that can be closed one after another, and only if it was the last one closed
     if !rest.is_empty() && rest.iter().all(|w| CLOSING.contains(w)) {
@@ -170,12 +180,20 @@ fn resolve<'a>(text: &str, called: bool, history: &[Action], now: u64, list: &'a
     }
     if rest.is_empty() {
         return match recent.first() {
-            Some(last) if last.2.repeats() => again(last),
+            Some(last) if allowed(last.2) => again(last),
             _ => Next::Unclear("Что повторить?"),
         };
     }
     if let Some(same) = recent.iter().find(|(.., cmd)| cmd.repeats() && rest.iter().all(|w| cmd.again_words().iter().any(|a| a == w))) {
-        return again(same);
+        return if allowed(same.2) { again(same) } else { Next::Unclear("Что закрыть ещё?") };
+    }
+    // "напечатай я тоже приду": these words belong to the text
+    if matcher::find_sure(&text, list).is_some() {
+        return Next::New;
+    }
+    let after = words.iter().skip_while(|w| AGAIN.contains(w) || **w == "и").copied().collect::<Vec<_>>().join(" ");
+    if matcher::find_sure(&after, list).is_some() {
+        return Next::Plain(after);
     }
     Next::Plain(words.iter().filter(|w| !AGAIN.contains(w)).copied().collect::<Vec<_>>().join(" "))
 }
@@ -201,7 +219,7 @@ mod tests {
         let actions: Vec<Action> = history.iter().rev().enumerate().map(|(i, item)| {
             let (id, number) = item.split_once(':').map_or((*item, None), |(id, n)| (id, n.parse().ok()));
             assert!(commands::get_command_by_id(&list, id).is_some(), "{}", id);
-            Action { id: id.to_string(), number, at: now - ago - i as u64 }
+            Action { id: id.to_string(), number, keys: (id == "key_press").then(|| "альт таб".to_string()), at: now - ago - i as u64 }
         }).collect::<Vec<_>>().into_iter().rev().collect();
         let answer = match resolve(text, called, &actions, now, &list) {
             Next::New => "new".to_string(),
@@ -245,7 +263,7 @@ mod tests {
     fn the_other_way_is_another_command() {
         assert_eq!(next("ещё тише", true, &["volume_up"], 5), "=тише");
         assert_eq!(next("ещё громче", true, &["volume_down"], 5), "=громче");
-        assert_eq!(next("и ещё открой блокнот", true, &["tab_close"], 5), "=открой блокнот");
+        assert_eq!(next("и ещё открой блокнот", true, &["tab_close"], 5), "new");
         assert_eq!(next("закрой ещё блендер", true, &["tab_close"], 5), "=закрой блендер");
     }
 
@@ -257,6 +275,34 @@ mod tests {
         assert_eq!(next("закрой ещё", true, &[], 5), "?");
         assert_eq!(next("ещё", true, &["volume_down", "discord_open"], 5), "?");
         assert_eq!(next("ещё", true, &[], 5), "?");
+    }
+
+    #[test]
+    fn a_text_keeps_its_words() {
+        for text in ["напечатай я снова приду", "найди ещё один дом", "поручи клоду ещё раз собрать уровень"] {
+            assert_eq!(next(text, true, &["volume_down"], 5), "new", "{}", text);
+        }
+        assert_eq!(next("ещё напечатай я тоже приду", true, &["volume_down"], 5), "=напечатай я тоже приду");
+    }
+
+    #[test]
+    fn nothing_is_closed_by_a_talk() {
+        for text in ["ещё", "ещё раз", "и эту", "ещё одну вкладку"] {
+            assert_eq!(next(text, false, &["volume_up", "tab_close"], 5), "?", "{}", text);
+        }
+        assert_eq!(next("закрой ещё", false, &["tab_close"], 5), "tab_close");
+    }
+
+    #[test]
+    fn his_own_voice_and_keys() {
+        assert_eq!(next("ещё тише", true, &["volume_down", "jarvis_quieter"], 5), "jarvis_quieter");
+        let list = packs();
+        let get = |id| commands::get_command_by_id(&list, id).unwrap().1;
+        assert!(get("jarvis_quieter").repeats() && get("jarvis_quieter").cmd_type == "voice");
+
+        let done = [Action { id: "key_press".into(), number: None, keys: Some("альт таб".into()), at: 100 }];
+        let Next::Repeat(found) = resolve("ещё раз", true, &done, 101, &list) else { panic!() };
+        assert!(matches!(found.slots.get("text"), Some(SlotValue::Text(keys)) if keys == "альт таб"));
     }
 
     #[test]
@@ -280,9 +326,9 @@ mod tests {
     #[test]
     fn survives_a_restart() {
         let file = std::env::temp_dir().join(format!("jarvis-context-{}.json", std::process::id()));
-        let old = Action { id: "a".into(), number: None, at: 10 };
-        let new = Action { id: "volume_down_by".into(), number: Some(20.0), at: 1000 };
-        let future = Action { id: "b".into(), number: None, at: 5000 };
+        let old = Action { id: "a".into(), number: None, keys: None, at: 10 };
+        let new = Action { id: "volume_down_by".into(), number: Some(20.0), keys: Some("альт таб".into()), at: 1000 };
+        let future = Action { id: "b".into(), number: None, keys: None, at: 5000 };
         save(&file, &[old, new.clone(), future]).unwrap();
         assert_eq!(load(&file, 1010), [new]);
         std::fs::write(&file, "{broken").unwrap();

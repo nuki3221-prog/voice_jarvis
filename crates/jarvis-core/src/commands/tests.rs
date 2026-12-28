@@ -230,7 +230,7 @@ fn three_outputs() {
 
 #[test]
 fn time_in_words() {
-    use super::matcher::plain_time;
+    use super::matcher::minutes;
     for (text, plain) in [
         ("поставь таймер на полтора часа", "поставь таймер на 90 минут"),
         ("таймер на час тридцать", "таймер на 90 минут"),
@@ -242,19 +242,27 @@ fn time_in_words() {
         ("таймер на полчаса", "таймер на полчаса"), ("таймер на два часа", "таймер на два часа"), ("полтора часа едем", "полтора часа едем"),
         ("напомни через час пять раз отжаться", "напомни через час пять раз отжаться"),
     ] {
-        assert_eq!(plain_time(text), plain);
+        assert_eq!(minutes(text), plain);
     }
+
+    let _ = crate::i18n::init("ru");
+    let packs = load_packs();
+    for text in ["напечатай приеду через полтора часа", "найди что делать через полтора часа"] {
+        assert_eq!(super::matcher::plain_time(text, &packs), text);
+    }
+    assert_eq!(super::matcher::plain_time("напомни через полтора часа позвонить", &packs), "напомни через 90 минут позвонить");
 }
 
 #[test]
 fn old_and_new_commands() {
     let _ = crate::i18n::init("ru");
     let packs = load_packs();
-    let id = |text| super::matcher::find(&super::matcher::plain_time(text), &packs).map(|f| f.cmd.id.clone()).unwrap_or_default();
+    let id = |text| super::matcher::find(&super::matcher::plain_time(text, &packs), &packs).map(|f| f.cmd.id.clone()).unwrap_or_default();
 
     for (text, wanted) in [
         ("сделай тише", "volume_down"), ("закрой вкладку", "tab_close"), ("закрой страницу", "tab_close"), ("открой гудини", "houdini_open"), ("открой майю", "maya_open"),
-        ("выключи компьютер", "pc_shutdown"), ("поставь таймер на полтора часа", "timer_minutes"), ("нажми энтер", "key_enter"), ("нажми контрол шифт эс", "key_press"),
+        ("выключи компьютер", "pc_shutdown"), ("поставь таймер на полтора часа", "timer_minutes"), ("нажми энтер", "key_enter"), ("нажми контрол шифт эс", "key_press"), ("нажми на пробел", "key_press"), ("нажми эф пять", "key_press"), ("нажми паузу", ""),
+        ("напиши код четыре пять два один", "type_text"),
         ("открой анриал", "unreal_open"), ("клод собери уровень в анриале", "claude_task"), ("поручи клоду починить скрипт", "claude_task"), ("открой клод", "claude_open"),
         ("собери уровень с лесом и рекой", "claude_task"), ("напиши мне программу которая сортирует фотки", "claude_task"), ("напиши привет как дела", "type_text"),
         ("яркость пятьдесят", "brightness_level"), ("закрой браузер", "browser_close"), ("какая погода", "weather"),
@@ -269,4 +277,17 @@ fn a_script_tells_how_it_went() {
         .args([if cfg!(windows) { "/C" } else { "-c" }, code]).spawn().unwrap());
     assert!(run("exit 0").is_ok());
     assert!(run("exit 2").is_err());
+}
+
+// the same words in two places
+#[test]
+fn keys_are_the_same_as_in_the_script() {
+    let script = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../resources/commands/keyboard/ahk/Press.ahk")).unwrap();
+    for map in ["mods := {", "keys := {", "letters := {"] {
+        let line = script.lines().find(|l| l.starts_with(map)).unwrap();
+        for pair in line[map.len()..].split("\", ").filter_map(|p| p.split("\": \"").next()) {
+            let word = pair.trim_matches('"');
+            assert!(super::matcher::KEYS.contains(&word), "{}", word);
+        }
+    }
 }

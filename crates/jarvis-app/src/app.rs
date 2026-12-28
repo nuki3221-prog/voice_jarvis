@@ -39,6 +39,9 @@ pub fn is_listening() -> bool {
 
 pub fn set_muted(muted: bool) {
     MUTED.store(muted, Ordering::SeqCst);
+    if muted {
+        context::forget();
+    }
     ipc::send(IpcEvent::Muted { muted });
 }
 
@@ -102,6 +105,8 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
 
         // the microphone is read anyway: one phrase turns it on again
         if is_muted() {
+            // a press now is not for later
+            hotkey::pressed();
             if !was_muted {
                 was_muted = true;
                 mic_phrase.reset();
@@ -236,6 +241,8 @@ fn listen_for_command(frame_buffer: &mut [i16], rt: &tokio::runtime::Runtime, fr
     stt::reset_wake_recognizer();
     stt::reset_speech_recognizer(); // NOW reset, after command is done
     audio_processing::reset();
+    // he was listening already
+    hotkey::pressed();
     LISTENING.store(false, Ordering::SeqCst);
     ipc::send(IpcEvent::Idle);
 }
@@ -458,7 +465,7 @@ pub fn find_command<'a>(
         let (sound, any_start) = said?;
         SOUNDS.get_or_init(|| Sounds::new(commands_list)).find(sound, *any_start, commands_list)
     };
-    let text = &matcher::plain_time(text);
+    let text = &matcher::plain_time(text, commands_list);
     // before the guesses: "закрой ворд" with Word open is not "закрой зону"
     let found = matcher::find_sure(text, commands_list)
         .or_else(|| open_program(text, commands_list))
@@ -590,6 +597,20 @@ const LONG_SOUND: Duration = Duration::from_secs(8);
 // a command repeated within this time is the same one again
 const SAME_TALK: Duration = Duration::from_secs(5 * 60);
 
+// what was said in place of {number} and {text}
+pub fn values(text: &str, cmd: &commands::JCommand) -> matcher::Slots {
+    let mut slots = matcher::slots(text, cmd);
+    if cmd.id == CMD_CLAUDE {
+        // "собери уровень с рекой" is a task as a whole, "поручи Клоду …" is one without the first words
+        let count = |text: &str| text.split_whitespace().count();
+        let first = count(text).saturating_sub(said_name(&slots).map_or(0, count));
+        if !text.to_lowercase().split_whitespace().take(first).any(|w| w.starts_with("кло") || w.starts_with("claude")) || slots.is_empty() {
+            slots.insert("text".into(), SlotValue::Text(text.to_string()));
+        }
+    }
+    slots
+}
+
 // `called`: the words are meant for him, he was called by name
 fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::runtime::Runtime) -> Outcome {
     let Some(commands_list) = COMMANDS_LIST.get() else {
@@ -598,7 +619,7 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
         return Outcome::Done;
     };
 
-    let text = matcher::plain_time(text);
+    let text = matcher::plain_time(text, commands_list);
     let (text, again) = match context::continues(&text, called, commands_list) {
         Next::Repeat(found) => (text, Some(vec![(String::new(), found)])),
         Next::Plain(rest) => (rest, None),
@@ -613,11 +634,7 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
 
     // several commands in one phrase: "сверни окна и сделай тише"
     let task = || matcher::find_sure(text, commands_list).filter(|f| f.cmd.id == CMD_CLAUDE).map(|mut f| {
-        // "собери уровень с рекой" is a task as a whole, "поручи Клоду …" is one without the first words
-        let named = text.split_whitespace().any(|w| w.starts_with("кло") || w == "claude");
-        if !named {
-            f.slots.insert("text".into(), SlotValue::Text(text.to_string()));
-        }
+        f.slots = values(text, f.cmd);
         vec![(text.to_string(), f)]
     });
     let found = again.or_else(task).or_else(|| matcher::split_by(text, |part| matcher::find_sure(part, commands_list)
@@ -747,10 +764,7 @@ fn run_found(text: &str, found: Found, with_sound: bool) -> Outcome {
             }
             ipc::send(IpcEvent::CommandExecuted { id: cmd.id.clone(), success: true });
             match cmd.id.as_str() {
-                CMD_MIC_OFF => {
-                    context::forget();
-                    set_muted(true)
-                }
+                CMD_MIC_OFF => set_muted(true),
                 CMD_MIC_ON => set_muted(false),
                 _ => {}
             }
@@ -786,6 +800,22 @@ mod tests {
 
     fn after(text: &str) -> Option<&str> {
         after_wake_word(text, config::get_wake_phrases("ru"))
+    }
+
+    #[test]
+    fn a_task_for_claude_is_whole() {
+        let _ = i18n::init("ru");
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../resources/commands/claude/command.toml");
+        let pack: JCommandsList = toml::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
+        let cmd = pack.commands.iter().find(|c| c.id == CMD_CLAUDE).unwrap();
+        for (text, task) in [
+            ("собери уровень с клоунами", "собери уровень с клоунами"),
+            ("собери уровень с рекой и мостом", "собери уровень с рекой и мостом"),
+            ("поручи клоду починить скрипт", "починить скрипт"),
+            ("клод собери уровень с клоунами", "собери уровень с клоунами"),
+        ] {
+            assert_eq!(said_name(&values(text, cmd)), Some(task));
+        }
     }
 
     #[test]

@@ -17,7 +17,7 @@ numbers := {"ноль": 0, "один": 1, "два": 2, "три": 3, "четыр�
 Loop, Parse, said, %A_Space%+-
 {
     word := A_LoopField
-    if (word = "" || word = "клавишу" || word = "клавиши" || word = "кнопку" || word = "дабл" && key = "w")
+    if (word = "" || word = "на" || word = "клавишу" || word = "клавиши" || word = "кнопку" || word = "дабл" && key = "w")
         continue
     ; "контрол плюс эс": the plus joins them. "контрол плюс" ends with it
     if (word = "плюс" && !RegExMatch(said, "плюс$"))

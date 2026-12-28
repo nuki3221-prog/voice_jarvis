@@ -99,7 +99,10 @@ fn run(id: &str, text: Option<&str>) -> Result<(), String> {
         return crate::app::close_by_name(text.unwrap_or_default()).map(|_| ());
     }
     crate::app::change_own_volume(id);
-    let slots = text.map(|text| matcher::slots(text, cmd)).unwrap_or_default();
+    // the same way as by voice: "таймер на полтора часа"
+    let text = text.map(|text| COMMANDS_LIST.get().map_or(text.to_string(), |list| matcher::plain_time(text, list)));
+    let text = text.as_deref();
+    let slots = text.map(|text| crate::app::values(text, cmd)).unwrap_or_default();
 
     info!("Running {} for the main program", id);
     commands::execute_command(path, cmd, text, Some(&slots)).map(|_| ())

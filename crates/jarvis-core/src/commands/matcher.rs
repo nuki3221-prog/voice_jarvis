@@ -108,6 +108,7 @@ pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<
 
         let best = all().filter(|(_, cmd)| with_gap(cmd))
             .filter_map(|(path, cmd)| fill(text, cmd, &lang).map(|(score, slots)| (score, Found { path, cmd, slots, how: "words", sure: 1.0 })))
+            .filter(|(_, found)| found.cmd.id != "key_press" || matches!(found.slots.get("text"), Some(SlotValue::Text(keys)) if are_keys(keys)))
             .max_by_key(|(score, _)| *score);
         if let Some((_, found)) = best {
             return Some(found);
@@ -118,7 +119,15 @@ pub fn find_sure<'a>(text: &str, commands: &'a [JCommandsList]) -> Option<Found<
 }
 
 // "полтора часа" -> "90 минут": the timers count in whole minutes and hours
-pub fn plain_time(text: &str) -> String {
+// A text being typed or looked for stays as it was said
+pub fn plain_time(text: &str, commands: &[JCommandsList]) -> String {
+    match find_sure(text, commands) {
+        Some(found) if found.slots.contains_key("text") && !found.cmd.id.starts_with("remind") => text.to_string(),
+        _ => minutes(text),
+    }
+}
+
+pub(super) fn minutes(text: &str) -> String {
     const ABOUT_TIME: &[&str] = &["таймер", "напомн", "засек", "через", "будильник", "выключ"];
     let clean = normalize(text);
     let words: Vec<&str> = clean.split(' ').collect();
@@ -166,6 +175,23 @@ pub fn plain_time(text: &str) -> String {
         return out.join(" ");
     }
     text.to_string()
+}
+
+// the words Press.ahk knows. "нажми паузу" is not about the keyboard
+pub(super) const KEYS: &[&str] = &[
+    "контрол", "контроль", "кантрол", "кантрал", "контрл", "ctrl", "control", "шифт", "шифте", "shift", "альт", "альта", "alt", "вин", "винда",
+    "виндовс", "windows", "win", "энтер", "интер", "enter", "ввод", "таб", "tab", "эскейп", "искейп", "эск", "escape", "esc", "пробел", "space",
+    "спейс", "делит", "дел", "delete", "бэкспейс", "бекспейс", "backspace", "инсерт", "insert", "хоум", "home", "энд", "end", "вверх", "вниз",
+    "влево", "вправо", "плюс", "минус", "равно", "точка", "запятая", "тильда", "эй", "а", "би", "бэ", "бе", "б", "си", "це", "цэ", "ц", "ди", "де",
+    "дэ", "д", "и", "е", "эф", "ф", "джи", "же", "г", "эйч", "аш", "ай", "джей", "йот", "кей", "ка", "к", "эл", "эль", "л", "эм", "м", "эн", "н", "о",
+    "оу", "пи", "пэ", "пе", "п", "кью", "ку", "ар", "эр", "р", "эс", "с", "ти", "тэ", "те", "т", "ю", "у", "ви", "вэ", "ве", "в", "дабл", "икс", "х",
+    "уай", "игрек", "зет", "зэт", "з",
+];
+
+fn are_keys(text: &str) -> bool {
+    const LINKS: &[&str] = &["на", "клавишу", "клавиши", "кнопку"];
+    let latin = |w: &str| w.len() == 1 && w.is_ascii() || w.strip_prefix('f').is_some_and(|n| n.parse::<u8>().is_ok());
+    text.split(' ').filter(|w| !LINKS.contains(w)).all(|w| KEYS.contains(&w) || latin(w) || numbers::parse(w).is_some())
 }
 
 // slots of a known command

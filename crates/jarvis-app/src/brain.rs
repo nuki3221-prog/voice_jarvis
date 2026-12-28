@@ -72,7 +72,9 @@ struct Guess {
 
 static BRAIN: OnceCell<Brain> = OnceCell::new();
 // the same phrase is asked about twice: is it a command, and which one
-static LAST: Lazy<Mutex<Option<(String, Option<Guess>)>>> = Lazy::new(|| Mutex::new(None));
+// a failure is remembered for the same utterance only, said again it is asked again
+const FAILED_FOR: Duration = Duration::from_secs(3);
+static LAST: Lazy<Mutex<Option<(String, Option<Guess>, Instant)>>> = Lazy::new(|| Mutex::new(None));
 
 // starts in the background, until it is ready the commands are found only by their words
 pub fn start(list: &'static [JCommandsList]) {
@@ -254,7 +256,7 @@ fn guess(text: &str, list: &[JCommandsList]) -> Option<Guess> {
     let context = context::describe(list);
     let question = question(text, context.as_deref());
     let mut last = LAST.lock();
-    if let Some((_, known)) = last.as_ref().filter(|(asked, _)| *asked == question) {
+    if let Some((_, known, _)) = last.as_ref().filter(|(asked, known, when)| *asked == question && (known.is_some() || when.elapsed() < FAILED_FOR)) {
         return known.clone();
     }
     let start = Instant::now();
@@ -263,7 +265,7 @@ fn guess(text: &str, list: &[JCommandsList]) -> Option<Guess> {
     if let Some(g) = &found {
         info!("Meaning: '{}' -> {} {} ({:.2}, {} ms)", text, g.id, g.value, g.sure, start.elapsed().as_millis());
     }
-    *last = Some((question, found.clone()));
+    *last = Some((question, found.clone(), Instant::now()));
     found
 }
 
