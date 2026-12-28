@@ -135,13 +135,17 @@ fn spawn(model: &Path, port: u16, key: &str) -> Result<Child, String> {
     let program = APP_DIR.join(SERVER);
     // the slow cores and the second threads only get in the way
     let threads = std::thread::available_parallelism().map_or(4, |n| (n.get() / 2).clamp(2, 8));
+    // reading the phrase gains from more of them
+    let reading = std::thread::available_parallelism().map_or(4, |n| (n.get() / 2).clamp(2, 16));
     let mut command: Command = commands::console(&program.to_string_lossy());
     command.arg("-m").arg(model)
         .args(["--host", "127.0.0.1", "--port", &port.to_string(), "-c", CONTEXT, "-np", "1", "--jinja"])
         // no copies of old talks in memory: there is one talk, and its beginning never changes
         .args(["-cram", "0", "-ub", "256"])
         // the video card is left to games and renders
-        .args(["--device", "none", "-ngl", "0", "-t", &threads.to_string()])
+        .args(["--device", "none", "-ngl", "0", "-t", &threads.to_string(), "-tb", &reading.to_string()])
+        // it works for a second at a time, and a render must not turn this second into three
+        .args(["--prio", "2"])
         .env("LLAMA_API_KEY", key)
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     let child = command.spawn().map_err(|e| format!("{}: {}", program.display(), e))?;
@@ -373,7 +377,19 @@ pub fn ask_file(file: &str) -> Result<(), String> {
             println!("{}\t{}\t{}", said, chosen.map_or("-", |i| &open[i]), how);
             continue;
         }
-        let line = line.to_lowercase();
+        // "volume_down > давай туда же": what the phrase means after this command
+        let line = match line.split_once(" > ") {
+            Some((done, said)) => {
+                if let Some((_, cmd)) = commands::get_command_by_id(list, done) {
+                    context::remember(cmd, &matcher::Slots::new());
+                }
+                said.to_lowercase()
+            }
+            None => {
+                context::forget();
+                line.to_lowercase()
+            }
+        };
         let start = Instant::now();
         let by_words = crate::app::find_command(&line, None, list, rt.handle()).map(|f| f.cmd.id.clone());
         let found = crate::app::understand(&line, None, true, list, rt.handle());
