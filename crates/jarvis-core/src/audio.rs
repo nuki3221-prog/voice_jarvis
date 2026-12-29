@@ -101,6 +101,23 @@ pub fn stop() {
     }
 }
 
+// "--check-sound": is a line heard after its output was lost. Without a sound
+pub fn check(file: &PathBuf) -> Result<(), String> {
+    let wait = || std::thread::sleep(std::time::Duration::from_millis(1500));
+    be_silent();
+    init().map_err(|_| "No sound")?;
+    play_sound(file);
+    wait();
+    println!("usual: {:.1} s are played", kira::position());
+    kira::lose_output();
+    play_sound(file);
+    std::thread::sleep(std::time::Duration::from_millis(400));
+    println!("the output is lost: {:.1} s", kira::position());
+    wait();
+    println!("later: {:.1} s", kira::position());
+    if kira::position() > 0.0 { Ok(()) } else { Err("It stays silent".into()) }
+}
+
 // how long the assistant will still be talking
 pub fn remaining() -> std::time::Duration {
     match AUDIO_TYPE.get() {

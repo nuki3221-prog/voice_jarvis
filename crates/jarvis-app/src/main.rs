@@ -87,6 +87,11 @@ fn main() -> Result<(), String> {
         return Ok(());
     }
 
+    // "--check-sound line.wav": loses the output on purpose and looks whether the line goes on
+    if let Some(file) = std::env::args().skip_while(|arg| arg != "--check-sound").nth(1) {
+        return audio::check(&file.into());
+    }
+
     // "--duck ffplay": makes this program quiet for three seconds, as during a command
     if let Some(only) = std::env::args().skip_while(|arg| arg != "--duck").nth(1) {
         use jarvis_core::duck;
