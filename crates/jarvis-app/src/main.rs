@@ -91,7 +91,8 @@ fn main() -> Result<(), String> {
     if let Some(only) = std::env::args().skip_while(|arg| arg != "--duck").nth(1) {
         use jarvis_core::duck;
         println!("before {:?}", duck::levels(Some(&only))?);
-        duck::start(None, Some(only.clone()));
+        // the second run returns what the first one, if it was killed, has left quiet
+        duck::start(Some(std::env::temp_dir().join("jarvis-lowered.json")), Some(only.clone()));
         duck::quiet();
         for _ in 0..3 {
             std::thread::sleep(std::time::Duration::from_secs(1));
