@@ -22,7 +22,8 @@ if (app = "")
     NotifyLater("Приложение Gemini не установлено")
     ExitApp, 2
 }
-running := WinExist("ahk_exe Gemini.exe")
+; in the tray it has no window, but the page is loaded
+running := IsRunning("Gemini.exe")
 Clipboard := text
 ClipWait, 2
 ; a second start only shows the window
@@ -38,7 +39,7 @@ if (ErrorLevel)
     ExitApp
 }
 ; the page loads after the window
-Sleep, % running ? 700 : 5000
+Sleep, % running ? 1000 : 6000
 ; only there: the owner may have gone to another window
 if (WinActive("ahk_exe Gemini.exe"))
 {
