@@ -310,7 +310,7 @@ pub fn find<'a>(text: &str, addressed: bool, list: &'a [JCommandsList]) -> Optio
     if cmd.id == "search_google" && !is_question(text) {
         return None;
     }
-    let slots = if cmd.id == "claude_task" {
+    let slots = if crate::app::is_task(&cmd.id) {
         // not a retelling: the task goes on as it was said
         matcher::Slots::from([("text".to_string(), SlotValue::Text(text.to_string()))])
     } else {
@@ -324,7 +324,7 @@ const SURE_AGAIN: f64 = 0.8;
 // what cannot be undone by the next phrase is not guessed
 fn least(id: &str) -> f64 {
     const LOSES: &[&str] = &["trash_empty", "edit_cut", "key_delete", "key_press", "explorer_restart", "key_backspace", "key_enter", "vpn_disconnect"];
-    if id.ends_with("_close") || id == "close_by_name" || LOSES.contains(&id) { 0.8 } else if id == "claude_task" { 0.7 } else { 0.0 }
+    if id.ends_with("_close") || id == "close_by_name" || LOSES.contains(&id) { 0.8 } else if crate::app::is_task(id) { 0.7 } else { 0.0 }
 }
 
 fn enough(text: &str, addressed: bool) -> f64 {

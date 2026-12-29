@@ -25,8 +25,16 @@ const CMD_SEARCH: &str = "search_google";
 pub const CMD_CLOSE: &str = "close_by_name";
 // they close whatever is in front, and he has named something else
 const NOT_BY_NAME: &[&str] = &["window_close", "tab_close"];
-// a task for Claude, to the last word
-const CMD_CLAUDE: &str = "claude_task";
+// tasks for Claude, Gemini and ChatGPT, to the last word, and how their names begin
+const TASKS: &[(&str, &[&str])] = &[
+    ("claude_task", &["кло", "claude"]),
+    ("gemini_task", &["джемин", "гемин", "джимин", "gemini"]),
+    ("chatgpt_task", &["гпт", "джипити", "жпт", "gpt", "chatgpt"]),
+];
+
+pub fn is_task(id: &str) -> bool {
+    TASKS.iter().any(|(task, _)| *task == id)
+}
 // an answer to any words
 const CMD_TALK: &str = "talk_other";
 
@@ -760,11 +768,11 @@ const SAME_TALK: Duration = Duration::from_secs(5 * 60);
 // what was said in place of {number} and {text}
 pub fn values(text: &str, cmd: &commands::JCommand) -> matcher::Slots {
     let mut slots = matcher::slots(text, cmd);
-    if cmd.id == CMD_CLAUDE {
+    if let Some((_, names)) = TASKS.iter().find(|(id, _)| *id == cmd.id) {
         // "собери уровень с рекой" is a task as a whole, "поручи Клоду …" is one without the first words
         let count = |text: &str| text.split_whitespace().count();
         let first = count(text).saturating_sub(said_name(&slots).map_or(0, count));
-        if !text.to_lowercase().split_whitespace().take(first).any(|w| w.starts_with("кло") || w.starts_with("claude")) || slots.is_empty() {
+        if !text.to_lowercase().split_whitespace().take(first).any(|w| names.iter().any(|name| w.starts_with(name))) || slots.is_empty() {
             slots.insert("text".into(), SlotValue::Text(text.to_string()));
         }
     }
@@ -792,7 +800,7 @@ fn execute_command(text: &str, said: Option<&Said>, called: bool, rt: &tokio::ru
     let text = text.as_str();
 
     // several commands in one phrase: "сверни окна и сделай тише"
-    let task = || matcher::find_sure(text, commands_list).filter(|f| f.cmd.id == CMD_CLAUDE).map(|mut f| {
+    let task = || matcher::find_sure(text, commands_list).filter(|f| is_task(&f.cmd.id)).map(|mut f| {
         f.slots = values(text, f.cmd);
         vec![(text.to_string(), f)]
     });
@@ -972,7 +980,7 @@ mod tests {
         let _ = i18n::init("ru");
         let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../resources/commands/claude/command.toml");
         let pack: JCommandsList = toml::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
-        let cmd = pack.commands.iter().find(|c| c.id == CMD_CLAUDE).unwrap();
+        let cmd = pack.commands.iter().find(|c| c.id == "claude_task").unwrap();
         for (text, task) in [
             ("собери уровень с клоунами", "собери уровень с клоунами"),
             ("собери уровень с рекой и мостом", "собери уровень с рекой и мостом"),
@@ -980,6 +988,24 @@ mod tests {
             ("клод собери уровень с клоунами", "собери уровень с клоунами"),
         ] {
             assert_eq!(said_name(&values(text, cmd)), Some(task));
+        }
+    }
+
+    #[test]
+    fn a_task_for_the_others_is_whole() {
+        let _ = i18n::init("ru");
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/../../resources/commands/ai/command.toml");
+        let pack: JCommandsList = toml::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
+        for (id, text, task) in [
+            ("gemini_task", "нарисуй кота и собаку", "нарисуй кота и собаку"),
+            ("gemini_task", "сгенерируй картинку замка на горе", "сгенерируй картинку замка на горе"),
+            ("gemini_task", "поручи джемини нарисовать дракона", "нарисовать дракона"),
+            ("chatgpt_task", "напиши сценарий про робота", "напиши сценарий про робота"),
+            ("chatgpt_task", "чат гпт напиши сценарий про робота", "напиши сценарий про робота"),
+            ("chatgpt_task", "спроси у гпт почему небо синее", "почему небо синее"),
+        ] {
+            let cmd = pack.commands.iter().find(|c| c.id == id).unwrap();
+            assert_eq!(said_name(&values(text, cmd)), Some(task), "{}", text);
         }
     }
 
