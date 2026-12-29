@@ -101,6 +101,26 @@ pub fn stop() {
     }
 }
 
+// the output from the settings, empty: the usual one of Windows
+fn chosen_output() -> String {
+    let checked = CHECKED.lock().map(|name| name.clone()).unwrap_or_default();
+    checked.unwrap_or_else(|| DB.get().map(|db| db.read().sound_output.clone()).unwrap_or_default())
+}
+
+pub fn outputs() -> Vec<String> {
+    kira::outputs()
+}
+
+// where he speaks, and the chosen output if it is not connected
+pub fn output_state() -> (Option<String>, Option<String>) {
+    let chosen = chosen_output();
+    let missing = (!chosen.is_empty() && !kira::outputs().contains(&chosen)).then_some(chosen);
+    (kira::using(), missing)
+}
+
+// in place of the settings, for a check
+static CHECKED: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
 // "--check-sound": is a line heard after its output was lost. Without a sound
 pub fn check(file: &PathBuf) -> Result<(), String> {
     let wait = || std::thread::sleep(std::time::Duration::from_millis(1500));
@@ -115,7 +135,19 @@ pub fn check(file: &PathBuf) -> Result<(), String> {
     println!("the output is lost: {:.1} s", kira::position());
     wait();
     println!("later: {:.1} s", kira::position());
-    if kira::position() > 0.0 { Ok(()) } else { Err("It stays silent".into()) }
+    let heard = kira::position() > 0.0;
+    println!("{:?}, all: {:?}", kira::using(), kira::outputs());
+    // the choice is changed in the middle of a line, and back
+    for name in kira::outputs().into_iter().chain(["no such output".to_string(), String::new()]) {
+        play_sound(file);
+        let first = kira::using();
+        if let Ok(mut checked) = CHECKED.lock() {
+            *checked = Some(name.clone());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(1900));
+        println!("chosen {:?}: {:?} -> {:?}, {:.1} s are played", name, first, kira::using(), kira::position());
+    }
+    if heard { Ok(()) } else { Err("It stays silent".into()) }
 }
 
 // how long the assistant will still be talking

@@ -17,7 +17,7 @@ const RESTART: i32 = 4;
 // its script starts a separate copy of the assistant
 const CMD_RESTART: &str = "jarvis_restart";
 
-const SETTINGS: [&str; 6] = ["sound_volume", "selected_microphone", "assistant_voice", "noise_suppression", "vad_backend", "gain_normalizer"];
+const SETTINGS: [&str; 7] = ["sound_volume", "sound_output", "selected_microphone", "assistant_voice", "noise_suppression", "vad_backend", "gain_normalizer"];
 
 pub fn requested() -> bool {
     std::env::args().any(|arg| arg == "--engine")
@@ -181,6 +181,7 @@ fn info(settings: &SettingsManager) -> Value {
         .collect();
 
     let (using, missing) = recorder::state();
+    let (speaks, lost) = audio::output_state();
     json!({
         // the program checks that this is the copy it has started
         "pid": std::process::id(),
@@ -194,6 +195,8 @@ fn info(settings: &SettingsManager) -> Value {
         "events": voices::list_events(),
         "microphones": recorder::get_audio_devices(),
         "microphone": { "using": using, "missing": missing },
+        "outputs": audio::outputs(),
+        "output": { "using": speaks, "missing": lost },
         "settings": values,
     })
 }

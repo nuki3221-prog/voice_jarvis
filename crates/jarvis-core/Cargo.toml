@@ -17,6 +17,7 @@ seqdiff.workspace = true
 hound.workspace = true
 platform-dirs.workspace = true
 rodio.workspace = true
+cpal = "0.16"
 kira.workspace = true
 pv_recorder.workspace = true
 rustpotter.workspace = true

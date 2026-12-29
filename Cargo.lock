@@ -3400,6 +3400,7 @@ name = "jarvis-core"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "cpal",
  "fastembed",
  "fluent",
  "fluent-bundle",

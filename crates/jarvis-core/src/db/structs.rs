@@ -37,6 +37,10 @@ pub struct Settings {
     #[serde(default = "default_sound_volume")]
     pub sound_volume: u8,
 
+    // name of the output he speaks through, empty: the usual one of Windows
+    #[serde(default)]
+    pub sound_output: String,
+
     #[serde(default = "default_language")]
     pub language: String,
 
@@ -68,6 +72,7 @@ impl Settings {
             "noise_suppression"         => Some(format!("{:?}", self.noise_suppression)),
             "gain_normalizer"           => Some(self.gain_normalizer.to_string()),
             "sound_volume"              => Some(self.sound_volume.to_string()),
+            "sound_output"              => Some(self.sound_output.clone()),
             "language"                  => Some(self.language.clone()),
             "api_key__picovoice"        => Some(self.api_keys.picovoice.clone()),
             "api_key__openai"           => Some(self.api_keys.openai.clone()),
@@ -132,6 +137,9 @@ impl Settings {
                 self.sound_volume = val.parse::<u8>().ok().filter(|v| *v <= 100)
                     .ok_or_else(|| format!("expected 0-100, got: '{}'", val))?;
             }
+            "sound_output" => {
+                self.sound_output = val.to_string();
+            }
             "language" => {
                 self.language = val.to_string();
                 if model_language(&self.vosk_model).is_some_and(|l| l != val) {
@@ -172,6 +180,7 @@ impl Settings {
             "noise_suppression",
             "gain_normalizer",
             "sound_volume",
+            "sound_output",
             "language",
             "api_key__picovoice",
             "api_key__openai",
@@ -201,6 +210,7 @@ impl Default for Settings {
             noise_suppression: config::DEFAULT_NOISE_SUPPRESSION,
             gain_normalizer: config::DEFAULT_GAIN_NORMALIZER,
             sound_volume: config::DEFAULT_SOUND_VOLUME,
+            sound_output: String::new(),
 
             language: crate::i18n::detect_system_language().to_string(),
 
