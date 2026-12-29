@@ -35,6 +35,7 @@ pub fn restart_if_asked(cmd: &JCommand, with_sound: bool) {
             std::thread::sleep(audio::remaining().min(std::time::Duration::from_secs(10)));
         }
         info!("Asking the main program for a restart.");
+        jarvis_core::duck::back_now();
         std::process::exit(RESTART);
     }
 }
@@ -82,6 +83,7 @@ pub fn handle(action: IpcAction, settings: &SettingsManager, rt: &Arc<tokio::run
                 if id == CMD_RESTART {
                     // the answer has to leave first
                     std::thread::sleep(std::time::Duration::from_millis(300));
+                    jarvis_core::duck::back_now();
                     std::process::exit(RESTART);
                 }
             });

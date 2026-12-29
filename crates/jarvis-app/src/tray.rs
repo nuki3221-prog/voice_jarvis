@@ -139,7 +139,10 @@ fn handle_menu_event(event: &MenuEvent, settings: &SettingsManager, tray_state: 
 
     // -- action items
     match id {
-        "exit" => std::process::exit(0),
+        "exit" => {
+            jarvis_core::duck::back_now();
+            std::process::exit(0)
+        }
         "restart" => {
             info!("Restarting from tray menu...");
             restart_app();
@@ -175,6 +178,7 @@ pub fn restart_app() {
     match Command::new(&exe_path).spawn() {
         Ok(_) => {
             info!("Spawned new instance, exiting current...");
+            jarvis_core::duck::back_now();
             std::process::exit(0);
         }
         Err(e) => {

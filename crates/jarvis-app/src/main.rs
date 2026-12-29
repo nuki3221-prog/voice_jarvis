@@ -87,6 +87,21 @@ fn main() -> Result<(), String> {
         return Ok(());
     }
 
+    // "--duck ffplay": makes this program quiet for three seconds, as during a command
+    if let Some(only) = std::env::args().skip_while(|arg| arg != "--duck").nth(1) {
+        use jarvis_core::duck;
+        println!("before {:?}", duck::levels(Some(&only))?);
+        duck::start(None, Some(only.clone()));
+        duck::quiet();
+        for _ in 0..3 {
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            println!("quiet  {:?}", duck::levels(Some(&only))?);
+        }
+        duck::back_now();
+        println!("after  {:?}", duck::levels(Some(&only))?);
+        return Ok(());
+    }
+
     // initialize directories
     config::init_dirs()?;
 
@@ -102,6 +117,7 @@ fn main() -> Result<(), String> {
     if engine::requested() {
         std::thread::spawn(|| {
             engine::wait_for_owner();
+            jarvis_core::duck::back_now();
             std::process::exit(0);
         });
     }
@@ -113,6 +129,10 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
+
+    // before anything can call him: levels that were left low by a crash are returned here too
+    jarvis_core::duck::start(APP_CONFIG_DIR.get().map(|dir| dir.join("lowered.json")), None);
+    jarvis_core::duck::back();
 
     // log some base info
     info!("Starting Jarvis v{} ...", config::APP_VERSION.unwrap());

@@ -100,7 +100,8 @@ fn windows_sources() -> windows::core::Result<Vec<String>> {
                 }
                 let peak = session.cast::<IAudioMeterInformation>().and_then(|m| m.GetPeakValue()).unwrap_or(0.0);
                 let pid = session.GetProcessId().unwrap_or(0);
-                if peak < AUDIBLE || pid == std::process::id() {
+                // a film that was made quiet for a command is still playing
+                if peak < AUDIBLE * crate::duck::scale() || pid == std::process::id() {
                     continue;
                 }
                 let name = program(pid);
@@ -116,7 +117,7 @@ fn windows_sources() -> windows::core::Result<Vec<String>> {
 }
 
 #[cfg(windows)]
-fn program(pid: u32) -> String {
+pub(crate) fn program(pid: u32) -> String {
     use windows::{core::PWSTR, Win32::{Foundation::CloseHandle, System::Threading::*}};
     unsafe {
         let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else { return pid.to_string() };

@@ -11,6 +11,7 @@ pub mod time;
 
 pub mod audio;
 pub mod playback;
+pub mod duck;
 pub mod commands;
 pub mod config;
 pub mod db;

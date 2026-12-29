@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
-use jarvis_core::{audio, playback, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::{self, MicPhrase}, commands::{self, brands, by_sound::Sounds, names, matcher::{self, Found}, JCommandsList, SlotValue}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
+use jarvis_core::{audio, duck, playback, audio_buffer::AudioRingBuffer, audio_processing, mic_phrase::{self, MicPhrase}, commands::{self, brands, by_sound::Sounds, names, matcher::{self, Found}, JCommandsList, SlotValue}, config, listener, recorder, stt::{self, gigaam::Sound}, COMMANDS_LIST, intent, voices, ipc::{self, IpcEvent}, i18n, slots};
 use once_cell::sync::OnceCell;
 
 use crate::{brain, context::{self, Next}, hotkey, programs, should_stop};
@@ -187,6 +187,7 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
                 if let Some(_keyword_index) = listener::data_callback(&frame_buffer) {
                     // WAKE WORD DETECTED!
                     info!("Wake word activated!");
+                    duck::quiet();
                     voices::stop_announcement();
                     ipc::send(IpcEvent::WakeWordDetected);
                     
@@ -229,6 +230,7 @@ fn main_loop(text_cmd_rx: Receiver<String>, rt: &tokio::runtime::Runtime) -> Res
         }
     }
 
+    duck::back_now();
     recorder::stop_recording().ok();
     ipc::send(IpcEvent::Stopping);
 
@@ -339,6 +341,7 @@ const MAX_MISSES: u32 = 2;
 
 fn listen_for_command(frame_buffer: &mut [i16], rt: &tokio::runtime::Runtime, frame_length: usize, sample_rate: usize, call: Call) {
     LISTENING.store(true, Ordering::SeqCst);
+    duck::quiet();
     recognize_command(frame_buffer, rt, frame_length, sample_rate, call);
     voices::be_brief(false);
     stt::reset_wake_recognizer();
@@ -347,6 +350,7 @@ fn listen_for_command(frame_buffer: &mut [i16], rt: &tokio::runtime::Runtime, fr
     // he was listening already
     hotkey::pressed();
     LISTENING.store(false, Ordering::SeqCst);
+    duck::back();
     ipc::send(IpcEvent::Idle);
 }
 
@@ -951,6 +955,7 @@ pub fn close(code: i32) {
     info!("Closing application.");
     voices::play_goodbye();
     ipc::send(IpcEvent::Stopping);
+    duck::back_now();
     std::process::exit(code);
 }
 
