@@ -362,6 +362,18 @@ fn similarity(text: &str, phrase: &str) -> f64 {
         return 0.0;
     }
 
+    // "приложение", "окно": not a word about what to do with it
+    const THINGS: &[&str] = &["прилож", "окн", "програм", "вклад", "страниц", "текущ", "это", "эту", "этой"];
+    if words.iter().all(|w| !is_verb(w) && THINGS.iter().any(|t| w.starts_with(t))) && phrase_words.len() > 1 {
+        return 0.0;
+    }
+    // a lone "приложение" once closed the window he worked in: to close, "закрой" has to be heard, at least roughly
+    if let Some(off) = phrase_words.iter().find(|w| TURN_OFF.iter().any(|v| w.starts_with(v))) {
+        if !words.iter().any(|w| TURN_OFF.iter().any(|v| w.starts_with(v)) || ratio(&chars(w), &chars(off)) >= 60.0) {
+            return 0.0;
+        }
+    }
+
     // "открой" fits everything, what matters is what to open
     let joined = ratio(&chars(&compact(text)), &chars(&compact(phrase)));
     const LINKS: &[&str] = &["в", "на", "и", "с", "по", "из", "от", "до", "о", "к"];
